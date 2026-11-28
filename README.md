@@ -8,6 +8,7 @@
   <img alt="Minecraft 26.1" src="https://img.shields.io/badge/Minecraft-26.1-5b8731?style=flat-square">
   <img alt="Fabric" src="https://img.shields.io/badge/loader-Fabric-c6bba5?style=flat-square">
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-e76f00?style=flat-square">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3d8bd9?style=flat-square">
   <img alt="Made with AI" src="https://img.shields.io/badge/made%20with-AI-6b7cff?style=flat-square">
 </p>
 
@@ -235,4 +236,4 @@ AI model by Anthropic, wrote the code and this README and ran the in-game tests 
 
 ## License
 
-All rights reserved.
+MIT. See [LICENSE](LICENSE).
