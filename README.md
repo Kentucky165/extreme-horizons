@@ -12,6 +12,9 @@
   <img alt="Made with AI" src="https://img.shields.io/badge/made%20with-AI-6b7cff?style=flat-square">
 </p>
 
+> [!TIP]
+> This mod is a small project I want to maintain with Claude. The reason behind me releasing this is not because I want to make money (I don't think modding is profitable anyways). I'm releasing this mod so everybody, including me has lots different alternatives of LOD mods to try to match their taste and have a bigger overall choice.  I'm not planning to compete with human made mods because mine is genuinely nothing compared to human written code. I am also writing this because I want to adress the AI controversy. Even though I use AI assistants on a daily basis to help me make my own small projects, I do not believe projects like mine should make money instead of projects that have real people using tons (way more than I did)  of their valuable time and knowledge just for a minecraft mod. This is why the project is free and open-source as I want to show people projects that I find pretty cool and have a small community of people giving feedback and helping this project have less issues and more improvements. However if you don't want to be associated with this mod, leave this page as it is your choice and its completely understandable.
+
 Extreme Horizons is a level-of-detail (LOD) mod for Minecraft 26.1 on Fabric. It draws the terrain past your render
 distance as voxels with real block textures, out to the whole world. The default view is 4,096 chunks (65,536 blocks)
 in every direction, and the slider goes up to 4,194,304 chunks, which reaches the world border.
@@ -234,11 +237,6 @@ Big Globe) are compile-only dependencies from Modrinth's maven and are never bun
 
 `tools/` has the scripts used for testing during development: an in-game test harness driven by script files, plus
 image and log comparison tools. They expect a Prism Launcher test instance and aren't needed to build the mod.
-
-## Made with AI
-
-This mod was made with AI. Kentucky_165 came up with it, decided what it should do and tested it in game. Claude, an
-AI model by Anthropic, wrote the code and this README and ran the in-game tests behind the numbers above.
 
 ## License
 
