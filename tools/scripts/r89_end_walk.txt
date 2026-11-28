@@ -1,0 +1,42 @@
+# R89: towards the grey band under the far islands (eastwards under the islands, looking up a little)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1250 300 1010 -90 90
+wait 6
+waitlod 60 end
+set debugLevels=true
+wait 1
+shot top_levels
+set debugLevels=false
+cmd execute in minecraft:the_end run tp @s 1500 -10 1010 -90 -15
+wait 3
+waitlod 20 a
+shot w1500
+cmd execute in minecraft:the_end run tp @s 1650 -10 1010 -90 -15
+wait 3
+waitlod 20 b
+shot w1650
+set debugLevels=true
+wait 1
+shot w1650_levels
+set debugLevels=false
+cmd execute in minecraft:the_end run tp @s 1800 -10 1010 -90 -15
+wait 3
+waitlod 20 c
+shot w1800
+debuglight on
+wait 1
+shot w1800_light
+debuglight off
+nodesat
+quit

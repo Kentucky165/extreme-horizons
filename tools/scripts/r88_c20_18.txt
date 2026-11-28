@@ -1,0 +1,24 @@
+# R88 cold arrival, first 20 s, CPU budget 18 permits: LODs built
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+set cpuThreads=18
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 45000 260 45000 0 10
+wait 1
+perf 20 cold20
+status t20
+pregenstat t20
+perf 15 cold35
+status t35
+quit

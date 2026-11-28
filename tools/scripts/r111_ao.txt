@@ -1,0 +1,58 @@
+# R111 / R112: ambient occlusion on LOD blocks (level 0): the test world's house zoomed from 330 blocks with and without it,
+# unzoomed at render distance 4 (LODs from 64 blocks on), frame times, then under Bliss
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 100 1919 180 30
+wait 12
+cmd tp @s 112 110 2250 180 8
+wait 8
+waitlod 120 far
+zoom 6
+waitzoom 40 z
+wait 3
+shot zoom_ao
+perf 6 zoom_ao
+ao off
+wait 2
+shot zoom_noao
+ao on
+zoom 1
+rd 4
+cmd tp @s 112 85 2030 180 14
+wait 12
+waitlod 60 near
+wait 2
+shot rd4_ao
+perf 6 rd4_ao
+ao off
+wait 2
+shot rd4_noao
+ao on
+rd 12
+cmd tp @s 112 110 2250 180 8
+wait 8
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+zoom 6
+waitzoom 40 zb
+wait 3
+shot zoom_bliss
+perf 6 zoom_bliss
+zoom 1
+wait 2
+perf 6 bliss
+shaders off
+status s
+quit

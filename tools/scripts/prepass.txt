@@ -1,0 +1,33 @@
+# shaderpack integration: depth pre-pass on/off, two views; overlay once for the timer check
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 110 0 0 4
+waitlod 120 boot
+wait 3
+set shaderDepthPrepass=true
+wait 2
+perf 5 hi_pre
+shot hi_pre
+set shaderDepthPrepass=false
+wait 2
+perf 5 hi_nopre
+shot hi_nopre
+tp 0 75 0 0 2
+wait 4
+perf 5 lo_nopre
+set shaderDepthPrepass=true
+wait 2
+perf 5 lo_pre
+shot lo_pre
+set shaderIntegration=false
+wait 4
+perf 4 lo_overlay
+set shaderIntegration=true
+quit

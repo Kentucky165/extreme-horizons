@@ -1,0 +1,16 @@
+# ingest cost: old cut (surface only) vs new (sky-lit open air kept), same chunks
+open eh-pillar-copy
+waitworld 120
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+tp -1804 102 40 0 10
+wait 25
+ingestbench
+ingestbench
+tp -1196 110 1672 0 5
+wait 25
+ingestbench
+ingestbench
+quit

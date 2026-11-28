@@ -1,0 +1,11 @@
+# R78: nether fungi, real (settled patch chunks) vs the decoration's: trunk positions per chunk
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 3050 300 -2000 0 0
+wait 5
+chunkcmp 0 0 2
+quit

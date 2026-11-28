@@ -1,0 +1,35 @@
+# a real floating rock (17x17, top 95, underside 78) from the side: LOD-only vs real; then exact vs real fill depth at a new isle
+open eh-pillar-copy
+waitworld 120
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp -1660 84 345 180 -2
+wait 3
+waitlod 120 lod
+wait 3
+shot rock_lod
+tp -1660 84 133 0 -2
+wait 3
+shot rock_lod_s
+rd 12
+wait 30
+waitlod 60 real
+tp -1660 84 345 180 -2
+wait 3
+shot rock_real
+tp -1660 84 133 0 -2
+wait 3
+shot rock_real_s
+rd 8
+tp 5600 140 1100 0 10
+wait 3
+waitexact 150 exact
+wait 40
+check
+quit

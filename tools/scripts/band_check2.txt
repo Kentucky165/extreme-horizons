@@ -1,0 +1,11 @@
+# NodeVolume.band at every level (world-floor band edges): band vs full height, quad for quad (fresh Big Globe world)
+set lodDistanceChunks=64
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd tp @s ~ ~60 ~
+hud off
+fps 30
+wait 20
+bandcheck 6 0,2,4,5,6,7,8,9 9000
+quit

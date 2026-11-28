@@ -1,0 +1,20 @@
+# van30 flight twice, render-thread stacks inside frames over 22 ms
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 150 0 90 15
+waitlod 90 boot
+hitch start 22
+flybg 1 0 30 26
+perf 25 van30
+flybg 0 -1 30 26
+perf 25 van30b
+hitch stop hitches
+quit

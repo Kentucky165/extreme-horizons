@@ -1,0 +1,11 @@
+# store round trip, session 2 (new process, new runtime ids): reopen, re-ingest the same chunks, compare with the stored ones
+open eh-test
+waitworld 120
+set exactGeneration=false
+set debugCompareIngest=true
+cmd gamemode spectator
+hud off
+rd 10
+wait 30
+waitexact 3 compare
+quit

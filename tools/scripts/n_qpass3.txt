@@ -1,0 +1,49 @@
+# R128: the second pass's cost (Bliss, standing, uncapped): off / counting only / drawing, and the per-quad cull off;
+# no pack: does the second pass run, how many quads come back in flight
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 60
+waitlod 90 warm
+flyground -0.454 -0.891 40 14 40
+wait 2
+qpass reset
+wait 10
+qpass read fly_vanilla
+shaders Bliss Extreme Horizons Support.zip
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+wait 8
+qsecond off
+qpass reset
+perf 4 b_first
+qpass read b_first
+qsecond stats
+qpass reset
+perf 4 b_count
+qpass read b_count
+qsecond nohiz
+perf 4 b_nohiz
+qsecond off
+perf 4 b_first2
+qsecond draw
+qpass reset
+perf 4 b_draw
+qpass read b_draw
+set quadCulling=false
+perf 4 b_none
+set quadCulling=true
+quit

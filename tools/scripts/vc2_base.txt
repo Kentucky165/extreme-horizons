@@ -1,0 +1,12 @@
+# the underground of Tectonic alone (the reference mod set), for counting caves
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+hud off
+cavegrid base_a 0 0 1024 2
+cavegrid base_b 3000 -2000 1024 2
+cavegrid base_c -4000 5000 1024 2
+cavegrid base_w -2048 -2048 4096 4
+quit

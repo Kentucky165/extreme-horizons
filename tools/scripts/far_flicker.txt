@@ -1,0 +1,42 @@
+# R73: far mountains pixel effect / fast flicker: consecutive frames of a far mountain view, standing and moving
+# slowly; variants to tell the cause: no level cross-fade (dither), detail 48, no shaders (no TAA)
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2510 40 -2150 20 2
+wait 5
+waitlod 60 view
+wait 8
+burst 16 still
+set lodFade=false
+wait 3
+burst 16 nofade
+set lodFade=true
+set quality=48
+wait 4
+waitlod 40 q48
+wait 4
+burst 16 q48
+set quality=64
+wait 4
+waitlod 40 q64
+wait 4
+flyground 1 0 4 12 60
+wait 2
+burst 16 move
+shaders off
+wait 6
+tp 2510 40 -2150 20 2
+wait 4
+burst 16 vanilla_still
+quit

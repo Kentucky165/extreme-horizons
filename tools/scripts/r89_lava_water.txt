@@ -1,0 +1,58 @@
+# R89: lava across the edge of the real chunks (nether, rd 4), then water across it (overworld ocean, rd 12), no shaders
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 4
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 3172 58 3364 0 0
+wait 6
+findcavern 160 16
+wait 4
+waitlod 60 nether
+wait 12
+waitlod 30 nether2
+look 0 25
+wait 1
+shot lava_a
+look 90 25
+wait 1
+shot lava_b
+look 180 12
+wait 1
+shot lava_c
+zoom 4
+waitzoom 15 z
+wait 1
+shot lava_c_4x
+zoom 1
+rd 12
+cmd execute in minecraft:overworld run tp @s 0 200 0 0 0
+wait 5
+tpbiome ocean 25 0 12
+wait 8
+waitlod 90 ocean
+wait 6
+shot water_a
+look 90 12
+wait 1
+shot water_b
+look 180 6
+wait 1
+shot water_c
+zoom 4
+waitzoom 15 z2
+wait 1
+shot water_c_4x
+zoom 1
+look 270 30
+wait 1
+shot water_d
+status s
+quit

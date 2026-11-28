@@ -1,0 +1,17 @@
+# R88: profile of the game's noise fill with the column caches on (what is left per block?)
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+set pregen=false
+set exactGeneration=false
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 12
+colcheck 16 96 on
+jfr start
+colcheck 400 96 on
+jfr stop col
+quit

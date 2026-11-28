@@ -1,0 +1,47 @@
+# R96: chorus plants broken inside the real chunks: the LOD's copy of them must not show in the emptied sections
+# (old: it stood in the air until the chunk was read again, 6 s later)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 78 1013 -60 8
+wait 8
+waitlod 90 end
+wait 8
+look -100 -8
+wait 1
+shot before
+emptycover off
+cmd execute in minecraft:the_end run fill 1096 58 997 1126 87 1027 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1096 88 997 1126 117 1027 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1096 58 997 1126 87 1027 air replace minecraft:chorus_flower
+cmd execute in minecraft:the_end run fill 1096 88 997 1126 117 1027 air replace minecraft:chorus_flower
+cmd execute in minecraft:the_end run fill 1100 58 1010 1139 77 1049 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1100 78 1010 1139 97 1049 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1100 98 1010 1139 117 1049 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1100 58 1050 1139 77 1089 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1100 78 1050 1139 97 1089 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1100 98 1050 1139 117 1089 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1140 58 1010 1179 77 1049 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1140 78 1010 1179 97 1049 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1140 98 1010 1179 117 1049 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1140 58 1050 1179 77 1089 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1140 78 1050 1179 97 1089 air replace minecraft:chorus_plant
+cmd execute in minecraft:the_end run fill 1140 98 1050 1179 117 1089 air replace minecraft:chorus_plant
+wait 2
+shot broken_old
+emptycover on
+wait 1
+shot broken_new
+wait 14
+shot after_reread
+status s
+quit

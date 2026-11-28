@@ -1,0 +1,31 @@
+# R73: cross-fade dither moving every frame (shaderFadeTemporal) vs fixed, flying fast high over the test world
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2000 300 -740 20 15
+wait 5
+waitlod 90 view
+flybg -0.34 0.94 60 60
+wait 3
+set shaderFadeTemporal=true
+burst 16 temporal
+set shaderFadeTemporal=false
+wait 1
+burst 16 fixed
+set shaderFadeTemporal=true
+wait 1
+burst 16 temporal2
+set shaderFadeTemporal=false
+wait 1
+burst 16 fixed2
+quit

@@ -1,0 +1,36 @@
+# hand-over: chunks appearing over their LOD fade in (no pop); turning the camera must not ghost
+world eh-test 8675309
+waitworld 90
+set exactGeneration=false
+rd 6
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 100 0 0 8
+waitlod 120 boot
+wait 3
+shot h0_before
+rd 10
+wait 0.4
+shot h1
+wait 0.15
+shot h2
+wait 0.15
+shot h3
+wait 0.15
+shot h4
+wait 0.3
+shot h5
+wait 0.5
+shot h6
+wait 3
+shot h7_after
+look 180 8
+wait 0.2
+shot t1_turned
+wait 1
+shot t2_turned_later
+quit

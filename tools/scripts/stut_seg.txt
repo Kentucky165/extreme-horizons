@@ -1,0 +1,18 @@
+# flight with frame pacing 1 (Bliss, rd 12, 30 b/s): where the long frames' time goes
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp 0 200 0 90 15
+waitlod 100 boot
+set framePacing=1
+hitch start
+flybg 1 0 30 42
+perf 40 seg
+hitch stop hitches
+quit

@@ -1,0 +1,44 @@
+# R71: flying at elytra height at 50 b/s, rd 12, Bliss, morning: stop, shot, then the same view with LOD pixels magenta
+# (0.6 s later: the pack's TAA needs a few frames)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 2500
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 150 -2331 90 35
+wait 5
+waitlod 60 start
+waitreal 60 startreal 3
+flybg -1 0 50 10
+wait 10.2
+shot s1
+dhdebug 32
+wait 0.6
+shot s1m
+dhdebug 0
+wait 0.6
+flybg -1 0 50 6
+wait 6.2
+shot s2
+dhdebug 32
+wait 0.6
+shot s2m
+dhdebug 0
+wait 20
+shot s3
+dhdebug 32
+wait 0.6
+shot s3m
+dhdebug 0
+quit

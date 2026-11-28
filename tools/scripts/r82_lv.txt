@@ -1,0 +1,34 @@
+# R82: which LOD level draws the phantom ceiling, and with what light (test world's End copy)
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 0 -30
+wait 40
+set debugLevels=true
+wait 2
+shot lv_n
+set debugLevels=false
+debuglight on
+wait 2
+shot li_n
+debuglight off
+look 90 -30
+wait 2
+set debugLevels=true
+wait 2
+shot lv_w
+set debugLevels=false
+debuglight on
+wait 2
+shot li_w
+debuglight off
+quit

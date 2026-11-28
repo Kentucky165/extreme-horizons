@@ -1,0 +1,23 @@
+# shaderpack cost: integrated vs overlay vs no LODs, same spot, one session
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 110 0 0 4
+waitlod 120 boot
+wait 3
+perf 6 integrated
+shot integrated
+set shaderIntegration=false
+wait 10
+perf 6 overlay
+shot overlay
+set enabled=false
+wait 10
+perf 6 nolod
+quit

@@ -1,0 +1,15 @@
+# R78d part 1: a fresh crimson forest patch generated and settled (its fungi grow from the nether forest), saved
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826 200 551 0 0
+wait 3
+set enabled=false
+tpbiome3d crimson_forest 0 0 0 20000 20000
+wait 5
+settle 8 230
+decorstats
+quit

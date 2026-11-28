@@ -1,0 +1,41 @@
+# R88 cold arrival, 2 minutes (new): frames, LODs built, the band's real chunks
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+set cpuAdaptive=true
+set pregenLoading=1
+set fastVanillaColumns=false
+set exactBiomeCache=false
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+hitch start 0 all
+cmd execute in minecraft:overworld run tp @s 45000 260 45000 0 10
+wait 1
+perf 20 cold20
+status t20
+pregenstat t20
+perf 20 cold40
+pregenstat t40
+perf 20 cold60
+status t60
+pregenstat t60
+perf 15 cold75
+pregenstat t75
+perf 15 cold90
+pregenstat t90
+perf 30 cold120
+status t120
+pregenstat t120
+quit

@@ -1,0 +1,15 @@
+# R78 overworld A/B: farcheck 2D at the same spot (which jar is in the run decides)
+open eh-user-28
+waitworld 200
+set quality=48
+set threads=16
+rd 12
+hud off
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 300 200 300 0 20
+wait 5
+tpground 300 300 60 0 20
+wait 20
+farcheck 1500 6 3,4,5
+quit

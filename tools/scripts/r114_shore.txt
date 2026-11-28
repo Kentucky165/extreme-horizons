@@ -1,0 +1,42 @@
+# R114: reflections that must stay: low over the test world's lake looking north - real water (near) and LOD water (far)
+# mirroring the far LOD shore and the floating island; the old pack, then the new one
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 6000
+cmd tp @s 112 100 1919 180 30
+wait 10
+cmd tp @s 215 66 1935 180 0
+wait 10
+waitlod 120 far
+shaders Bliss EH old.zip
+wait 16
+shot shore_old
+shaders Bliss EH test.zip
+wait 16
+shot shore_new
+perf 6 new
+cmd tp @s 160 300 2330 180 19
+wait 8
+zoom 4
+waitzoom 40 z
+wait 4
+shot island_new
+zoom 1
+shaders off
+wait 3
+cmd tp @s 112 110 2250 180 14
+wait 6
+shot far_plain
+quit

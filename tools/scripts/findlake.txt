@@ -1,0 +1,9 @@
+# locate Big Globe lakes in the seam test world
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd locate structure bigglobe:water_lake
+wait 20
+cmd locate structure bigglobe:dry_lake
+wait 15
+quit

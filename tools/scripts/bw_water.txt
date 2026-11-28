@@ -1,0 +1,25 @@
+# Big Globe + Bliss at one spot with ocean in view: GPU marks incl. the LOD water pass
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers on
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~ 190 ~ 0 15
+wait 70
+perf 10 a1
+shot a1
+cmd tp @s ~ ~ ~ 180 10
+wait 8
+perf 10 a2
+shot a2
+cmd tp @s ~ ~ ~ 90 10
+wait 8
+perf 10 a3
+shot a3
+quit

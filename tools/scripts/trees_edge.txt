@@ -1,0 +1,38 @@
+# real-chunk tree edge at render distance 12 (the reference): Big Globe's markers wait for a 65-block area, so the outer
+# chunks had no trees next to LODs with them. A: early trees off, B: on (fresh spots, 1500 blocks apart)
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+cmd gamerule mob_spawning false
+hud off
+shaders off
+fps 60
+rd 12
+set bigGlobeEarlyTrees=false
+tpground -8600 -5560 35 90 12
+wait 3
+waitreal 60 realA 5
+wait 25
+shot edgeA_off
+set debugLevels=true
+wait 2
+shot edgeA_levels
+set debugLevels=false
+bgstats
+treering
+set bigGlobeEarlyTrees=true
+tpground -10100 -5560 35 90 12
+wait 3
+waitreal 60 realB 5
+wait 25
+shot edgeB_on
+set debugLevels=true
+wait 2
+shot edgeB_levels
+set debugLevels=false
+bgstats
+treering
+quit

@@ -1,0 +1,26 @@
+# R121: snow on predicted trees. Test world eh-user-46 from the reported spot and from a place nobody has been
+# (far LODs = predictions), no shaderpack; the saved LODs are rebuilt (new output version)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 4093.18 146.78 6408.47 153 43
+waitlod 100 view
+shot trees_a
+tp 4093 220 6408 333 25
+waitlod 60 view2
+shot trees_b
+zoom 4
+wait 3
+shot trees_b_zoom
+quit

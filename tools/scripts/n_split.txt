@@ -1,0 +1,38 @@
+# R128: where the LOD colour pass's GPU time goes (Bliss, standing at the reference spot, uncapped): per level by
+# leaving the coarser levels out, and vertices-only (the pass clipped to one pixel)
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 120 warm
+gputimers on
+perf 5 full
+regions full
+dhdebug 4
+perf 5 vonly
+dhdebug 0
+maxlevel 3
+perf 5 L3
+maxlevel 5
+perf 5 L5
+maxlevel 7
+perf 5 L7
+maxlevel 9
+perf 5 L9
+maxlevel 255
+perf 5 full2
+gputimers off
+quit

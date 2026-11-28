@@ -1,0 +1,27 @@
+# thin snow folded into the blocks under it (SnowTops): the nearest icy plains, LOD (render distance 2) vs real (12)
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+zoom 2
+rd 2
+tpbiome icy_plains 30 0 25
+wait 45
+shot plains_lod
+set debugLevels=true
+wait 2
+shot plains_levels
+set debugLevels=false
+rd 12
+wait 60
+shot plains_real
+quit

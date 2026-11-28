@@ -1,0 +1,21 @@
+# the reference setup: Big Globe world, Bliss, 60 fps cap, rd 12; frame times standing (LODs still building) and flying
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers marks
+set enabled=false
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~2500 ~ ~1200
+wait 3
+cmd tp @s ~ 190 ~ 0 15
+wait 60
+perf 20 stand
+flybg 1 0 20 25
+perf 20 fly
+quit

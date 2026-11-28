@@ -1,0 +1,54 @@
+# R71: flying at elytra height (y ~ +80 over the trees) at 50 b/s, rd 12, Bliss, morning: shots during the flight
+# (near the player LODs stand in for real chunks not loaded yet - inside the shadow map)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 2500
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 150 -2331 90 35
+wait 5
+waitlod 60 start
+waitreal 60 startreal 3
+flybg -1 0 50 40
+wait 4
+shot f04
+dhdebug 32
+shot f04m
+dhdebug 0
+wait 4
+shot f08
+dhdebug 32
+shot f08m
+dhdebug 0
+wait 4
+shot f12
+dhdebug 32
+shot f12m
+dhdebug 0
+wait 4
+shot f16
+dhdebug 32
+shot f16m
+dhdebug 0
+wait 4
+shot f20
+dhdebug 32
+shot f20m
+dhdebug 0
+wait 25
+shot after
+dhdebug 32
+shot afterm
+dhdebug 0
+quit

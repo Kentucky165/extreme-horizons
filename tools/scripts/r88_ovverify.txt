@@ -1,0 +1,33 @@
+# R88: the real-chunk overlay with and without its sky rows: the same voxels? (every overlay of a flight, a cave trip, the nether, the end)
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+overlayverify on
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 -90 15
+wait 5
+waitlod 40 start
+flybg 1 0 60 35
+wait 36
+overlayverify report
+cmd execute in minecraft:overworld run tp @s 45000 30 45000 0 10
+wait 25
+overlayverify report
+cmd execute in minecraft:the_nether run tp @s 300 80 300 0 10
+wait 20
+overlayverify report
+cmd execute in minecraft:the_end run tp @s 1500 130 300 0 10
+wait 20
+overlayverify report
+overlayverify off
+quit

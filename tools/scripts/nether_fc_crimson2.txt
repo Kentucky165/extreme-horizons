@@ -1,0 +1,13 @@
+# R78d part 2: farcheck3d on the settled crimson patch (read from the save), LODs off, level 0
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_nether run tp @s 19334 200 20423 0 0
+wait 5
+farcheck3d 0 8 0
+decorstats
+quit

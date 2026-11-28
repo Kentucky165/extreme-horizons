@@ -1,0 +1,21 @@
+# 330 b/s straight for 50 s over fresh terrain, then how long the real chunks take (gate, creative)
+world eh-fast 424242
+waitworld 90
+rd 12
+cmd gamemode creative
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+shaders off
+fps 60
+tp 0 160 0 270 10
+wait 5
+waitreal 40 start
+srvwatch start
+jfr start
+flybg 1 0 330 50
+waitreal 50 during 49
+waitreal 110 after
+jfr stop fast
+srvwatch stop server
+quit

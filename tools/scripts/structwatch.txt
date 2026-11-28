@@ -1,0 +1,23 @@
+# surface structures in far LODs: exact generation around scouted sites while standing still
+set exactRadiusChunks=8
+world eh-test 8675309
+waitworld 90
+srvwatch start
+rd 4
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders off
+tp 0 150 0 0 20
+waitlod 120 boot
+wait 110
+tpsite village 600 150 30
+wait 4
+waitlod 60 site
+wait 2
+shot village_lod
+srvwatch stop server
+quit

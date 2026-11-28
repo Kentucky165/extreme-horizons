@@ -1,0 +1,15 @@
+# per-node cost by phase (4 threads, around the camera: the manager's ancestors give band hints), land then ocean
+set lodDistanceChunks=256
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd tp @s ~ ~60 ~
+hud off
+fps 30
+waitlod 60 idle
+nodebench 48 0,1,2,4,6 4 0
+tpbiome ocean 60
+wait 2
+waitlod 60 idle
+nodebench 48 0,1,2,4 4 0
+quit

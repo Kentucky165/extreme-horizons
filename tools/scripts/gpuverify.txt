@@ -1,0 +1,23 @@
+hashes on
+# stale / overwritten LOD geometry: GPU contents against what was uploaded, normal and with a starved staging ring
+world eh-test 8675309
+waitworld 150
+cmd gamemode spectator
+hud off
+waitlod 120 boot
+gpuverify
+stagingcap 5
+tp 3000 200 0 90 10
+waitlod 60 far1
+gpuverify
+tp 0 200 3000 0 10
+waitlod 60 far2
+gpuverify
+tp -3000 200 0 0 10
+waitlod 60 far3
+gpuverify
+tp 0 200 -3000 0 10
+waitlod 60 far4
+gpuverify
+shot after
+quit

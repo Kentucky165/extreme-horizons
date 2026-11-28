@@ -1,0 +1,35 @@
+# R78g: the reported nether spot (eh-user-28 copy), no shaders: LOD view (rd 12) after the build settles,
+# then the same views with real chunks out to rd 24 (the explored chunks load from the save)
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 100
+shot a_lod
+look -10 10
+wait 3
+shot b_lod
+look 200 5
+wait 3
+shot c_lod
+decorstats
+rd 24
+waitreal 70 real 3
+set enabled=false
+wait 3
+shot c_real
+look -10 10
+wait 3
+shot b_real
+look 109.49 22.95
+wait 3
+shot a_real
+quit

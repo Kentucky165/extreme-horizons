@@ -1,0 +1,134 @@
+#version 450 core
+// harness (R128): what a per-quad cull would leave out of the quads the section cull drew - outside the frustum, facing
+// away, hidden behind last frame's nearest surfaces (the same test as the sections'). One workgroup per draw command.
+layout(local_size_x = 64) in;
+
+#include common.glsl
+
+layout(std430, binding = 22) readonly buffer EhCommands { uint cmds[]; };
+layout(std430, binding = 23) readonly buffer EhCounters { uint counters[]; };
+layout(std430, binding = 24) readonly buffer EhQuads { uvec2 quads[]; };
+// 0 quads, 1 outside the frustum, 2 facing away, 3 hidden, 4 any of them, 5 commands seen
+layout(std430, binding = 28) buffer EhQuadStats { uint qstats[]; };
+
+uniform uint uRegion;
+uniform uint uCap;
+uniform ivec3 uCamBlock;
+uniform vec3 uCamFrac;
+// R135: floating islands are drawn flattened to this height (camera-relative; 1e30 = none): the boxes tested here too,
+// or the culls left out faces they thought were up in the sky (a level's islands a quarter as dense as the next one's)
+uniform float uYTopRel;
+uniform vec4 uPlanes[6];
+layout(binding = 15) uniform sampler2D uHiZTex;
+uniform int uHiZ;
+uniform mat4 uPrevProjView;
+uniform vec3 uPrevCamDelta;   // previous camera - current camera
+uniform ivec2 uHiZSrc;        // size of the depth the pyramid was built from (level 0 is half of it)
+uniform ivec2 uHiZSize;       // level 0 size
+uniform int uHiZLevels;
+
+// Level l of the pyramid has max(1, size >> l) texels per axis and its last texel also holds the odd remainder of
+// the level below, so level-0 texel t lives in level-l texel min(t >> l, size_l - 1). Integer texel math, not uv:
+// with non power of two sizes a uv lookup drifts up to half a texel off the texels a value was built from.
+float hizAt(ivec2 t, int l) {
+	ivec2 sz = max(uHiZSize >> l, ivec2(1));
+	return texelFetch(uHiZTex, min(t >> l, sz - 1), l).r;
+}
+
+bool occluded(vec3 mn, vec3 mx, float vox) {
+	if (uHiZ == 0) {
+		return false;
+	}
+	vec3 a = mn - uPrevCamDelta, b = mx - uPrevCamDelta;
+	float nearD = length(clamp(vec3(0.0), a, b));
+	if (nearD < 48.0) {
+		return false;
+	}
+	vec2 lo = vec2(1e9), hi = vec2(-1e9);
+	for (int i = 0; i < 8; i++) {
+		vec3 p = vec3((i & 1) != 0 ? b.x : a.x, (i & 2) != 0 ? b.y : a.y, (i & 4) != 0 ? b.z : a.z);
+		vec4 cp = uPrevProjView * vec4(p, 1.0);
+		if (cp.w <= 0.05) {
+			return false;
+		}
+		vec2 ndc = cp.xy / cp.w;
+		lo = min(lo, ndc);
+		hi = max(hi, ndc);
+	}
+	// anything not fully inside last frame's view is unknown: keep it
+	if (lo.x < -1.0 || lo.y < -1.0 || hi.x > 1.0 || hi.y > 1.0) {
+		return false;
+	}
+	// footprint in level-0 texels (one level-0 texel = 2x2 source pixels)
+	ivec2 t0 = clamp(ivec2(floor((lo * 0.5 + 0.5) * vec2(uHiZSrc))) >> 1, ivec2(0), uHiZSize - 1);
+	ivec2 t1 = clamp(ivec2(floor((hi * 0.5 + 0.5) * vec2(uHiZSrc))) >> 1, ivec2(0), uHiZSize - 1);
+	// coarsest needed level: the footprint spans at most 2x2 texels there
+	int l = 0;
+	while (l < uHiZLevels - 1 && (((t1.x >> l) - (t0.x >> l)) > 1 || ((t1.y >> l) - (t0.y >> l)) > 1)) {
+		l++;
+	}
+	float occ = max(max(hizAt(t0, l), hizAt(ivec2(t1.x, t0.y), l)), max(hizAt(ivec2(t0.x, t1.y), l), hizAt(t1, l)));
+	return nearD > occ * 1.01 + vox * 2.0;
+}
+
+
+void main() {
+	uint ci = gl_WorkGroupID.x;
+	if (ci >= min(counters[uRegion], uCap)) {
+		return;
+	}
+	uint o = (uRegion * uCap + ci) * 5u;
+	uint count = cmds[o] / 6u, first = cmds[o + 3u] / 4u, slot = cmds[o + 4u];
+	if (gl_LocalInvocationID.x == 0u) {
+		atomicAdd(qstats[5], 1u);
+	}
+	Section s = sections[slot];
+	uint level = uint(s.origin.w) & 15u;
+	float vox = float(1u << level);
+	vec3 org = vec3(s.origin.xyz - uCamBlock) - uCamFrac;
+	uint nAll = 0u, nFr = 0u, nBack = 0u, nHid = 0u, nAny = 0u;
+	for (uint i = gl_LocalInvocationID.x; i < count; i += 64u) {
+		uint w0 = quads[first + i].x;
+		vec3 p0 = vec3(float(w0 & 31u), float((w0 >> 5) & 31u), float((w0 >> 10) & 31u));
+		float du = float(((w0 >> 15) & 31u) + 1u), dv = float(((w0 >> 20) & 31u) + 1u);
+		uint face = (w0 >> 25) & 7u;
+		float pos = (face & 1u) == 1u ? 1.0 : 0.0;
+		vec3 a, b;
+		if (face < 2u) {
+			a = vec3(p0.x + pos, p0.y, p0.z); b = vec3(p0.x + pos, p0.y + dv, p0.z + du);
+		} else if (face < 4u) {
+			a = vec3(p0.x, p0.y + pos, p0.z); b = vec3(p0.x + du, p0.y + pos, p0.z + dv);
+		} else {
+			a = vec3(p0.x, p0.y, p0.z + pos); b = vec3(p0.x + du, p0.y + dv, p0.z + pos);
+		}
+		vec3 mn = org + a * vox, mx = org + b * vox;
+		// water and lava faces move up to a voxel in y (sea surface, fluid tops): a voxel of margin
+		mn.y -= vox;
+		mx.y += vox;
+		mn.y = min(mn.y, vox >= 128.0 ? uYTopRel : 1e30);
+		mx.y = min(mx.y, vox >= 128.0 ? uYTopRel : 1e30);
+		bool fr = false;
+		for (int p = 0; p < 6; p++) {
+			vec4 pl = uPlanes[p];
+			vec3 v = vec3(pl.x >= 0.0 ? mx.x : mn.x, pl.y >= 0.0 ? mx.y : mn.y, pl.z >= 0.0 ? mx.z : mn.z);
+			if (dot(pl.xyz, v) + pl.w < 0.0) {
+				fr = true;
+			}
+		}
+		float plane = face < 2u ? org.x + a.x * vox : (face < 4u ? org.y + a.y * vox : org.z + a.z * vox);
+		// a face turned away: the camera behind its plane (y faces: a voxel of margin, water tops move)
+		float margin = (face == 2u || face == 3u) ? vox : 0.01;
+		bool back = (face & 1u) == 0u ? plane < -margin : plane > margin;
+		bool hid = !fr && occluded(mn, mx, vox);
+		nAll++;
+		nFr += fr ? 1u : 0u;
+		nBack += back ? 1u : 0u;
+		nHid += hid ? 1u : 0u;
+		nAny += fr || back || hid ? 1u : 0u;
+	}
+	atomicAdd(qstats[0], nAll);
+	atomicAdd(qstats[1], nFr);
+	atomicAdd(qstats[2], nBack);
+	atomicAdd(qstats[3], nHid);
+	atomicAdd(qstats[4], nAny);
+}

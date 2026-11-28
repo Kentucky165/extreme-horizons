@@ -1,0 +1,17 @@
+hashes on
+# GPU section records + quads against what was uploaded: normal, then with a starved staging ring, and cave meshes on
+world eh-test 8675309
+waitworld 120
+cmd gamemode spectator
+hud off
+waitlod 70 boot
+gpuverify
+cavemode on
+wait 2
+gpuverify
+cavemode auto
+stagingcap 5
+tp 3000 200 0 90 10
+waitlod 60 far1
+gpuverify
+quit

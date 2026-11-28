@@ -1,0 +1,15 @@
+# cave columns: Big Globe segments and carved LOD voxels with their sky light
+open eh-user-bg
+waitworld 200
+cmd gamemode spectator
+tp -5850.5 -700 -7250 270 -10
+wait 5
+bgcol -5850 -7250 0 carve
+bgcol -5850 -7250 2 carve
+bgcol -5950 -7250 0 carve
+bgcol -5950 -7250 2 carve
+bgcol -6050 -7250 0 carve
+bgcol -6050 -7250 2 carve
+bgcol -6150 -7250 0 carve
+bgcol -6150 -7250 2 carve
+quit

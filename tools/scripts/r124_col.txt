@@ -1,0 +1,16 @@
+# R123 / R124: what the far levels hold - the LOD column at a few far points, level by level
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=128000
+set threads=16
+open eh-user-46
+waitworld 200
+rd 4
+cmd gamemode spectator
+hud off
+shaders off
+nodecol -132107 -260892 3,5,6,7,8,9,10,11,12
+nodecol -40000 -80000 3,5,6,7,8,9,10,11,12
+nodecol 150000 90000 3,5,6,7,8,9,10,11,12
+nodecol -500000 -900000 5,7,9,10,11,12
+quit

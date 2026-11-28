@@ -1,0 +1,32 @@
+# R128: plain path GPU segments, uncapped: the reference spot and y 230 (qsecond draw vs off)
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 90 warm
+wait 3
+gputimers on
+perf 4 g
+qsecond off
+perf 4 goff
+qsecond draw
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+wait 12
+perf 4 h
+qsecond off
+perf 4 hoff
+qsecond draw
+quit

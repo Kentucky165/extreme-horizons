@@ -1,0 +1,13 @@
+# the logo in the settings screen and in Mod Menu
+open eh-cache
+waitworld 90
+hud off
+wait 3
+screen settings
+wait 2
+shot settings
+screen mods
+wait 3
+shot mods
+screen none
+quit

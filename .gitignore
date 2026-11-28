@@ -1,0 +1,14 @@
+results/
+decomp/
+backups/
+mod/.gradle/
+mod/build/
+mod/run/
+*.png
+*.jpg
+!mod/src/main/resources/**/*.png
+!branding/**/*.png
+!branding/*.png
+tools/.discord_webhook
+!branding/**/*.jpg
+build_pack/

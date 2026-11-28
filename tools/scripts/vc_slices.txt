@@ -1,0 +1,16 @@
+# cross-sections of the density through the tallest cavern near spawn
+world eh-vc 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+hud off
+shaders off
+tp 0 100 0 0 0
+findcavern 1024 32
+wait 3
+slice side_x x 300
+slice side_z z 300
+slice plan_0 y0 600
+slice plan_30 y30 600
+slice plan_m30 y-30 600
+quit

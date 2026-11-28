@@ -1,0 +1,9 @@
+# R110: real kelp against the prediction in a kelp forest of the test world copy (chunks generated now, never loaded before)
+open eh-user-40
+waitworld 200
+rd 12
+cmd gamemode spectator
+tpkelp 45 0 35 70 18
+wait 40
+kelpcheck
+quit

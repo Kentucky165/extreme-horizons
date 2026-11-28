@@ -1,0 +1,12 @@
+# R87: End islands as fine and coarse levels sample them
+set quality=48
+set lodDistanceChunks=1024
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1500 130 300 44 18
+wait 5
+islandprobe 1200 0 64 16
+islandprobe 3000 3000 64 16
+quit

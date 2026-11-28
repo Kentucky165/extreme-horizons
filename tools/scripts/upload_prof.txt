@@ -1,0 +1,24 @@
+# R67 last lead: the ~5 ms "slow upload" for a handful of nodes on the test world copy (Bliss, the reference settings).
+# JFR over a warm join + a slow flight; tools/jfrstall.py lines the GC/safepoint events up with the slow-upload log times
+open eh-user-bg
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd effect clear @s
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tpground -5850 -7250 60 0 20
+jfr start
+hitch start
+wait 2
+waitlod 60 surface
+flyground 1 0 20 60 60
+perf 20 after
+hitch stop hitches
+jfr stop prof
+quit

@@ -1,0 +1,15 @@
+# nodes the real chunks cover: built from them alone vs generated + overlay (the test world copy, explored land)
+open eh-user-bg
+waitworld 200
+set quality=48
+set lodDistanceChunks=512
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 30
+tpground -5850 -7250 60 90 15
+wait 2
+waitlod 90 idle
+realcheck 4 0,1,2
+quit

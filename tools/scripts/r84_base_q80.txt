@@ -1,0 +1,30 @@
+# R84 baseline: detail 80 (capDetailByScreen false) - test world's overworld copy, 1440p, shaders off, standing uncapped + 60 cap, build time
+open eh-user-30
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=80
+set capDetailByScreen=false
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 0 15
+wait 5
+waitlod 150 build
+status t_built
+shot view
+gputimers on
+fps 260
+wait 3
+perf 8 stand_uncapped
+gputimers marks
+fps 60
+wait 2
+perf 8 stand_60
+quit

@@ -1,0 +1,38 @@
+# plants in the LODs, Big Globe: a view 300 blocks out as predicted (Big Globe's own foliage scripts on the LOD
+# terrain), with and without plants, then the same after the real chunks there loaded (LOD from real data)
+set pregen=false
+set exactGeneration=false
+set growthBudgetMs=25
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+fps 60
+tp 1450 270 7330 -90 10
+wait 150
+bgstats
+zoom 4
+wait 6
+shot pred
+set plants=false
+wait 2
+shot pred_off
+set plants=true
+wait 2
+zoom 1
+wait 2
+shot wide
+tp 1760 270 7330 -90 30
+wait 70
+bgstats
+tp 1450 270 7330 -90 10
+wait 25
+zoom 4
+wait 6
+shot real
+bgstats
+quit

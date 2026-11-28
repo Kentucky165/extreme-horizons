@@ -1,0 +1,20 @@
+# exactness: exact-generated chunks vs the real chunks the server makes later, column by column; top-down shots
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+set exactRadiusChunks=24
+tp 120 160 120 0 90
+waitexact 150 exact
+shot top_exact
+rd 14
+wait 30
+waitlod 30 real
+waitexact 10 after_real
+shot top_real
+quit

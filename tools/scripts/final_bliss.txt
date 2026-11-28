@@ -1,0 +1,26 @@
+# final check (Bliss, the reference settings, fresh Big Globe world): 40 b/s flight smoothness + real chunk coverage,
+# then standing while everything catches up
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+cmd tp @s ~ ~60 ~ 90 15
+wait 25
+hitch start
+chunkwatch start
+flybg 1 0 40 30
+perf 30 fly40
+chunkwatch stop fly40
+perf 15 stand
+hitch stop hitches
+genstats
+waitlod 0.1 end
+quit

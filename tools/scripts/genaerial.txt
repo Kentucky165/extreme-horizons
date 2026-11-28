@@ -1,0 +1,23 @@
+# seed generation cost with floating rock detection on/off: at a mirage isle, then on ordinary terrain
+open eh-pillar-copy
+waitworld 120
+cmd gamemode spectator
+set exactGeneration=false
+set pregen=false
+tp 5808 140 912 0 10
+wait 3
+aerial off
+genbench 16
+aerial on
+genbench 16
+aerial off
+genbench 16
+aerial on
+genbench 16
+tp -1196 110 1672 0 5
+wait 3
+aerial off
+genbench 16
+aerial on
+genbench 16
+quit

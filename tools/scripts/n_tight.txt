@@ -1,0 +1,70 @@
+# R128: tight section boxes on/off: fps + pixels (Bliss, 8192), y 230 and the reference spot, then vanilla pixels
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 90 warm
+wait 3
+gputimers on
+tightbox on
+perf 4 hon1
+tightbox off
+perf 4 hoff1
+tightbox on
+perf 4 hon2
+tightbox off
+perf 4 hoff2
+gputimers off
+tightbox off
+wait 2
+shot h_off1
+tightbox on
+wait 2
+shot h_on
+tightbox off
+wait 2
+shot h_off2
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 6
+gputimers on
+tightbox on
+perf 4 gon1
+tightbox off
+perf 4 goff1
+tightbox on
+perf 4 gon2
+tightbox off
+perf 4 goff2
+gputimers off
+wait 2
+shot g_off1
+tightbox on
+wait 2
+shot g_on
+tightbox off
+wait 2
+shot g_off2
+shaders off
+wait 6
+shot v_off1
+tightbox on
+wait 2
+shot v_on
+tightbox off
+wait 2
+shot v_off2
+tightbox on
+quit

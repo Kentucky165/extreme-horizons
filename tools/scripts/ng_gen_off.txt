@@ -1,0 +1,22 @@
+set threadPriorities=false
+# chunk generation speed: fresh normal world, Bliss, rd 12; teleport into new terrain twice, time until the view is loaded
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 3
+waitreal 60 spawn
+tp 6000 200 0 90 15
+wait 1
+waitreal 90 tp1
+tp 12000 200 3000 90 15
+wait 1
+waitreal 90 tp2
+quit

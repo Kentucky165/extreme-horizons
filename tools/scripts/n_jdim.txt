@@ -1,0 +1,32 @@
+# R128: jitter probe per dimension (Bliss): overworld, nether, End - mode and agreement; short nether flight pacing
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 60
+waitlod 60 warm
+wait 2
+jitter read
+cmd execute in minecraft:the_nether run tp @s 0 100 0 0 10
+wait 15
+jitter read
+flybg 0.7 0.7 20 22
+wait 2
+perf 18 nfly
+jitter read
+cmd execute in minecraft:the_end run tp @s 0 120 30 0 15
+wait 15
+jitter read
+quit

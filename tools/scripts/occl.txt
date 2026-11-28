@@ -1,0 +1,26 @@
+# occlusion culling: vanilla path at ground level and high, on vs off
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 75 0 0 2
+waitlod 120 boot
+wait 2
+perf 5 low_occl
+shot low_occl
+set occlusionCulling=false
+wait 1
+perf 5 low_noocc
+shot low_noocc
+set occlusionCulling=true
+tp 0 200 0 0 15
+wait 3
+perf 5 high_occl
+flybg 1 0 60 6
+perf 5 fly_occl
+quit

@@ -1,0 +1,91 @@
+# R128: render thread priority A/B in flight (a normal, b 7), interleaved 4 s windows, 2 x 8 each
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 70
+wait 2
+set renderPriority=5
+perf 4 a1
+set renderPriority=7
+perf 4 b1
+set renderPriority=5
+perf 4 a2
+set renderPriority=7
+perf 4 b2
+set renderPriority=5
+perf 4 a3
+set renderPriority=7
+perf 4 b3
+set renderPriority=5
+perf 4 a4
+set renderPriority=7
+perf 4 b4
+set renderPriority=5
+perf 4 a5
+set renderPriority=7
+perf 4 b5
+set renderPriority=5
+perf 4 a6
+set renderPriority=7
+perf 4 b6
+set renderPriority=5
+perf 4 a7
+set renderPriority=7
+perf 4 b7
+set renderPriority=5
+perf 4 a8
+set renderPriority=7
+perf 4 b8
+cmd execute in minecraft:overworld run tp @s 2593 165 4408 153 10
+wait 6
+flybg 0.891 -0.454 40 70
+wait 2
+set renderPriority=7
+perf 4 b9
+set renderPriority=5
+perf 4 a9
+set renderPriority=7
+perf 4 b10
+set renderPriority=5
+perf 4 a10
+set renderPriority=7
+perf 4 b11
+set renderPriority=5
+perf 4 a11
+set renderPriority=7
+perf 4 b12
+set renderPriority=5
+perf 4 a12
+set renderPriority=7
+perf 4 b13
+set renderPriority=5
+perf 4 a13
+set renderPriority=7
+perf 4 b14
+set renderPriority=5
+perf 4 a14
+set renderPriority=7
+perf 4 b15
+set renderPriority=5
+perf 4 a15
+set renderPriority=7
+perf 4 b16
+set renderPriority=5
+perf 4 a16
+set renderPriority=0
+quit

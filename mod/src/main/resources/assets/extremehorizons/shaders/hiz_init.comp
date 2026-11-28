@@ -1,0 +1,73 @@
+#version 450 core
+// Occlusion pyramid, level 0 (half resolution): for each pixel the distance to the nearest surface (real terrain or
+// LOD, whichever is closer), and per 2x2 block the farthest of those. Distances, not depths, so every projection
+// convention (vanilla, reversed-Z LOD, shaderpack DH) can feed it.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(binding = 12) uniform sampler2D uSceneDepth;
+layout(binding = 13) uniform sampler2D uLodDepth;
+layout(r32f, binding = 0) uniform image2D uOut;
+// R128: with uDetect set (the camera has not moved since the pyramid was last built, no jitter) any texel unlike the
+// last build's is flagged - an unchanged pyramid seen from an unchanged camera gives the per-quad cull's second pass
+// nothing to find (qskip.comp)
+uniform int uDetect;
+layout(std430, binding = 37) buffer EhHizChange { uint hizChanged; };
+
+uniform mat4 uInvSceneProj;   // scene depth (-1..1 convention)
+uniform mat4 uInvLodProj;
+uniform int uLodMode;         // 0 none, 1 reversed-Z (0..1, far = 0), 2 standard (-1..1, far = 1)
+uniform ivec2 uSrcSize;
+uniform ivec2 uDstSize;
+
+const float FAR = 1e30;
+
+float sceneDist(ivec2 p) {
+	float d = texelFetch(uSceneDepth, p, 0).r;
+	// 0.99999994 is where the LOD composite parks LODs beyond vanilla's far plane: their true distance comes
+	// from the LOD depth, so here they count as "nothing"
+	if (d >= 0.9999999) {
+		return FAR;
+	}
+	vec2 uv = (vec2(p) + 0.5) / vec2(uSrcSize);
+	vec4 v = uInvSceneProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+	return length(v.xyz / v.w);
+}
+
+float lodDist(ivec2 p) {
+	if (uLodMode == 0) {
+		return FAR;
+	}
+	float d = texelFetch(uLodDepth, p, 0).r;
+	vec2 uv = (vec2(p) + 0.5) / vec2(uSrcSize);
+	vec4 v;
+	if (uLodMode == 1) {
+		if (d <= 0.0) {
+			return FAR;
+		}
+		v = uInvLodProj * vec4(uv * 2.0 - 1.0, d, 1.0);
+	} else {
+		if (d >= 1.0) {
+			return FAR;
+		}
+		v = uInvLodProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+	}
+	return length(v.xyz / v.w);
+}
+
+void main() {
+	ivec2 o = ivec2(gl_GlobalInvocationID.xy);
+	if (o.x >= uDstSize.x || o.y >= uDstSize.y) {
+		return;
+	}
+	float m = 0.0;
+	for (int y = 0; y < 2; y++) {
+		for (int x = 0; x < 2; x++) {
+			ivec2 p = min(o * 2 + ivec2(x, y), uSrcSize - 1);
+			m = max(m, min(sceneDist(p), lodDist(p)));
+		}
+	}
+	if (uDetect != 0 && imageLoad(uOut, o).r != m) {
+		atomicOr(hizChanged, 1u);
+	}
+	imageStore(uOut, o, vec4(m));
+}

@@ -1,0 +1,61 @@
+# cave holes after a jump along the deep caves (sections unbuilt), camera adapted to the dark first; a = old cave mode forced, b = automatic (deep)
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cavemode on
+tp -6195.5 400 -8100 0 30
+wait 15
+tp -6195.5 -693 -7600 0 0
+wait 30
+shot base
+tp -6195.5 -693 -7250 0 0
+wait 0.15
+shot j0
+wait 0.15
+shot j1
+wait 0.15
+shot j2
+wait 0.15
+shot j3
+wait 0.15
+shot j4
+wait 0.15
+shot j5
+wait 0.15
+shot j6
+wait 0.15
+shot j7
+wait 0.15
+shot j8
+wait 0.15
+shot j9
+tp -5850.5 -700 -7250 90 0
+wait 0.15
+shot k0
+wait 0.15
+shot k1
+wait 0.15
+shot k2
+wait 0.15
+shot k3
+wait 0.15
+shot k4
+wait 0.15
+shot k5
+wait 0.15
+shot k6
+wait 0.15
+shot k7
+wait 0.15
+shot k8
+wait 0.15
+shot k9
+wait 3
+shot kend
+quit

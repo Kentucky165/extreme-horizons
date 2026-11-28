@@ -1,0 +1,19 @@
+# ocean patches with the current coverage: normal and level-tinted
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tpbiome ocean 40 0 30
+waitlod 90 boot
+wait 8
+shot cov
+set debugLevels=true
+wait 2
+shot cov_levels
+quit

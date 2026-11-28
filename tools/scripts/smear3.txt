@@ -1,0 +1,27 @@
+# Bliss, rd 12, low sun: the hand-over band (LOD over real chunks 5-12 chunks out) seen from above
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 1500
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tpbiome peaks 90 90 35
+wait 3
+waitlod 100 boot
+wait 30
+look 90 35
+wait 3
+shot e1
+look 270 35
+wait 3
+shot e2
+look 0 35
+wait 3
+shot e3
+look 180 35
+wait 3
+shot e4
+quit

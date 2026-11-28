@@ -1,0 +1,24 @@
+# tree edge at render distance 12, fresh world, dense Big Globe forest (-9350 -7060): early trees off
+world eh-test 13579 preset=bigglobe:bigglobe
+waitworld 200
+set bigGlobeEarlyTrees=false
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+cmd gamerule mob_spawning false
+hud off
+shaders off
+fps 60
+rd 12
+tpground -9350 -7060 35 90 12
+wait 3
+waitreal 60 real 5
+wait 40
+treering
+bgstats
+shot edge_off
+set debugLevels=true
+wait 2
+shot edge_off_levels
+quit

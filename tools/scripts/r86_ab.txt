@@ -1,0 +1,37 @@
+# R86 a/b: the far village view with the structure layer and without it (same camera)
+set quality=48
+set lodDistanceChunks=1024
+set threads=16
+open eh-user-33
+waitworld 200
+rd 4
+hud off
+clouds off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 91.8 2.7
+wait 3
+waitlod 30 mid
+look 91.8 2.7
+zoom 10
+waitzoom 40 z10
+wait 2
+shot on_10x
+structpick 0.113 0.39 6
+structpick 0.898 0.39 6
+structpick 0.080 -0.030 8 75
+structpick -0.065 0.045 8
+zoom 1
+set structureLayer=false
+wait 4
+waitlod 30 mid2
+look 91.8 2.7
+zoom 10
+waitzoom 45 z10b
+wait 2
+shot off_10x
+quit

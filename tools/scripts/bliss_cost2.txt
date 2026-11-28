@@ -1,0 +1,31 @@
+# Bliss in Big Globe, standing, uncapped: shader invocations and LOD pass time per variant
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers on
+fps 260
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~2500 ~ ~1200
+wait 3
+cmd tp @s ~ 190 ~ 0 15
+wait 75
+stats on
+perf 6 base
+set textures=false
+wait 2
+perf 6 notex
+set textures=true
+set trees=false
+wait 25
+perf 6 notrees
+set trees=true
+look 0 -20
+wait 25
+perf 6 sky
+stats off
+quit

@@ -1,0 +1,30 @@
+# texture quality of LODs up close (zoomed) vs the real blocks
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 140 0 -30 25
+waitexact 150 exact
+waitlod 30 lod
+zoom 5
+wait 2
+shot lod_z5
+zoom 1
+look -30 6
+zoom 14
+wait 2
+shot lod_far_z14
+zoom 1
+rd 16
+look -30 25
+wait 25
+waitlod 30 real
+zoom 5
+wait 2
+shot real_z5
+quit

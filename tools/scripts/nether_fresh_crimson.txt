@@ -1,0 +1,16 @@
+# R78d: farcheck3d (settled) in a fresh crimson forest: real fungi grow from the nether forest, LODs show the same.
+# LODs off during the test (the prediction comes from Big Globe's source straight): nothing else competes for the CPU
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826 200 551 0 0
+wait 3
+set enabled=false
+tpbiome3d crimson_forest 0 0 0 -9000 16000
+wait 5
+farcheck3d 0 8 0 settle
+decorstats
+quit

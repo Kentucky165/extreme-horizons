@@ -1,0 +1,22 @@
+# R125: the ragged edge of the finest ring from above (level colours), ragged on / off
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+set debugLevels=true
+open eh-user-46
+waitworld 200
+winsize 1477 936
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+cmd execute in minecraft:overworld run tp @s 4093 2600 6408 0 90
+waitlod 120 rag
+shot rag_on
+set raggedRings=false
+wait 25
+shot rag_off
+set raggedRings=true
+set debugLevels=false
+quit

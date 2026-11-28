@@ -1,0 +1,39 @@
+# R70: LOD colour pass overdraw at detail 64 (view b of q64_stand): single pass (open sections without the depth
+# pre-pass) vs everything pre-passed; fragment shader invocations with gputimers on, then plain timings (marks)
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 70 -2331 200 8
+wait 5
+waitlod 90 q64
+wait 5
+gputimers on
+perf 4 inv_single
+set shaderSinglePass=false
+wait 3
+perf 4 inv_all
+set shaderSinglePass=true
+gputimers marks
+wait 2
+perf 8 single
+set shaderSinglePass=false
+wait 3
+perf 8 all
+set shaderDepthPrepass=false
+wait 3
+perf 8 noprepass
+set shaderDepthPrepass=true
+set shaderSinglePass=true
+wait 3
+perf 8 single2
+quit

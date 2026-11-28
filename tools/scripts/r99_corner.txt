@@ -1,0 +1,39 @@
+# R99: a closed room under ground, the far corner seen from 16 blocks under Bliss: do LODs show through the walls
+# beyond the LOD near plane (8 blocks)?
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 200 0 0 0
+wait 5
+tpbiome plains 40 0 20
+wait 6
+cmd fill ~-7 ~-70 ~-7 ~7 ~-62 ~7 minecraft:stone hollow
+cmd fill ~-6 ~-70 ~-6 ~6 ~-70 ~6 minecraft:oak_planks
+cmd fill ~-6 ~-62 ~-6 ~6 ~-62 ~6 minecraft:glowstone
+cmd tp @s ~-2.5 ~-67.5 ~-2.5 135 30
+wait 12
+waitlod 60 room
+shot plain
+shaders Bliss Extreme Horizons Support.zip
+wait 14
+shot old
+cmd tp @s ~ ~ ~ 135 -30
+wait 3
+shot old_up
+shaders Bliss EH test.zip
+wait 14
+shot new_up
+cmd tp @s ~ ~ ~ 135 30
+wait 3
+shot new
+shaders off
+quit

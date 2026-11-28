@@ -1,0 +1,54 @@
+# R143 Solas: at low sun the edge of the real chunks showed as a straight line across far terrain - the LODs just past
+# it were ~10 % darker than the real ground before it (measured on sand at sunset; with shaders off both are the same).
+# Three causes, each fixed here (harness m_fixab: worst step along the edge 9.6 % -> under 2 % on the straight part,
+# fps the same):
+# - solas-lod-ss-shadows (deferred1): LODs took the screen-space shadows at full strength from the first block past
+#   the real chunks, and on their coarser depth buffer those darken low-sun ground far more than on the real one.
+# - solas-lod-ao (ambientOcclusion): the real chunks' AO fades out with distance, the LODs' ran at full strength.
+# - solas-shadow-fade (gbuffersLighting, deferred1): the sun shadows stop at a square box around the player
+#   (max(|x|, |y|, |z|) over shadowDistance - at render distance 12 the same square as the real chunks), with a narrow
+#   1 - x^6 fade. Now round (the distance, which stays inside the shadow map's box) and wide (from 55 % of it). Fewer
+#   pixels take the screen-space shadow path than before (it ran wherever the old fade was below 1: everywhere).
+@@ fix lib/lighting/gbuffersLighting.glsl solas-shadow-fade
+    float shadowVisibility = maxOf(abs(worldPos) / (vec3(min(shadowDistance, far))));
+            shadowVisibility = clamp(shadowVisibility, 0.0, 1.0);
+            shadowVisibility = 1.0 - pow6(shadowVisibility);
+@@ with
+    // Extreme Horizons: a round, wide fade-out instead of the box's narrow one (no straight shadow edge on far terrain)
+    float shadowVisibility = length(worldPos) / min(shadowDistance, far);
+            shadowVisibility = 1.0 - smoothstep(0.55, 1.0, shadowVisibility);
+@@ end
+@@ fix lib/lighting/ambientOcclusion.glsl solas-lod-ao-params solas-lod-ao
+float calculateAO(float z, sampler2D depthtex, mat4 projectionInverse, float near, float far, float radius, bool isLod) {
+@@ with
+float calculateAO(float z, sampler2D depthtex, mat4 projectionInverse, float eh_aoNear, float eh_aoFar, float radius, bool isLod) {
+@@ end
+@@ fix lib/lighting/ambientOcclusion.glsl solas-lod-ao-threshold solas-lod-ao
+	float angleThreshold = isLod ? 0.15 : (0.15 + linZ * 0.01);
+@@ with
+	// Extreme Horizons: the real terrain's AO fades out with distance (0.15 + linZ / 100), the LODs' was full strength at
+	// any distance - so where the real chunks end the ground turned ~10 % darker in a straight line. LODs now take the
+	// real terrain's value out to the render distance (far: the uniform - the parameters above were renamed, unused) and
+	// get their full AO back gradually by twice that distance.
+	float angleThreshold = isLod ? 0.15 + 0.01 * min(linZ, far) * clamp(2.0 - linZ / far, 0.0, 1.0) : (0.15 + linZ * 0.01);
+@@ end
+@@ fix programs/deferred1.glsl solas-lod-ss-shadows
+				color *= computeScreenSpaceShadows(dhViewPos.xyz, lightVec, dhDepthTex0, dhProjection, dhProjectionInverse, blueNoiseDither, voxyTransparentColor.a);
+@@ with
+				// Extreme Horizons: LODs took the screen-space shadows at full strength from the first block past the real
+				// chunks (on their coarser depth buffer they darkened low-sun ground about twice as much as the real chunks'
+				// own), so the edge of the real chunks showed as a straight line. They now start at the real chunks' strength
+				// (measured: ~45 % of theirs) at the real chunks' square and reach full strength one render distance further.
+				vec3 eh_ssWorld = mat3(gbufferModelViewInverse) * dhViewPos.xyz;
+				float eh_ssFade = mix(0.45, 1.0, smoothstep(far, 2.0 * far, max(abs(eh_ssWorld.x), abs(eh_ssWorld.z))));
+				color *= mix(vec3(1.0), computeScreenSpaceShadows(dhViewPos.xyz, lightVec, dhDepthTex0, dhProjection, dhProjectionInverse, blueNoiseDither, voxyTransparentColor.a), eh_ssFade);
+@@ end
+@@ fix programs/deferred1.glsl solas-shadow-fade
+		float shadowVisibility = maxOf(abs(worldPos.xyz) / (vec3(min(shadowDistance, far))));
+		shadowVisibility = clamp(shadowVisibility, 0.0, 1.0);
+		shadowVisibility = 1.0 - pow6(shadowVisibility);
+@@ with
+		// Extreme Horizons: the same round, wide fade as the shadows themselves (lib/lighting/gbuffersLighting.glsl)
+		float shadowVisibility = length(worldPos.xyz) / min(shadowDistance, far);
+		shadowVisibility = 1.0 - smoothstep(0.55, 1.0, shadowVisibility);
+@@ end

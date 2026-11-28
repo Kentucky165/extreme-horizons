@@ -1,0 +1,17 @@
+# where Big Globe LOD node time goes in the test world (surface, default distances): JFR over 60 s of building
+open eh-user-bg
+waitworld 200
+rd 12
+set quality=64
+set threads=16
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+tpground -5850 -7250 40 90 10
+wait 5
+jfr start
+waitlod 60 prof
+jfr stop lodprof
+bgstats
+quit

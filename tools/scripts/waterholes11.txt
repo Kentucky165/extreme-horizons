@@ -1,0 +1,22 @@
+# deep floor light band: rd 6 vs rd 20 from the same spot (LOD off): distance or depth?
+world eh-test 8675309
+waitworld 90
+rd 6
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+set enabled=false
+tp -75 130 140 0 90
+wait 25
+shot rd6
+rd 20
+wait 30
+shot rd20
+tp -75 64 140 0 90
+wait 5
+shot rd20_surface
+quit

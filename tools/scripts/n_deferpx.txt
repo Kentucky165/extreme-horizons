@@ -1,0 +1,61 @@
+# R128: deferred draw set, standing still: pixels off / on / off at three views, vanilla then Bliss (8192 chunks)
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 80 warm
+set deferDrawSet=false
+wait 3
+shot va_off1
+set deferDrawSet=true
+wait 3
+shot va_on
+set deferDrawSet=false
+wait 3
+shot va_off2
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+waitlod 40 warm
+wait 3
+shot vb_off1
+set deferDrawSet=true
+wait 3
+shot vb_on
+set deferDrawSet=false
+wait 3
+shot vb_off2
+shaders Bliss Extreme Horizons Support.zip
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 10
+set deferDrawSet=false
+wait 3
+shot ba_off1
+set deferDrawSet=true
+wait 3
+shot ba_on
+set deferDrawSet=false
+wait 3
+shot ba_off2
+look 63 3
+wait 4
+shot bc_off1
+set deferDrawSet=true
+wait 3
+shot bc_on
+set deferDrawSet=false
+wait 3
+shot bc_off2
+set deferDrawSet=true
+quit

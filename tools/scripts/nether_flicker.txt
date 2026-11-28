@@ -1,0 +1,32 @@
+# R78e: flicker in the nether without shaders: LOD fragments magenta while flying / turning, frame bursts
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set threads=16
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+waitlod 150 n
+waitreal 40 nreal 3
+wait 3
+magenta on
+wait 1
+burst 20 still_m
+flybg 1 0.3 6 12
+burst 60 fly_m
+wait 2
+spin 20 6
+burst 60 spin_m
+wait 5
+magenta off
+flybg -1 -0.3 6 8
+burst 30 fly_n
+wait 9
+quit

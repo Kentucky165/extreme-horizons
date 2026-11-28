@@ -1,0 +1,12 @@
+# R78: settled patch: real trees vs the forest's, per chunk (trunk bases, what differs)
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_nether run tp @s 19334 200 20423 0 0
+wait 5
+chunkcmp 0 -4 8
+quit

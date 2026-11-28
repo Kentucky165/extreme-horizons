@@ -1,0 +1,15 @@
+# R88: where a node's seed sampling goes now (single thread, per-column caches on): JFR of the seedhash threads
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 8
+seedhash 29700 29900 5 7 1
+jfr start
+seedhash 29700 29900 7 7 1
+jfr stop seed
+quit

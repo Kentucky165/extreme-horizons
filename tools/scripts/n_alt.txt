@@ -1,0 +1,33 @@
+# R128: GPU time by segment with Bliss over the test world's land at y 230 (flight height), uncapped, per-quad cull on / off
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 170 warm
+wait 5
+gputimers on
+qstats on
+perf 5 on
+qstats read alt
+set quadCulling=false
+perf 5 off
+set quadCulling=true
+regions alt
+dhdebug 4
+perf 5 vonly
+dhdebug 0
+gputimers off
+quit

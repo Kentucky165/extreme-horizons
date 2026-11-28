@@ -1,0 +1,50 @@
+# LOD caves: inside the tallest cavern near spawn at render distance 6, cave meshes on (auto) vs off, then the surface
+world eh-vc 8675309
+waitworld 90
+rd 6
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 0 100 0 0 0
+findcavern 1024 32
+wait 100
+quadkinds
+look 0 5
+wait 1
+shot s
+look 90 5
+wait 1
+shot w
+look 180 5
+wait 1
+shot n
+look 270 5
+wait 1
+shot e
+perf 8 cave_auto
+cavemode off
+wait 1
+look 90 5
+wait 1
+shot w_off
+look 270 5
+wait 1
+shot e_off
+perf 8 cave_off
+cavemode auto
+cmd tp @s ~ 160 ~
+wait 8
+look 90 10
+wait 1
+shot top
+perf 8 surface_auto
+cavemode on
+perf 8 surface_cavemode
+cavemode auto
+quadkinds
+ingestbench
+quit

@@ -1,0 +1,26 @@
+# Big Globe: trees (exact near, learned far) and Big Globe's own colours in the LODs
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+cmd tp @s ~ ~150 ~ 0 20
+waitexact 200 boot
+look 0 15
+wait 1
+shot s
+look 90 15
+wait 1
+shot w
+look 180 15
+wait 1
+shot n
+look 270 15
+wait 1
+shot e
+quit

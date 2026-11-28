@@ -1,0 +1,30 @@
+# R82: LOD ceiling vs Big Globe's raw terrain along the same rays (test world's End copy, the e1 views)
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 0 -30
+wait 40
+shot p_n
+magenta on
+wait 2
+shot p_n_mag
+magenta off
+pickraw 8 5 2500
+look 90 -30
+wait 2
+shot p_w
+magenta on
+wait 2
+shot p_w_mag
+magenta off
+pickraw 8 5 2500
+quit

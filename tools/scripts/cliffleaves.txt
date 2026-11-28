@@ -1,0 +1,45 @@
+# seed-generated trees on cliffs: as before (canopy pieces over flat columns) vs trees only on soil
+set exactGeneration=false
+set pregen=false
+set ingestChunks=false
+set saveLods=false
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 0 150 0 0 10
+tpbiome rocky_jungle 30 0 20
+wait 2
+oldtrees on
+set trees=false
+set trees=true
+waitlod 90 old
+look 0 20
+wait 1
+shot old_s
+look 90 20
+wait 1
+shot old_w
+look 180 20
+wait 1
+shot old_n
+oldtrees off
+set trees=false
+set trees=true
+waitlod 90 new
+look 0 20
+wait 1
+shot new_s
+look 90 20
+wait 1
+shot new_w
+look 180 20
+wait 1
+shot new_n
+quit

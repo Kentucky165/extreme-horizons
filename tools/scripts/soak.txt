@@ -1,0 +1,30 @@
+# stability soak: flights in four directions with stops (rings move every way, eviction, caves of the draw set), then
+# the draw set and the GPU checked against the CPU side
+hashes on
+set lodFade=false
+set debugDrawCheck=true
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+hud off
+shaders off
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 15
+flyground 1 0 60 30 60
+wait 32
+flyground 0 1 60 30 60
+wait 32
+flyground -1 0 100 25 60
+wait 27
+flyground 0 -1 40 30 60
+wait 32
+flyground 1 1 80 25 60
+wait 30
+gpuverify
+waitlod 0.1 end
+quit

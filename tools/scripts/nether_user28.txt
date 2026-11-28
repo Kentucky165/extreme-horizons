@@ -1,0 +1,42 @@
+# R78: the reported nether view (eh-user-28 copy, same spot) without shaders: normal / LOD levels coloured /
+# LOD light debug / real only, a frame burst for flicker, and two more directions
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set threads=16
+rd 12
+hud off
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+waitlod 150 n
+waitreal 40 nreal 3
+wait 3
+shot a
+burst 6 a_burst
+set debugLevels=true
+wait 2
+shot a_lv
+set debugLevels=false
+look -10 10
+wait 3
+shot b
+burst 6 b_burst
+look 200 5
+wait 3
+shot c
+set enabled=false
+wait 3
+shot c_real
+look -10 10
+wait 2
+shot b_real
+look 109.49 22.95
+wait 2
+shot a_real
+set enabled=true
+quit

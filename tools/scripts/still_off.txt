@@ -1,0 +1,19 @@
+# standing still in a Terralith world (Complementary): frame hitches with structure generation off
+set structureRadiusChunks=0
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 150 0 0 20
+waitlod 120 boot
+wait 40
+hitch start
+perf 20 still
+hitch stop hitches
+log exact
+quit

@@ -1,0 +1,35 @@
+# R88: surface accuracy vs real chunks at six more spots (flat caches per block / per quart)
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+set pregen=false
+set exactGeneration=false
+open eh-user-33
+waitworld 200
+rd 10
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 200 260 200 0 10
+wait 8
+waitreal 45 r 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s 10000 260 10000 0 10
+wait 8
+waitreal 45 r 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s -20000 260 5000 0 10
+wait 8
+waitreal 45 r 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s 30500 260 28900 0 10
+wait 8
+waitreal 45 r 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s 27300 260 17200 0 10
+wait 8
+waitreal 45 r 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s 60000 260 -40000 0 10
+wait 8
+waitreal 45 r 2
+surfcheck 9
+quit

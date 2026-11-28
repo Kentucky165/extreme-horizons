@@ -1,0 +1,62 @@
+# R128: per-quad cull with view bobbing held (bobforce 0.1): pixels cull off / on / off, Bliss then vanilla
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 90 warm
+wait 3
+bobforce 0.1 0.5
+set quadCulling=false
+wait 3
+shot b1_off1
+set quadCulling=true
+wait 3
+shot b1_on
+set quadCulling=false
+wait 3
+shot b1_off2
+bobforce 0.1 0.25
+wait 3
+shot b2_off1
+set quadCulling=true
+wait 3
+shot b2_on
+set quadCulling=false
+wait 3
+shot b2_off2
+look 63 3
+bobforce 0.1 0.5
+wait 4
+shot b3_off1
+set quadCulling=true
+wait 3
+shot b3_on
+set quadCulling=false
+wait 3
+shot b3_off2
+look 153 12
+shaders off
+wait 6
+shot v1_off1
+set quadCulling=true
+wait 3
+shot v1_on
+set quadCulling=false
+wait 3
+shot v1_off2
+set quadCulling=true
+bobforce off
+quit

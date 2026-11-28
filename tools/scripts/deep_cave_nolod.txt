@@ -1,0 +1,38 @@
+set enabled=false
+# deep Big Globe caves (around y -700) in the test world copy: nearest cave air, 4 views
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6196.5 -700 -7360.5 0 0
+wait 15
+tpcave 40
+wait 15
+look 0 10
+wait 3
+shot deep_n
+look 90 10
+wait 3
+shot deep_w
+look 180 10
+wait 3
+shot deep_s
+look 270 10
+wait 3
+shot deep_e
+lodnear 12
+shaders off
+wait 6
+look 0 10
+wait 3
+shot deep_n_v
+look 180 10
+wait 3
+shot deep_s_v
+quit

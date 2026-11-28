@@ -1,0 +1,23 @@
+# cross-sections at fixed places: the old breach (393 -376 area) and a coast/ocean/plains/mountain sample
+world eh-vc 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+hud off
+shaders off
+tp 393 100 -376 0 0
+wait 2
+slice a_x x 400
+slice a_z z 400
+slice a_plan y10 600
+tp 2000 100 2000 0 0
+wait 2
+slice b_x x 400
+slice b_z z 400
+tp -3000 100 1000 0 0
+wait 2
+slice c_x x 400
+slice c_z z 400
+tp 0 100 0 0 0
+findcavern 1024 32
+quit

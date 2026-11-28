@@ -1,0 +1,5 @@
+# how long the world takes to come up (spawn chunks) - a first look at generation cost
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+quit

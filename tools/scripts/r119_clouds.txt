@@ -1,0 +1,41 @@
+# R119 clouds flickering rapidly while flying too high: no shaderpack, test world eh-user-46, slow flight (so the
+# picture hardly moves) at three heights, looking down; bursts of consecutive frames
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds on
+fps 60
+tp 4093 500 6408 153 60
+wait 15
+flybg -0.454 -0.891 6 8
+wait 2
+burst 10 h500
+wait 6
+tp 4093 900 6408 153 60
+wait 6
+flybg -0.454 -0.891 6 8
+wait 2
+burst 10 h900
+wait 6
+tp 4093 1600 6408 153 60
+wait 6
+flybg -0.454 -0.891 6 8
+wait 2
+burst 10 h1600
+wait 6
+tp 4093 260 6408 153 20
+wait 6
+flybg -0.454 -0.891 6 8
+wait 2
+burst 10 h260
+quit

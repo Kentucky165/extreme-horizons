@@ -1,0 +1,38 @@
+# detail 64 vs 48 (reported: detail 64 sometimes below 60 fps, some stutter): the test world, Bliss,
+# the reference settings, uncapped, GPU phase marks; standing over the inlet looking across land, then a second view
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 70 -2331 20 8
+wait 5
+waitlod 90 q64
+wait 5
+perf 8 q64_a
+look 200 8
+wait 4
+waitlod 30 q64b
+perf 8 q64_b
+set quality=48
+wait 5
+waitlod 60 q48
+look 20 8
+wait 4
+perf 8 q48_a
+look 200 8
+wait 4
+perf 8 q48_b
+set enabled=false
+wait 3
+perf 6 off_b
+quit

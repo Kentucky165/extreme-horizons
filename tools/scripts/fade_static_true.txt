@@ -1,0 +1,24 @@
+# R73: standing still while the LODs load in waves (many cross-fades, no camera motion): shaderFadeTemporal=true
+set shaderFadeTemporal=true
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 900 300 1800 20 15
+wait 4
+fading
+burst 30 load
+fading
+wait 3
+burst 30 load2
+fading
+quit

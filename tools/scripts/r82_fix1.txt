@@ -1,0 +1,36 @@
+# R82 after the fix (no cave line without sky light): the reported End view - normal, magenta, level tints, raw rays
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 0 -30
+wait 70
+status t45
+quadkinds
+shot f_n
+magenta on
+wait 2
+shot f_n_mag
+magenta off
+pickraw 8 5 2500
+look 90 -30
+wait 2
+shot f_w
+magenta on
+wait 2
+shot f_w_mag
+magenta off
+pickraw 8 5 2500
+set debugLevels=true
+wait 2
+shot f_w_lv
+set debugLevels=false
+quit

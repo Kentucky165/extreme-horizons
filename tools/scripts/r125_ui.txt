@@ -1,0 +1,23 @@
+# R125: the settings screen, every tab, at the reference window size (~1477x936, GUI scale auto)
+set quality=64
+set lodDistanceChunks=128000
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 1477 936
+rd 8
+hud off
+fps 60
+cmd execute in minecraft:overworld run tp @s 4093 160 6408 153 20
+wait 10
+screen settings 0
+wait 2
+shot ui_distance
+screen settings 1
+wait 2
+shot ui_look
+screen settings 2
+wait 2
+shot ui_perf
+screen none
+quit

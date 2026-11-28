@@ -1,0 +1,15 @@
+# R79a: calibration numbers for the coarse levels' model: crimson and warped forests (LODs off)
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_nether run tp @s 17320 200 25930 0 0
+wait 3
+calib 6
+cmd execute in minecraft:the_nether run tp @s 4060 200 10096 0 0
+wait 3
+calib 6
+quit

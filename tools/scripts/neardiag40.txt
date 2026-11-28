@@ -1,0 +1,34 @@
+# R67: LOD detail near the camera while flying 40 b/s (fresh Big Globe world, the reference settings, no shaders); lodMovingThreads=-1
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+set lodMovingThreads=-1
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 30
+waitlod 0.1 before
+hitch start
+chunkwatch start
+detailwatch start
+flybg 1 0 40 40
+wait 20
+neardiag 512
+wait 8
+neardiag 512
+wait 6
+neardiag 512
+wait 5
+neardiag 512
+detailwatch stop fly40
+chunkwatch stop fly40
+hitch stop hitches
+waitlod 0.1 after
+quit

@@ -1,0 +1,19 @@
+# frame spikes while flying: which LOD phase costs render-thread time, and whether GC lands in it
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+tp 0 200 0 90 15
+waitlod 120 boot
+wait 2
+flybg 1 0 60 22
+perf 20 fly60_high
+tp 3000 90 0 90 5
+wait 3
+flybg 1 1 20 22
+perf 20 fly20_low
+quit

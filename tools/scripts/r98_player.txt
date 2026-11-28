@@ -1,0 +1,55 @@
+# R98: the player seen in third person over an ocean: LODs on / off, without shaders and under Bliss
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode creative
+wait 2
+closescreen
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 200 0 0 0
+wait 5
+tpbiome ocean 30 0 12
+wait 8
+cmd time set 6000
+cmd weather clear
+cmd setblock ~ ~-29 ~ minecraft:stone
+cmd tp @s ~ ~-28 ~ 0 12
+wait 3
+waitlod 90 ocean
+closescreen
+thirdperson back
+wait 2
+cmd tp @s ~ ~ ~ 0 -10
+wait 2
+shaders Bliss Extreme Horizons Support.zip
+wait 14
+shot old_m10
+cmd tp @s ~ ~ ~ 0 0
+wait 3
+shot old_p0
+shaders Bliss EH test.zip
+wait 14
+shot new_p0
+cmd tp @s ~ ~ ~ 0 -10
+wait 3
+shot new_m10
+cmd tp @s ~ ~ ~ 0 12
+wait 3
+shot new_p12
+set enabled=false
+wait 4
+shot new_nolod_p12
+cmd tp @s ~ ~ ~ 0 -10
+wait 3
+shot new_nolod_m10
+set enabled=true
+thirdperson off
+shaders off
+quit

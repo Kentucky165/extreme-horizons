@@ -1,0 +1,43 @@
+# R89: chorus plants as LODs (rd 2) against the real ones, and the seam at the edge of the real chunks (rd 12)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 6
+waitlod 90 end
+shot seam_rd12
+rd 2
+cmd execute in minecraft:the_end run tp @s 1106 78 1013 -60 8
+wait 6
+waitlod 40 near
+shot chorus_lod
+look 120 5
+wait 1
+shot chorus_lod2
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 150 8
+wait 3
+waitlod 40 sw
+zoom 4
+waitzoom 25 z
+wait 1
+shot far_4x
+zoom 1
+quadkinds
+set enabled=false
+rd 12
+cmd execute in minecraft:the_end run tp @s 1106 78 1013 -60 8
+wait 45
+shot chorus_real
+look 120 5
+wait 2
+shot chorus_real2
+quit

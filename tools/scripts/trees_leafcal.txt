@@ -1,0 +1,37 @@
+# Big Globe leaf look calibration (oak site, seed 4242): real chunks with and without smooth lighting, with opaque leaves, then the LOD of the same real chunks (same geometry and light)
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2599 8066 30 180 14
+wait 3
+rd 12
+wait 75
+shot cal_real
+mcopt ao false
+wait 10
+shot cal_noao
+mcopt ao true
+mcopt cutoutLeaves false
+wait 10
+shot cal_opaque
+mcopt cutoutLeaves true
+rd 2
+wait 12
+shot cal_lod
+set debugLevels=true
+wait 2
+shot cal_levels
+quit

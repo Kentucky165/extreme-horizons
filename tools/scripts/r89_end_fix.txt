@@ -1,0 +1,43 @@
+# R89 after the fix: the End fed by exact tiles alone (no pregen band), the cameras of the repro
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set pregen=false
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1650 -10 1010 -90 -15
+wait 6
+waitlod 60 end
+wait 15
+waitlod 40 end2
+shot w1650
+cmd execute in minecraft:the_end run tp @s 1250 -40 1010 -90 -30
+wait 3
+waitlod 40 low
+shot e_low
+cmd execute in minecraft:the_end run tp @s 1250 300 1010 -90 90
+wait 3
+waitlod 40 top
+set debugLevels=true
+wait 1
+shot top_levels
+set debugLevels=false
+wait 1
+shot top
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 3
+waitlod 40 user
+shot a_user
+nodecol 1430 520 0,2,4
+nodecol 1430 500 0
+nodecol 1900 1010 0
+nodecol 2100 1010 0,3
+status s
+quit

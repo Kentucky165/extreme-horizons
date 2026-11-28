@@ -1,0 +1,65 @@
+# R128 per-quad cull, both paths: pixels standing still (off / on / off), fps standing, flight pacing; vanilla then Bliss
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 80 warm
+set quadCulling=false
+wait 2
+shot va_off1
+set quadCulling=true
+wait 2
+shot va_on
+set quadCulling=false
+wait 2
+shot va_off2
+look 63 3
+wait 2
+shot vb_off
+set quadCulling=true
+wait 2
+shot vb_on
+look 153 12
+perf 4 v_on
+set quadCulling=false
+perf 4 v_off
+set quadCulling=true
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+set quadCulling=false
+wait 2
+shot ba_off1
+set quadCulling=true
+wait 2
+shot ba_on
+set quadCulling=false
+wait 2
+shot ba_off2
+set quadCulling=true
+perf 4 b_on
+set quadCulling=false
+perf 4 b_off
+set quadCulling=true
+fps 60
+flyground -0.454 -0.891 40 26 40
+wait 2
+qpass reset
+perf 10 bfly_on
+qpass read bfly_on
+set quadCulling=false
+perf 10 bfly_off
+set quadCulling=true
+quit

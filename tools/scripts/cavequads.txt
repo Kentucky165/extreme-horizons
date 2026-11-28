@@ -1,0 +1,30 @@
+# deep Big Globe caves with fullbright (night vision, shaders off): views around, then flying 30 b/s
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd effect give @s minecraft:night_vision infinite 0 true
+hud off
+shaders off
+fps 60
+tp -5850.5 -700 -7250 90 0
+wait 20
+waitlod 50
+quadkinds
+cavemode auto
+look 90 0
+wait 2
+shot v90
+look 0 0
+wait 2
+shot v0
+look 270 0
+wait 2
+shot v270
+look 180 0
+wait 2
+shot v180
+wait 2
+quit

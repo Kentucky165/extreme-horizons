@@ -1,0 +1,46 @@
+# R114: the reflection of the test world's floating island (top 148 at 160 1869) in LOD water under Bliss, seen from high up
+# and zoomed like the reported screenshot: the installed pack, then the pack with the reflection trace fixed; a low view of
+# real water reflecting the LOD shore (the pack's second trace); frame times
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 100 1919 180 30
+wait 10
+cmd tp @s 160 300 2330 180 19
+wait 8
+waitlod 120 far
+shaders Bliss EH test.zip
+wait 16
+zoom 4
+waitzoom 40 z
+wait 4
+shot island_old
+perf 6 old
+zoom 1
+shaders Bliss EH R114.zip
+wait 16
+zoom 4
+waitzoom 40 z2
+wait 4
+shot island_new
+perf 6 new
+zoom 1
+cmd tp @s 112 66 2020 180 2
+wait 10
+shot shore_new
+shaders Bliss EH test.zip
+wait 16
+shot shore_old
+shaders off
+quit

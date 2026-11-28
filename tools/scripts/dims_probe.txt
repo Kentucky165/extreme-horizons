@@ -1,0 +1,59 @@
+# nether / end in the Big Globe test world (copy): what the LODs do there now. No shaders, then Bliss.
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 321 90 -291 0 10
+wait 10
+waitlod 90 nether
+waitreal 60 netherreal 3
+wait 3
+shot n_s
+look 90 10
+wait 2
+shot n_w
+look 180 30
+wait 2
+shot n_n_up
+look 270 -30
+wait 2
+shot n_e_down
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+look 0 10
+wait 3
+shot nb_s
+look 90 10
+wait 2
+shot nb_w
+shaders off
+cmd execute in minecraft:the_end run tp @s 300 120 300 225 20
+wait 10
+waitlod 90 end
+waitreal 60 endreal 3
+wait 3
+shot e_a
+look 45 10
+wait 2
+shot e_b
+cmd tp @s 300 300 300 225 50
+wait 5
+waitlod 60 endhigh
+shot e_high
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+shot eb_high
+look 225 20
+cmd tp @s 300 120 300 225 20
+wait 5
+shot eb_a
+quit

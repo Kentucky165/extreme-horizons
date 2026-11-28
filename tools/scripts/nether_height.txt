@@ -1,0 +1,17 @@
+# R77: where the nether's LOD quads are, by level and height relative to the camera (cavern at y ~580)
+open eh-user-23
+waitworld 200
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 321 580 -291 0 0
+wait 10
+waitlod 120 nether
+quadheight
+quit

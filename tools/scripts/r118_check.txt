@@ -1,0 +1,18 @@
+# R118: real snow against the game's cold test and the predicted palette, around the reported spot and in three
+# more places of test world eh-user-46
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+tp 4093.18 146.78 6408.47 153 43
+wait 20
+snowcheck 180
+tp 3875 150 5980 153 30
+wait 20
+snowcheck 180
+tp 3600 160 5400 153 30
+wait 25
+snowcheck 180
+quit

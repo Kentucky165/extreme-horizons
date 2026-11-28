@@ -1,0 +1,35 @@
+# Big Globe tree look (LOD forest: darkoak, mangrove). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 4199 8258 30 180 14
+wait 45
+bgstats
+shot darkoak_lod
+set debugLevels=true
+wait 2
+shot darkoak_levels
+set debugLevels=false
+rd 2
+tpground 4647 8898 30 180 14
+wait 40
+bgstats
+shot mangrove_lod
+set debugLevels=true
+wait 2
+shot mangrove_levels
+set debugLevels=false
+quit

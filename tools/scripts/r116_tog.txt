@@ -1,0 +1,35 @@
+# R116: the pale blob between two waterfalls (yaw 87 from 249 -13 77 in eh-user-45): which part draws it?
+open eh-user-45
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+tp 249.34 -13.25 77.47 87 0
+wait 60
+zoom 4
+wait 2
+shot a_base
+nowater on
+wait 3
+shot b_nolodwater
+nowater off
+cavemode off
+wait 3
+shot c_cavemode_off
+cavemode auto
+set caveBackstop=false
+wait 4
+shot d_nobackstop
+set caveBackstop=true
+shaders off
+cmd effect give @s minecraft:night_vision infinite 0 true
+wait 6
+shot e_nopack_nv
+cavemode off
+wait 3
+shot f_nopack_nv_nocave
+quit

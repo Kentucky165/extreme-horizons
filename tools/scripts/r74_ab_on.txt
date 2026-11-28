@@ -1,0 +1,24 @@
+# R74 A/B (fresh copy of eh-user-23 each run): Save and Quit right after a 20 s flight at 40 b/s into new land;
+# chunk saves compressed on the workers: true, checked against vanilla bytes: false
+open eh-user-23-ab
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+set parallelChunkCompression=true
+set debugChunkPackCheck=false
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 100 -2331 180 20
+wait 5
+waitlod 60 start
+flybg 0 -1 40 20
+wait 20
+packstats before
+leave
+packstats after
+quit

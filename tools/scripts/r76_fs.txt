@@ -1,0 +1,45 @@
+# R76: fragment / vertex shader invocations of the LOD colour pass at 1440p (overdraw + tiny-triangle overshading):
+# split (default) vs full depth pre-pass, plants off, forest view and high view
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+stats on
+perf 4 f_split
+set shaderSinglePass=false
+wait 1
+perf 4 f_allpre
+set shaderSinglePass=true
+set plants=false
+wait 1
+perf 4 f_noplants
+set plants=true
+dhdebug 8
+perf 4 f_depthonly
+dhdebug 0
+tp 2000 300 -740 20 15
+wait 4
+waitlod 60 high
+perf 4 h_split
+set shaderSinglePass=false
+wait 1
+perf 4 h_allpre
+set shaderSinglePass=true
+quit

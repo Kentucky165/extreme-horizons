@@ -1,0 +1,25 @@
+# is vanilla worldgen itself repeatable? generate an area twice (fresh world, same seed, different approach) and compare
+world eh-test 8675309
+waitworld 90
+set exactGeneration=false
+cmd gamemode spectator
+hud off
+rd 14
+tp 120 160 120 0 90
+wait 30
+waitlod 30 first
+leave
+world eh-test 8675309 keeplod
+waitworld 90
+set exactGeneration=false
+set debugCompareIngest=true
+cmd gamemode spectator
+hud off
+rd 14
+tp 520 160 120 90 10
+wait 12
+flybg -1 0 30 14
+wait 16
+wait 15
+waitexact 5 compare
+quit

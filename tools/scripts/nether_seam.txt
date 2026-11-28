@@ -1,0 +1,38 @@
+# R77b: Big Globe nether seam: the same views normal / LOD levels coloured (which pixels are LOD) / real only
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 321 600 -291 60 15
+wait 5
+waitlod 200 n
+waitreal 30 nreal 3
+shot a
+set debugLevels=true
+wait 2
+shot a_lv
+set debugLevels=false
+look 200 10
+wait 2
+shot b
+set debugLevels=true
+wait 2
+shot b_lv
+set debugLevels=false
+set enabled=false
+wait 3
+shot b_real
+look 60 15
+wait 2
+shot a_real
+set enabled=true
+quit

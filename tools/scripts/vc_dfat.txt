@@ -1,0 +1,10 @@
+world eh-vc 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+hud off
+dfat 393 64 -376 minecraft:overworld/noise_router/final_density tectonic:underground_river/total tectonic:lava_tunnel/total tectonic:cave/noodle tectonic:__constants/slope_lower tectonic:__constants/slope_upper
+dfat 393 88 -376 minecraft:overworld/noise_router/final_density tectonic:underground_river/total tectonic:lava_tunnel/total tectonic:cave/noodle
+dfat 393 110 -376 minecraft:overworld/noise_router/final_density tectonic:base_terrain
+dfat 393 40 -376 minecraft:overworld/noise_router/final_density
+quit

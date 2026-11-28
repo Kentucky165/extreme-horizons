@@ -1,0 +1,24 @@
+# R128: the first seconds after joining (saved LODs streaming in, generation starting): pacing at the 60 cap with Bliss,
+# the reference settings, render-thread stacks in frames > 30 ms
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+winsize 2560 1440
+shaders Bliss Extreme Horizons Support.zip
+open eh-user-46
+waitworld 200
+hud off
+fps 60
+hitch start 30
+perf 10 j1
+perf 10 j2
+perf 10 j3
+hitch stop hitches_join
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+hitch start 30
+perf 15 t1
+perf 15 t2
+hitch stop hitches_tp
+quit

@@ -1,0 +1,32 @@
+# R128 baseline with Bliss EH Support (the reference pack)
+# standing uncapped / at the 60 cap, then an elytra-like flight (terrain-following, 40 b/s) at the cap
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+gputimers off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 130 warm
+perf 8 still_u
+fps 60
+perf 8 still_c
+gputimers on
+fps 260
+perf 6 still_m
+gputimers off
+fps 60
+flyground -0.454 -0.891 40 36 40
+perf 30 fly_c
+quit

@@ -1,0 +1,25 @@
+# cell bookkeeping check (detail 64, the test world, no fades): every incremental draw set compared with a whole
+# one, and every node's drawn flag, while flying and standing
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+set lodFade=false
+set debugDrawCheck=true
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 2571 70 -2331 20 8
+wait 5
+waitlod 60 before
+flyground 1 1 40 60 40
+perf 60 fly
+perf 10 stand
+waitlod 0.1 after
+quit

@@ -1,0 +1,26 @@
+# LOD loading at the reference settings (quality 64, 16 threads, rd 12): progress over time from world open
+open eh-user-bg
+set quality=64
+set threads=16
+waitworld 200
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+waitlod 0.1 t0
+wait 5
+waitlod 0.1 t5
+wait 5
+waitlod 0.1 t10
+shot load_10s
+wait 10
+waitlod 0.1 t20
+wait 20
+waitlod 0.1 t40
+shot load_40s
+wait 40
+waitlod 0.1 t80
+shot load_80s
+bgstats
+quit

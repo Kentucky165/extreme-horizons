@@ -1,0 +1,31 @@
+# R81 regression after the fixes: Bliss EH, RenderPearl, Complementary, Solas - overworld view, then Solas nether
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+cmd execute in minecraft:overworld run tp @s 12394 260 -383 -146 8
+wait 40
+shot bliss
+shaders RenderPearl v2.8.0-beta.4.zip
+wait 10
+shot rpearl
+shaders ComplementaryReimagined_r5.9.3.zip
+wait 10
+shot compl
+shaders Solas Shader V3.7b.zip
+wait 10
+shot solas
+cmd execute in minecraft:the_nether run tp @s 895.1 123.1 644.0 142.53 5.68
+wait 35
+shot solas_n
+quit

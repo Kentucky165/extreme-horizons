@@ -1,0 +1,14 @@
+# where are the big floating rocks around the mirage isles
+open eh-pillar-copy
+waitworld 120
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+tp -1804 102 40 0 10
+wait 25
+floatscan
+tp -1700 102 300 0 10
+wait 25
+floatscan
+quit

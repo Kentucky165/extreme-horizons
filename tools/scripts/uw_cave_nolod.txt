@@ -1,0 +1,21 @@
+set enabled=false
+# a reported spot (copy of a Big Globe test world): waterfall in a cave at -6196 -113 -7360 facing north
+open eh-user-bg
+waitworld 200
+meshlight start
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6196.3 -113.8 -7361.0 180 7.5
+wait 20
+shot cave_a
+wait 5
+shot cave_b
+lightcmp cave
+meshlight report
+quit

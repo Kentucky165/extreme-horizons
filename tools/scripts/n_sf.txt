@@ -1,0 +1,49 @@
+# R128: small-quad test distance factor 256 / 128 / 512 (Bliss 8192), y 230 and the reference spot
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 90 warm
+wait 3
+gputimers on
+smallfactor 256
+perf 4 h5a
+smallfactor 128
+perf 4 h2a
+smallfactor 512
+perf 4 h0a
+smallfactor 256
+perf 4 h5b
+smallfactor 128
+perf 4 h2b
+smallfactor 512
+perf 4 h0b
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 6
+smallfactor 256
+perf 4 g5a
+smallfactor 128
+perf 4 g2a
+smallfactor 512
+perf 4 g0a
+smallfactor 256
+perf 4 g5b
+smallfactor 128
+perf 4 g2b
+smallfactor 512
+perf 4 g0b
+smallfactor 256
+quit

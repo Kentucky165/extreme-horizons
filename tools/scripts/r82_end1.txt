@@ -1,0 +1,36 @@
+# R82: a test world's End (eh-user-30 copy): the giant slab over the player - reproduce, LOD or real, which levels
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 0 -30
+wait 40
+status t40
+quadheight
+shot e_n
+look 90 -30
+wait 2
+shot e_w
+look 180 -30
+wait 2
+shot e_s
+look 270 -30
+wait 2
+shot e_e
+magenta on
+wait 2
+shot e_e_mag
+look 0 -30
+wait 2
+shot e_n_mag
+magenta off
+probecol 1000 1000 -64 1100
+quit

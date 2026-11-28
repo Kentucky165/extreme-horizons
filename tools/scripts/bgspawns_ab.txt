@@ -1,0 +1,19 @@
+# exact Big Globe tree spots: speed / accuracy with and without the structure search, same patches
+set pregen=false
+set exactGeneration=false
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+wait 10
+bgexactdebug 0 0
+bgspawns 400 12
+bgexactdebug 1 0
+bgspawns 400 12
+bgexactdebug 0 0
+bgspawns -1500 12
+bgexactdebug 1 0
+bgspawns -1500 12
+quit

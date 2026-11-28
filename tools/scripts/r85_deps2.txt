@@ -1,0 +1,15 @@
+# R85: direct-deps A/B on chunks with Big Globe overriders (around the lava lake south of the reported spot)
+open eh-user-30
+waitworld 200
+set lodDistanceChunks=16
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 0 15
+wait 15
+set bigGlobeDirectDeps=false
+chunkcmp -4 1 9
+set bigGlobeDirectDeps=true
+chunkcmp -4 1 9
+quit

@@ -1,0 +1,25 @@
+# Bliss at the reference settings, uncapped, standing after the LODs loaded: where the frame goes (LOD on vs off)
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers marks
+fps 260
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~ ~80 ~ 90 15
+wait 40
+waitlod 30 idle
+perf 8 lod_on
+set enabled=false
+wait 3
+perf 8 lod_off
+set enabled=true
+wait 5
+perf 8 lod_on2
+quit

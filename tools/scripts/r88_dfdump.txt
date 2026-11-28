@@ -1,0 +1,15 @@
+# R88: the y-dependent skeleton of the density trees (Tectonic)
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 6
+dfdump 60
+seedhash 29700 29900 5 7 2
+seedhash 45000 45000 5 7 1
+seedhash -12000 3000 5 7 1
+quit

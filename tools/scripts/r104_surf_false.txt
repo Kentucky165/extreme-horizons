@@ -1,0 +1,26 @@
+# R104 / R105: the final build under Bliss with the reference settings: arriving in a cave (the shadow map's sections being
+# meshed), mining, then the surface in three dimensions
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set shadowBuilds=false
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+fps 60
+cmd gamemode creative
+wait 2
+closescreen
+cmd gamerule advance_time false
+cmd time set 6000
+shaders Bliss EH test.zip
+wait 16
+waitlod 60 w
+perf 8 surface
+perf 8 surface2
+status s
+shaders off
+quit

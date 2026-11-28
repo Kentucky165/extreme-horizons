@@ -1,0 +1,17 @@
+# GreedyMesher fast path (bit rows) vs every voxel: identical meshes, int for int (land, ocean, river)
+set lodDistanceChunks=64
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd tp @s ~ ~60 ~
+hud off
+fps 30
+wait 10
+meshcheck 16 0,1,2,4,6 0
+tpbiome ocean 60
+wait 5
+meshcheck 16 0,1,3 0
+tpbiome river 60
+wait 5
+meshcheck 16 0,1,2 0
+quit

@@ -1,0 +1,39 @@
+# R67 regression on the test world copy (Bliss, the reference settings): warm surface join, standing, GPU check, the
+# y -700 cavern (R63), back up (R52/R63 cave exit)
+hashes on
+open eh-user-bg
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd effect clear @s
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tpground -5850 -7250 60 0 20
+wait 2
+waitlod 90 surface
+shot s0
+look 120 15
+wait 2
+shot s120
+perf 10 stand
+gpuverify
+tp -5850.5 -700 -7250 270 -10
+wait 10
+waitlod 60 cave
+shot c270
+look 90 -10
+wait 2
+shot c90
+perf 6 cave
+cavestate
+tpground -5850 -7250 60 0 20
+wait 8
+waitlod 30 up
+shot up0
+perf 6 up
+quit

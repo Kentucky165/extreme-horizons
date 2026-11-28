@@ -1,0 +1,13 @@
+# R89: the seed sampler's islands against real chunks, underside search step 4 / 8 / 16
+set pregen=false
+set exactGeneration=false
+open eh-user-34
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 0 0
+wait 8
+seedreal 320 4 4
+seedreal 320 4 8
+seedreal 320 4 16
+quit

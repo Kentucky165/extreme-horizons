@@ -1,0 +1,54 @@
+# R108: columns around the black bands behind the farm (levels 0-1), a grid
+open eh-rs4-new
+waitworld 120
+rd 4
+wait 6
+nodecol -144 184 0,1
+nodecol -144 200 0,1
+nodecol -144 216 0,1
+nodecol -144 232 0,1
+nodecol -144 248 0,1
+nodecol -144 264 0,1
+nodecol -112 184 0,1
+nodecol -112 200 0,1
+nodecol -112 216 0,1
+nodecol -112 232 0,1
+nodecol -112 248 0,1
+nodecol -112 264 0,1
+nodecol -80 184 0,1
+nodecol -80 200 0,1
+nodecol -80 216 0,1
+nodecol -80 232 0,1
+nodecol -80 248 0,1
+nodecol -80 264 0,1
+nodecol -48 184 0,1
+nodecol -48 200 0,1
+nodecol -48 216 0,1
+nodecol -48 232 0,1
+nodecol -48 248 0,1
+nodecol -48 264 0,1
+nodecol 48 184 0,1
+nodecol 48 200 0,1
+nodecol 48 216 0,1
+nodecol 48 232 0,1
+nodecol 48 248 0,1
+nodecol 48 264 0,1
+nodecol 80 184 0,1
+nodecol 80 200 0,1
+nodecol 80 216 0,1
+nodecol 80 232 0,1
+nodecol 80 248 0,1
+nodecol 80 264 0,1
+nodecol 112 184 0,1
+nodecol 112 200 0,1
+nodecol 112 216 0,1
+nodecol 112 232 0,1
+nodecol 112 248 0,1
+nodecol 112 264 0,1
+nodecol 144 184 0,1
+nodecol 144 200 0,1
+nodecol 144 216 0,1
+nodecol 144 232 0,1
+nodecol 144 248 0,1
+nodecol 144 264 0,1
+quit

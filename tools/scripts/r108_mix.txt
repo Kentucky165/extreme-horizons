@@ -1,0 +1,55 @@
+# R108: redstone parts in LODs (new): a 5x5 tunnel door and a fried rice farm placed on a flat world, seen as LODs
+# from 110 / 260 / 500 blocks, without zoom and zoomed 6x
+redstone off
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+world eh-rs4-mix 7 preset=minecraft:flat
+waitworld 120
+winsize 2560 1440
+wait 3
+rd 4
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd tp @s 14 -40 60 0 20
+wait 4
+cmd place template minecraft:farm 0 -60 80
+wait 3
+shot near
+wait 9
+cmd tp @s 14 -45 -30 0 0
+wait 6
+waitlod 60 d110
+wait 2
+shot d110
+zoom 6
+waitzoom 30 z110
+wait 2
+shot d110_zoom
+zoom 1
+cmd tp @s 14 -45 -180 0 0
+wait 6
+waitlod 60 d260
+wait 2
+shot d260
+zoom 6
+waitzoom 30 z260
+wait 2
+shot d260_zoom
+zoom 1
+cmd tp @s 14 -45 -420 0 0
+wait 6
+waitlod 60 d500
+wait 2
+shot d500
+zoom 6
+waitzoom 30 z500
+wait 2
+shot d500_zoom
+zoom 1
+status s
+quit

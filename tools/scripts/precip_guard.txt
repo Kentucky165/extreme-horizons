@@ -1,0 +1,12 @@
+# the snow / ice tick guard is in ServerLevel (mixin applied), the world ticks with rain + fast random ticks
+open eh-user-23
+waitworld 200
+hud off
+cmd gamemode spectator
+cmd weather rain
+cmd gamerule random_tick_speed 300
+wait 10
+hasmethod net.minecraft.server.level.ServerLevel eh$guardPrecipitation
+cmd gamerule random_tick_speed 3
+cmd weather clear
+quit

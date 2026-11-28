@@ -1,0 +1,57 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = 'dev.extremehorizons'
+base { archivesName = 'extremehorizons' }
+
+repositories {
+	mavenCentral()
+	maven {
+		url = 'https://api.modrinth.com/maven'
+		content { includeGroup 'maven.modrinth' }
+	}
+}
+
+configurations {
+	bigGlobeJar { transitive = false }
+	compileOnly.extendsFrom bigGlobeJar
+}
+
+// Big Globe ships its codec library (autocodec) inside its jar: unpack it so the compiler can see it
+def nestedLibs = tasks.register('nestedLibs', Sync) {
+	from({ zipTree(configurations.bigGlobeJar.singleFile) }) { include 'META-INF/jars/autocodec-*.jar' }
+	eachFile { path = name }
+	includeEmptyDirs = false
+	into layout.buildDirectory.dir('nested-libs')
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// optional integrations: compiled against, never bundled, never required at runtime
+	compileOnly 'maven.modrinth:sodium:mc26.1.1-0.8.9-fabric'
+	compileOnly 'maven.modrinth:iris:1.10.9+26.1-fabric'
+	compileOnly 'maven.modrinth:modmenu:18.0.2'
+	bigGlobeJar 'maven.modrinth:big-globe:6.2.1'
+	compileOnly fileTree(layout.buildDirectory.dir('nested-libs')).builtBy(nestedLibs)
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") { expand "version": project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	toolchain { languageVersion = JavaLanguageVersion.of(25) }
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

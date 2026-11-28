@@ -1,0 +1,23 @@
+set pregen=false
+set exactGeneration=false
+# fresh normal world (Terralith + Tectonic), Bliss, 60 cap, rd 12: stand 20 s, then fly 20 b/s for 60 s (flight speed as with the flyspeed mod)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 3
+hitch start
+perf 20 stand
+flybg 1 0 20 62
+perf 30 fly1
+perf 30 fly2
+hitch stop hitches
+lightverify report
+quit

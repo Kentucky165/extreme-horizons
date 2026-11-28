@@ -1,0 +1,41 @@
+# R76: where the LOD quads are (per level: opaque / masked / water, plants) and what plants cost now, 1440p
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+wait 2
+regions forest
+perf 4 forest
+set plants=false
+wait 1
+regions forest_noplants
+perf 4 forest_noplants
+set plants=true
+tp 2000 300 -740 20 15
+wait 4
+waitlod 60 high
+regions high
+perf 4 high
+tp 2571 60 -2331 180 0
+wait 4
+waitlod 60 flydir
+regions flydir
+perf 4 flydir
+quit

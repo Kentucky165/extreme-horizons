@@ -1,0 +1,54 @@
+# R102: a warm line along the sea's horizon at night: the reported spot (boat at 251 62.5 1259, clock 15007), the reference pack and
+# options - meshes as before / faces beside water without the water's surface code as light. Nothing read from the save
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set saveLods=false
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamerule advance_time false
+shaders Bliss Extreme Horizons Support.zip
+watercode light
+relod
+wait 16
+waitlod 100 old
+look -91 -2
+wait 3
+shot v0_old
+look 0 -2
+wait 3
+shot v1_old
+look 90 -2
+wait 3
+shot v2_old
+look 180 -2
+wait 3
+shot v3_old
+watercode masked
+relod
+wait 6
+waitlod 100 new
+look -91 -2
+wait 3
+shot v0_new
+look 0 -2
+wait 3
+shot v1_new
+look 90 -2
+wait 3
+shot v2_new
+look 180 -2
+wait 3
+shot v3_new
+shaders off
+wait 6
+look 0 -2
+wait 2
+shot plain_new
+quit

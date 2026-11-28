@@ -1,0 +1,22 @@
+# zoom with a real zoom mod: Zoomify (its zoom key held), needs zoomify + yacl + fabric-language-kotlin in the instance
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 150 0 -30 6
+waitlod 120 boot
+wait 2
+shot zf1
+key zoomify.key.zoom down
+perf 3 zoomify_in
+waitzoom 30 zoomify
+shot zoomify_on
+key zoomify.key.zoom up
+perf 2 zoomify_out
+shot zoomify_off
+quit

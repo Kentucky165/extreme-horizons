@@ -1,0 +1,32 @@
+# R80: the explored lava sea after the roof cave fix - LOD view vs real chunks out to rd 24 (fog held)
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set lodDistanceRoofChunks=4096
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 918.0 136.6 644.8 32.43 27.88
+wait 70
+shot a_lod
+magenta on
+wait 2
+shot a_mask
+magenta off
+foghold on
+wait 1
+rd 24
+waitreal 60 real 3
+magenta on
+wait 2
+shot a_realmask
+magenta off
+set enabled=false
+wait 3
+shot a_real
+quit

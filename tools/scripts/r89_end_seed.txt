@@ -1,0 +1,49 @@
+# R89: End islands as the seed generator alone draws them (no exact tiles, no band) against the real chunks
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set pregen=false
+set exactGeneration=false
+set ingestChunks=false
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1250 45 1010 -90 0
+wait 6
+waitlod 60 end
+shot a_side_seed
+cmd execute in minecraft:the_end run tp @s 1250 100 1010 -90 25
+wait 3
+waitlod 20 above
+shot c_above_seed
+cmd execute in minecraft:the_end run tp @s 1250 5 1010 -90 -20
+wait 3
+waitlod 20 below
+shot b_below_seed
+nodecol 1330 1010 0
+nodecol 1340 1010 0
+nodecol 1350 1010 0
+nodecol 1360 1010 0
+nodecol 1380 1010 0
+set enabled=false
+rd 16
+wait 40
+shot b_below_real
+column 1330 1010
+column 1340 1010
+column 1350 1010
+column 1360 1010
+column 1380 1010
+cmd execute in minecraft:the_end run tp @s 1250 100 1010 -90 25
+wait 10
+shot c_above_real
+cmd execute in minecraft:the_end run tp @s 1250 45 1010 -90 0
+wait 8
+shot a_side_real
+quit

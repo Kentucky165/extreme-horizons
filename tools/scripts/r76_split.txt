@@ -1,0 +1,39 @@
+# R76: LOD colour pass split: normal / depth-only program (vertices + triangles + depth, no shading) / no plants;
+# forest view and high view, detail 44, uncapped
+open eh-user-23
+waitworld 200
+set quality=44
+set capDetailByScreen=false
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+perf 5 f_normal
+dhdebug 8
+perf 5 f_depthonly
+dhdebug 0
+set plants=false
+perf 5 f_noplants
+set plants=true
+dhdebug 16
+perf 5 f_notex
+dhdebug 0
+tp 2000 300 -740 20 15
+wait 4
+waitlod 60 high
+perf 5 h_normal
+dhdebug 8
+perf 5 h_depthonly
+dhdebug 0
+quit

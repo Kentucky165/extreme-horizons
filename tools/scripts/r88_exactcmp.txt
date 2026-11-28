@@ -1,0 +1,17 @@
+# R88: whole exact tiles with the game-noise column caches off / on / off: the same chunks?
+set quality=48
+set lodDistanceChunks=64
+set threads=16
+set pregen=false
+set exactGeneration=false
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 8
+exactcmp 10 60
+cmd execute in minecraft:the_end run tp @s 1500 130 300 0 10
+wait 8
+exactcmp 4 20
+quit

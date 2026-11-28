@@ -1,0 +1,44 @@
+# R68 water seam: at water level looking across the lake to a shore past the render distance (LOD shore). Original
+# Bliss vs "Bliss Extreme Horizons Support" (real water reflections trace the LOD depth too). Two shots each (TAA noise)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 4500
+cmd gamerule advance_time false
+cmd weather clear
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tpground 2571 -2100 2 180 2
+wait 5
+waitlod 60 v1
+waitreal 60 v1real 3
+wait 4
+shot a_old
+wait 1
+shot a_old2
+look 140 2
+wait 4
+shot b_old
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+look 180 2
+wait 4
+shot a_new
+wait 1
+shot a_new2
+look 140 2
+wait 4
+shot b_new
+perf 4 newpack
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 6
+perf 4 oldpack
+quit

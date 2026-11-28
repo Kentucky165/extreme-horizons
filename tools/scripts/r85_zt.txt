@@ -1,0 +1,22 @@
+# R85 zoom timeline: rings idle first, then zoom 4x onto the far peak; timeline 4x a second until ready (fresh save copy)
+open eh-user-30
+waitworld 200
+set quality=44
+set capDetailByScreen=false
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 -20 -3
+wait 5
+waitlod 180 ring
+zoom 4
+waitzoom 40 zoom4
+shot z_done
+quit

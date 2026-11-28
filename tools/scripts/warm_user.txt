@@ -1,0 +1,18 @@
+# warm join of the test world copy saved by an older build: every node shown at once, then rebuilt; how many builds
+open eh-user-bg
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+tpground -5850 -7250 60 90 15
+wait 1
+waitlod 0.1 t1
+wait 9
+waitlod 0.1 t10
+waitlod 150 idle
+quit

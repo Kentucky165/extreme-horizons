@@ -1,0 +1,22 @@
+# ocean patches: coverage on vs off (debug), still, same spot
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tpbiome ocean 40 0 30
+waitlod 90 boot
+wait 8
+shot cov_on
+set debugNoCoverage=true
+wait 3
+shot cov_off
+set debugLevels=true
+wait 2
+shot cov_off_levels
+quit

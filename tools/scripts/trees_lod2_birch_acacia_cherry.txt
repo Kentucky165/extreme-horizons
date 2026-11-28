@@ -1,0 +1,44 @@
+# Big Globe tree look (LOD forest: birch, acacia, cherry). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2279 6466 40 180 16
+wait 45
+bgstats
+shot birch_lod
+set debugLevels=true
+wait 2
+shot birch_levels
+set debugLevels=false
+rd 2
+tpground 3687 7874 30 180 14
+wait 40
+bgstats
+shot acacia_lod
+set debugLevels=true
+wait 2
+shot acacia_levels
+set debugLevels=false
+rd 2
+tpground 2215 7234 60 180 22
+wait 40
+bgstats
+shot cherry_lod
+set debugLevels=true
+wait 2
+shot cherry_levels
+set debugLevels=false
+quit

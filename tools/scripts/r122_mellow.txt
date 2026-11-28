@@ -1,0 +1,44 @@
+# R122: LODs inside a pack's shadow distance under a pack without LOD shadows (Mellow v3.5): render
+# distance 4 so the LODs begin 64 blocks out, a forest in test world eh-user-46; before / after lodShadowFallback.
+# R119: looking down from y 1090 (the real chunks below at the game's far plane), no shaderpack, farcut off / on
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set lodShadowFallback=false
+open eh-user-46
+waitworld 200
+rd 4
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Mellow v3.5.zip
+tp 4456 135 7121 333 32
+wait 40
+shot mellow_before
+set lodShadowFallback=true
+shaders off
+wait 2
+shaders Mellow v3.5.zip
+wait 16
+shot mellow_after
+shaders off
+rd 12
+clouds on
+farcut off
+tp 4093 1090 6408 153 80
+wait 30
+shot high_before
+flybg -0.454 -0.891 6 6
+wait 1
+burst 6 hb
+wait 5
+farcut on
+wait 3
+shot high_after
+flybg -0.454 -0.891 6 6
+wait 1
+burst 6 ha
+quit

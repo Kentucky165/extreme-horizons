@@ -1,0 +1,23 @@
+# Big Globe tree model vs real chunks: leaf-topped column share and crown tops, several crown factor sets, two places
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 10
+cmd gamemode spectator
+hud off
+shaders off
+wait 45
+bgtrees 8
+bgtrees 8 0.35 0.62 0.38 0.25 0.78 0.25
+bgtrees 8 0.55 0.62 0.38 0.40 0.78 0.25
+bgtrees 8 0.65 0.6 0.4 0.5 0.75 0.3
+bgtrees 8 0.8 0.6 0.4 0.6 0.75 0.3
+cmd tp @s ~2500 ~ ~1200
+wait 70
+bgtrees 6
+bgtrees 6 0.35 0.62 0.38 0.25 0.78 0.25
+bgtrees 6 0.55 0.62 0.38 0.40 0.78 0.25
+bgtrees 6 0.65 0.6 0.4 0.5 0.75 0.3
+bgtrees 6 0.8 0.6 0.4 0.6 0.75 0.3
+look 0 30
+shot spot2
+quit

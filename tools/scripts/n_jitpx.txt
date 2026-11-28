@@ -1,0 +1,50 @@
+# R128: Bliss pixels with the jitter-aware cull: jitter noprobe / on / noprobe (TAA noise floor), reference spot, y 230, and a turned view
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 90 warm
+wait 3
+jitter noprobe
+wait 3
+shot g_off1
+jitter on
+wait 3
+shot g_on
+jitter noprobe
+wait 3
+shot g_off2
+look 63 3
+wait 5
+shot t_off1
+jitter on
+wait 3
+shot t_on
+jitter noprobe
+wait 3
+shot t_off2
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+waitlod 40 warm
+wait 5
+shot h_off1
+jitter on
+wait 3
+shot h_on
+jitter noprobe
+wait 3
+shot h_off2
+jitter on
+quit

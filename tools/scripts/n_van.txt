@@ -1,0 +1,72 @@
+# R128: vanilla path (no shaderpack) with the night changes: pixels old/new settings at rest, uncapped fps, flight A/B at 60
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+waitlod 90 warm
+wait 3
+set flushPoints=0
+set deferDrawSet=false
+wait 3
+shot g_old1
+set flushPoints=32
+set deferDrawSet=true
+wait 3
+shot g_new
+set flushPoints=0
+set deferDrawSet=false
+wait 3
+shot g_old2
+perf 4 gold1
+set flushPoints=32
+set deferDrawSet=true
+perf 4 gnew1
+set flushPoints=0
+set deferDrawSet=false
+perf 4 gold2
+set flushPoints=32
+set deferDrawSet=true
+perf 4 gnew2
+fps 60
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+wait 3
+flybg -0.454 -0.891 40 40
+wait 2
+set flushPoints=0
+set deferDrawSet=false
+perf 4 a1
+set flushPoints=32
+set deferDrawSet=true
+perf 4 b1
+set flushPoints=0
+set deferDrawSet=false
+perf 4 a2
+set flushPoints=32
+set deferDrawSet=true
+perf 4 b2
+set flushPoints=0
+set deferDrawSet=false
+perf 4 a3
+set flushPoints=32
+set deferDrawSet=true
+perf 4 b3
+set flushPoints=0
+set deferDrawSet=false
+perf 4 a4
+set flushPoints=32
+set deferDrawSet=true
+perf 4 b4
+quit

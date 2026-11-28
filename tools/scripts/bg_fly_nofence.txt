@@ -1,0 +1,20 @@
+# Big Globe world at the reference settings (60 fps cap, rd 12, no shaders): flight while real chunks load
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+gputimers off
+set sodiumFenceFix=false
+fps 60
+cmd tp @s ~ ~120 ~ 90 15
+waitlod 100 boot
+hitch start
+flybg 1 0 20 32
+perf 30 bgv20
+hitch stop hitches
+quit

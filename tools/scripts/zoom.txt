@@ -1,0 +1,38 @@
+# zoom refinement: LOD detail inside a zoomed view (zoom mods / spyglass); spikes while it streams in
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders off
+tp 0 150 0 -30 6
+waitlod 120 boot
+wait 2
+shot z1
+perf 3 base
+set zoomDetail=false
+zoom 4
+wait 2
+shot z4_off
+set zoomDetail=true
+perf 3 zoom4_in
+waitzoom 30 z4
+shot z4_on
+zoom 10
+perf 3 zoom10_in
+waitzoom 30 z10
+shot z10_seed
+waitexact 40 focus
+wait 2
+shot z10_exact
+zoom 1
+perf 2 zoom_out
+zoom 10
+wait 0.3
+waitzoom 5 rezoom
+perf 2 rezoom
+quit

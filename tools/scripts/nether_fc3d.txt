@@ -1,0 +1,18 @@
+# R78d: farcheck3d in the Big Globe nether (copy of a test world): 3 patches, every visible voxel predicted vs real
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+farcheck3d 400 8 0
+cmd execute in minecraft:the_nether run tp @s 3000 300 -2000 0 0
+wait 5
+farcheck3d 0 8 0
+cmd execute in minecraft:the_nether run tp @s -4000 600 3000 0 0
+wait 5
+farcheck3d 0 8 0
+decorstats
+quit

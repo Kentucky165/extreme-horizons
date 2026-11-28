@@ -1,0 +1,25 @@
+# R70 stutter: shadow pass GPU spikes while flying at detail 64 - LOD shadows on vs off (two legs of the same flight)
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 70 -2331 20 8
+wait 5
+waitlod 60 q64
+flyground 1 1 30 120 40
+perf 30 shadows_on
+set lodShadows=false
+perf 30 shadows_off
+set lodShadows=true
+perf 30 shadows_on2
+quit

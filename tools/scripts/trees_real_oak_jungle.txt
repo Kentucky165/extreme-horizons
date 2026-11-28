@@ -1,0 +1,31 @@
+# Big Globe tree look (real chunks: oak, jungle). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2599 8066 30 180 14
+wait 3
+rd 12
+wait 70
+bgstats
+shot oak_real
+rd 2
+tpground 3047 7170 30 180 14
+wait 3
+rd 12
+wait 70
+bgstats
+shot jungle_real
+quit

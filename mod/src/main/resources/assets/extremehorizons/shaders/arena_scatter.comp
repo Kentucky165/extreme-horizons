@@ -1,0 +1,23 @@
+#version 450 core
+// This frame's LOD geometry uploads in one dispatch: each command copies a run of uints from the staging ring into the
+// geometry arena. Hundreds of separate buffer copies a frame (one per section) stalled NVIDIA's driver; this is one
+// dispatch and one barrier.
+layout(local_size_x = 256) in;
+
+layout(std430, binding = 32) readonly buffer EhScatterSrc { uint scatterSrc[]; };
+layout(std430, binding = 33) writeonly buffer EhScatterDst { uint scatterDst[]; };
+// (source uint index, destination uint index, uint count, unused)
+layout(std430, binding = 34) readonly buffer EhScatterCmds { uvec4 scatterCmds[]; };
+
+uniform uint uCount;
+
+void main() {
+	uint c = gl_WorkGroupID.x;
+	if (c >= uCount) {
+		return;
+	}
+	uvec4 cmd = scatterCmds[c];
+	for (uint i = gl_LocalInvocationID.x; i < cmd.z; i += 256u) {
+		scatterDst[cmd.y + i] = scatterSrc[cmd.x + i];
+	}
+}

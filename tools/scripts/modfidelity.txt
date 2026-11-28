@@ -1,0 +1,25 @@
+# world gen mods (Terralith + Tectonic): seed LOD vs exact LOD vs real chunks, plus the per-column exactness check
+world eh-test 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+set exactGeneration=false
+set exactRadiusChunks=24
+tp 0 230 0 -30 30
+waitlod 120 boot
+wait 2
+shot a_seed_hi
+set exactGeneration=true
+waitexact 150 exact
+shot b_exact_hi
+rd 14
+wait 35
+waitlod 30 real
+waitexact 5 after_real
+shot c_real_hi
+quit

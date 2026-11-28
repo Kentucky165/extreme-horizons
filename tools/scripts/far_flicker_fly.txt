@@ -1,0 +1,36 @@
+# R73: far mountains flicker while flying (elytra speed): fades on vs off, detail 64 vs 48; fading counts; bursts of
+# consecutive frames looking at the mountains ahead (the inlet towards the sea, mountains on the horizon)
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2510 60 -2150 20 2
+wait 5
+waitlod 60 view
+fading
+flyground 0 1 40 100 60
+wait 4
+fading
+burst 20 fly_fade
+fading
+wait 2
+fading
+set lodFade=false
+wait 3
+burst 20 fly_nofade
+fading
+set lodFade=true
+set quality=48
+wait 4
+burst 20 fly_q48
+fading
+quit

@@ -1,0 +1,32 @@
+# R107: the shadow mask on by default - the test world copy under Bliss (surface, then the house by the water) and
+# frame times
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 9000
+cmd tp @s 112 110 1919 180 25
+wait 8
+waitlod 90 house
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+shot house_mask
+perf 10 mask
+shadowmask off
+wait 3
+shot house_old
+perf 10 old
+shadowmask on
+flybg 1 0 40 12
+perf 12 fly
+shaders off
+quit

@@ -1,0 +1,36 @@
+# inside the tallest cavern near spawn: four directions, up and down (night vision: shape only)
+world eh-vc 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 0 100 0 0 0
+findcavern 1024 32
+wait 3
+cmd effect give @s minecraft:night_vision infinite 0 true
+wait 40
+look 0 0
+wait 1
+shot s
+look 90 0
+wait 1
+shot w
+look 180 0
+wait 1
+shot n
+look 270 0
+wait 1
+shot e
+look 0 -60
+wait 1
+shot up
+look 0 60
+wait 1
+shot down
+log pos
+quit

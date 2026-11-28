@@ -1,0 +1,40 @@
+# R128 before/after (only steps the start-of-night jar has): Bliss 8192 standing uncapped at the reference spot and y 230,
+# fresh-world flight at the 60 cap (y 230, y 165), then no pack standing uncapped
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+winsize 2560 1440
+shaders Bliss Extreme Horizons Support.zip
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 42
+wait 2
+perf 40 hi
+cmd execute in minecraft:overworld run tp @s 2593 165 4408 153 10
+wait 8
+flybg 0.891 -0.454 40 42
+wait 2
+perf 40 lo
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 260
+wait 10
+perf 6 ground
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+wait 12
+perf 6 high
+shaders off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 8
+perf 5 vground
+quit

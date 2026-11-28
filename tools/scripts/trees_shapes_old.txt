@@ -1,0 +1,14 @@
+# A/B of trees_shapes: every exact-forest tree grown with its marker random (before the cone trees got the feature step random)
+set pregen=false
+set exactGeneration=false
+bgoldrandom on
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+tp 5223 250 3880 0 0
+wait 5
+bgshapes 400 6
+quit

@@ -1,0 +1,27 @@
+# Bliss: an iron golem in front of LOD water (rd 2): without and with the real-scene depth test for LOD water
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp 0 150 0 0 30
+tpbiome river 6 0 25
+wait 3
+cmd summon minecraft:iron_golem ^ ^-2 ^4 {NoAI:1b,NoGravity:1b,Silent:1b}
+waitlod 60 lod
+wait 3
+scenetest off
+wait 1
+shot old
+scenetest on
+wait 1
+shot new
+look 0 5
+wait 1
+shot new_flat
+quit

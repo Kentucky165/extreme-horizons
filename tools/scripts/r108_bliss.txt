@@ -1,0 +1,59 @@
+# R108: the farm's LODs under Bliss (the reference pack) at the reference render distance, no zoom and zoomed; frame times;
+# and what the magenta dot in the sky is (there before R108 too)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-rs4-new
+waitworld 120
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 9000
+cmd tp @s 14 -45 -180 -5.3 -16.9
+wait 6
+waitlod 60 a
+zoom 6
+waitzoom 30 dot
+wait 2
+shot dot_zoom
+zoom 1
+nodecol 31 4 0,1
+nodecol 30 3 0
+nodecol 32 5 0
+cmd tp @s 14 -45 -180 0 0
+wait 3
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+shot bliss260
+perf 8 bliss260
+zoom 6
+waitzoom 30 z260
+wait 3
+shot bliss260_zoom
+perf 8 bliss260zoom
+zoom 1
+cmd tp @s 14 -45 -420 0 0
+wait 8
+waitlod 60 d500
+shot bliss500
+zoom 6
+waitzoom 30 z500
+wait 3
+shot bliss500_zoom
+zoom 1
+cmd time set 18000
+wait 6
+zoom 6
+waitzoom 30 n500
+wait 3
+shot bliss500_night_zoom
+zoom 1
+shaders off
+status s
+quit

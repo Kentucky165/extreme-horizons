@@ -1,0 +1,31 @@
+# Big Globe tree look (real chunks: acacia, cherry). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 3687 7874 30 180 14
+wait 3
+rd 12
+wait 70
+bgstats
+shot acacia_real
+rd 2
+tpground 2215 7234 30 180 14
+wait 3
+rd 12
+wait 70
+bgstats
+shot cherry_real
+quit

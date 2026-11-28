@@ -1,0 +1,41 @@
+# a dripstone cavern and a lush one, natural light and Bliss; the settings screen
+world eh-vc 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 0 100 0 0 0
+findcavern 2048 32 vastcaverns:style -2 -0.3
+wait 40
+look 0 10
+wait 1
+shot drip_a
+look 120 25
+wait 1
+shot drip_b
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 10
+look 0 10
+wait 2
+shot drip_bliss
+shaders off
+tp 0 100 0 0 0
+wait 3
+findcavern 2048 32 vastcaverns:style 0.3 2
+wait 40
+look 0 10
+wait 1
+shot lush_a
+look 120 25
+wait 1
+shot lush_b
+screen class dev.vastcaverns.ui.SettingsScreen
+wait 2
+shot settings
+screen none
+quit

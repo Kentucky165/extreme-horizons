@@ -1,0 +1,20 @@
+# floating leaves in seed generation: clusters of leaves without a trunk, old vs new tree placement, in three forested hilly biomes
+set exactGeneration=false
+set pregen=false
+set ingestChunks=false
+set saveLods=false
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+tp 0 150 0 0 10
+tpbiome rocky_jungle 30 0 20
+wait 2
+leafscan 6
+tpbiome forested_highlands 30 0 20
+wait 2
+leafscan 6
+tpbiome jungle 30 0 20
+wait 2
+leafscan 6
+quit

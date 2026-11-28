@@ -1,0 +1,19 @@
+# R86d: LOD structures against the world's own, block for block (test world copy, fresh spot)
+set quality=8
+set lodDistanceChunks=64
+open eh-user-33
+waitworld 200
+rd 4
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 30000 400 30000 0 20
+wait 8
+structcmp desert_pyramids 0 3000
+structcmp pillager 0 6000
+structcmp villages 800 2500
+structcmp jungle 0 6000
+structcmp ruined_portals 0 800
+structcmp villages 2500 4000
+quit

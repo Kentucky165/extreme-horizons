@@ -1,0 +1,34 @@
+# R89: the End under the EH Bliss pack without its storm clouds; then the real sky light under islands (seedreal)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 6
+waitlod 90 end
+shaders Bliss Extreme Horizons Support.zip
+wait 12
+shot end_bliss
+perf 8 end_bliss
+look -110.8 0
+wait 2
+shot end_bliss_level
+cmd execute in minecraft:the_end run tp @s 1106 78 1013 120 5
+wait 6
+shot end_bliss_chorus
+cmd execute in minecraft:the_end run tp @s 0 120 60 180 20
+wait 15
+shot end_bliss_main
+shaders off
+wait 4
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 0 0
+wait 3
+seedreal 320 4
+quit

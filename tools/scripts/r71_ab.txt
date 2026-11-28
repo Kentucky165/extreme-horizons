@@ -1,0 +1,34 @@
+# R71: the same forest beyond Bliss' shadow map (128) as LOD (rd 12: LOD from 192) and as real chunks (rd 16), from
+# elytra height, morning; shots a/b per setting (TAA noise). LOD first: lowering rd later keeps real chunks a while
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+hud off
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+cmd time set 2500
+rd 12
+tp 2571 190 -2331 10 30
+wait 5
+waitlod 60 r12
+waitreal 60 r12real 3
+wait 6
+shot lod_a
+wait 1
+shot lod_b
+rd 16
+wait 5
+waitreal 90 r16real 4
+wait 6
+shot real_a
+wait 1
+shot real_b
+quit

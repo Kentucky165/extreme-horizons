@@ -1,0 +1,16 @@
+# Big Globe real chunk generation throughput (server only, no flight): 256 chunks to FULL / FEATURES, 160 in flight
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set enabled=false
+set bigGlobeThreads=8
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+wait 15
+jfr start
+srvgen full 16 160 300
+jfr stop srvgen
+srvgen features 16 160 600
+quit

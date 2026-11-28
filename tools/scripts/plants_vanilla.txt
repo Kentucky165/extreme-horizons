@@ -1,0 +1,20 @@
+# plants in the LODs, normal world (Terralith): exact generation and real chunks carry them; render distance 2
+world eh-test 8675309
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tpground 300 300 14 45 25
+wait 45
+quadkinds
+shot near
+set plants=false
+wait 2
+shot near_off
+set plants=true
+quit

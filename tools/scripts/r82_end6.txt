@@ -1,0 +1,26 @@
+# R82: void cloud coverage from above - LODs only (rd 2) vs real chunks only (rd 16, LODs off), same camera
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 2
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 505 1000 0 90
+wait 45
+shot lod_top
+look 90 30
+wait 2
+shot lod_side
+set enabled=false
+rd 16
+look 0 90
+wait 100
+shot real_top
+look 90 30
+wait 3
+shot real_side
+quit

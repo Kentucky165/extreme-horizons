@@ -1,0 +1,23 @@
+# ocean patches: LODs on vs off at the same spot, and the debug view of what is LOD
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tpbiome ocean 40 0 30
+waitlod 90 boot
+wait 8
+shot on
+set enabled=false
+wait 3
+shot off
+set enabled=true
+set debugLevels=true
+wait 3
+shot levels
+quit

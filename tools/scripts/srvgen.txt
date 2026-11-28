@@ -1,0 +1,15 @@
+# how fast the server itself generates real chunks: up to FEATURES only (no full chunk, light, entities) vs FULL
+set pregen=false
+set exactGeneration=false
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+hud off
+fps 60
+wait 10
+srvgen features 16 64 200
+srvgen full 16 64 230
+srvgen features 16 16 260
+srvgen features 16 160 290
+quit

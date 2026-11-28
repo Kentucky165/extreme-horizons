@@ -1,0 +1,27 @@
+# Nether and End: seed generation for roofed / fluid-less dimensions, plus perf
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+cmd execute in minecraft:the_nether run tp @s 0 90 0 0 10
+wait 8
+waitlod 90 nether
+wait 5
+shot nether_a
+look 120 25
+wait 3
+shot nether_b
+perf 4 nether
+cmd execute in minecraft:the_end run tp @s 300 120 0 90 20
+wait 8
+waitlod 90 end
+wait 5
+shot end_a
+look 45 10
+wait 3
+shot end_b
+perf 4 end
+quit

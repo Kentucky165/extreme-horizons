@@ -1,0 +1,40 @@
+# R77: nether cavern + end at 1440p: fps, GPU marks, quads drawn per level, no shaders then Bliss (EH support pack)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+gputimers marks
+fps 260
+cmd execute in minecraft:the_nether run tp @s 321 560 -291 0 0
+wait 10
+waitlod 150 nether
+waitreal 30 netherreal 3
+winsize 2560 1440
+wait 2
+regions n_none
+stats on
+perf 5 n_none
+stats off
+set enabled=false
+wait 2
+perf 4 n_nolod
+set enabled=true
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+regions n_bliss
+perf 5 n_bliss
+shot nb_view
+set enabled=false
+wait 3
+perf 4 n_bliss_nolod
+shot nb_nolod
+set enabled=true
+quit

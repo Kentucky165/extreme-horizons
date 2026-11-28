@@ -1,0 +1,11 @@
+# R78d: farcheck3d at one nether spot (the reported one), level 0 only
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+farcheck3d 400 8 0
+quit

@@ -1,0 +1,61 @@
+# R137 Bliss fixes for newer Bliss (the Unstable branch, 2026-11): the same fixes for code that moved. Written by hand.
+# A fix with the name of one in bliss.fix (same file) is another way to make it: the first that fits is used.
+# Not here because newer Bliss changed or fixed them itself: cut-out alpha (it tests the texture's alpha against
+# alphaTestRef now), real water reflecting LODs (specular.glsl's own LOD fallback), LOD water in caves (its "indoors"),
+# contact shadows (rewritten). A fix whose file has no folder (dh_shadow.vsh) is for that file in every dimension.
+@@ fix dimensions/composite1.fsh late-opaque-depth late
+		float z0 = texelFetch(depthtex0, ivec2(gl_FragCoord.xy), 0).x;
+		float z =  texelFetch(depthtex1, ivec2(gl_FragCoord.xy), 0).x;
+		float swappedDepth = z;
+@@ with
+		float z0 = texelFetch(depthtex0, ivec2(gl_FragCoord.xy), 0).x;
+		float z =  texelFetch(depthtex1, ivec2(gl_FragCoord.xy), 0).x;
+		// Extreme Horizons: something opaque drawn after depthtex1 was taken (26.1: the player's model in third person)
+		// is lit where it is, not where the world behind it is
+		if (z0 < z && texelFetch(colortex2, ivec2(gl_FragCoord.xy), 0).a <= 0.0) z = z0;
+		float swappedDepth = z;
+@@ end
+@@ fix dh_shadow.vsh lod-shadow-include lod-shadow
+#include "/lib/settings.glsl"
+#include "/lib/macro_lod_mod.glsl"
+// #include "/lib/Shadow_Params.glsl"
+@@ with
+// Extreme Horizons: the LODs cast shadows into the pack's own (distorted) shadow map, as in Bliss 2.1.2: newer Bliss
+// leaves its LOD shadow program off, its BiasShadowProjection out and shadowDistance undeclared (as shadow.vsh does)
+#define SHADOWMAP_CONSTANT_RELATED_SETTINGS
+#include "/lib/settings.glsl"
+#include "/lib/macro_lod_mod.glsl"
+#include "/lib/Shadow_Params.glsl"
+@@ end
+@@ fix dh_shadow.vsh lod-shadow-far lod-shadow
+uniform float far;
+uniform float dhFarPlane;
+@@ with
+// uniform float far; (Shadow_Params.glsl declares it)
+uniform float dhFarPlane;
+@@ end
+@@ fix dimensions/composite2.fsh water-fog-1 fog
+vec4 waterVolumetrics_outsidePOV(
+@@ with
+// Extreme Horizons (R116): the sun's share where the shadow map has nothing to say
+float EH_lmShadow = 1.0;
+vec4 waterVolumetrics_outsidePOV(
+@@ end
+@@ fix dimensions/composite2.fsh water-fog-2 fog
+	float expFactor = 11.0;
+	vec3 sh = vec3(1.0);
+@@ with
+	float expFactor = 11.0;
+	vec3 sh = vec3(EH_lmShadow);
+@@ end
+@@ fix dimensions/composite2.fsh water-fog-3 fog
+		if(z0 >= 1.0) lightmap = vec2(0.0,1.0);
+@@ with
+		if(z0 >= 1.0) lightmap = vec2(0.0, clamp(float(eyeBrightnessSmooth.y) / 60.0, 0.0, 1.0));
+@@ end
+@@ fix dimensions/composite2.fsh water-fog-4 fog
+			vec4 underWaterVL = waterVolumetrics_outsidePOV(
+@@ with
+			EH_lmShadow = min(max(lightmap.y-0.8, 0.0) * 25.0, 1.0);
+			vec4 underWaterVL = waterVolumetrics_outsidePOV(
+@@ end

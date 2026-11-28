@@ -1,0 +1,48 @@
+# R89: the End at the reported spot (eh-user-34): LOD islands vs the real ones, same cameras
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 6
+waitlod 60 end
+shot a_user
+zoom 4
+waitzoom 20 z4
+wait 1
+shot a_user_4x
+zoom 1
+look -110.8 5
+wait 1
+shot b_level
+cmd execute in minecraft:the_end run tp @s 1106 60 1013 -110.8 -5
+wait 4
+waitlod 20 low
+shot c_low
+look -20 -5
+wait 1
+shot c_low2
+cavestate
+quadkinds
+set enabled=false
+rd 32
+wait 70
+shot c_low2_real
+look -110.8 -5
+wait 2
+shot c_low_real
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 20
+shot a_user_real
+look -110.8 5
+wait 2
+shot b_level_real
+quit

@@ -1,0 +1,48 @@
+# R101 final: the rebuilt pack with the reference options at the reported spot - zoomed in on the tower, then unzoomed in three
+# directions against the installed pack (clouds off copies t0 / t2: near contact shadows and subsurface light the same?)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamerule advance_time false
+shaders Bliss EH test.zip
+wait 16
+waitlod 60 w
+look -134.6 -6.9
+zoom 18
+waitzoom 30 z
+wait 4
+shot zoom_new_useroptions
+zoom 1
+perf 8 new
+shaders Bliss EH t2.zip
+wait 14
+look -135.2 -5
+wait 3
+shot v0_new
+look 180 -5
+wait 3
+shot v1_new
+look 90 -5
+wait 3
+shot v2_new
+shaders Bliss EH t0.zip
+wait 14
+look -135.2 -5
+wait 3
+shot v0_old
+look 180 -5
+wait 3
+shot v1_old
+look 90 -5
+wait 3
+shot v2_old
+shaders off
+quit

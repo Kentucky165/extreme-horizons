@@ -1,0 +1,16 @@
+# R78d: farcheck3d L0-2 at three settled / explored nether spots (LODs off: Big Globe's source straight)
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+farcheck3d 400 8 0,1,2
+cmd execute in minecraft:the_nether run tp @s 4014 200 10103 0 0
+wait 5
+farcheck3d 0 8 0,1,2
+decorstats
+quit

@@ -1,0 +1,46 @@
+# R124: the End from y 200,000 with the LOD distance at 128000 chunks - are the End's rings there (bands without
+# islands from 370,720 blocks out, the island function's integer overflow)? No shaderpack
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=128000
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 8
+cmd gamemode spectator
+hud off
+shaders off
+clouds off
+fps 260
+cmd execute in minecraft:the_end run tp @s 0 200000 0 0 35
+wait 12
+log pos
+waitlod 170 end
+look 0 35
+wait 2
+shot end_35
+look 0 60
+wait 2
+shot end_60
+look 0 25
+wait 2
+shot end_25
+look 0 18
+wait 2
+shot end_18
+look 0 10
+wait 2
+shot end_10
+look 0 89
+wait 2
+shot end_down
+perf 4 end
+islandprobe 450000 0 16 64
+islandprobe 300000 0 16 64
+cmd execute in minecraft:the_end run tp @s 450000 120 3 0 89
+wait 25
+log pos
+shot band_real
+quit

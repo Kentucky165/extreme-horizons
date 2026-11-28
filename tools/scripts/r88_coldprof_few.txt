@@ -1,0 +1,29 @@
+# R88 cold load, frame profiler: arriving at a spot never seen at the reference settings (60 cap): what the render thread
+# does in the late frames
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=8
+set exactThreads=4
+set pregen=false
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+hitch start 0 all
+cmd execute in minecraft:overworld run tp @s 45000 260 45000 0 10
+wait 1
+perf 20 cold20
+status t20
+perf 40 cold60
+status t60
+quit

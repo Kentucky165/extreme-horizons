@@ -1,0 +1,8 @@
+# locate Big Globe rivers near the lake test spot (river_chance > 0.6), with their water heights
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+tp -9616 200 -6832 0 30
+wait 2
+bgcolfind bigglobe:overworld/river_chance 1500 16 0.6 40
+quit

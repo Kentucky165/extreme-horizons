@@ -1,0 +1,32 @@
+# R89 final: the EH Bliss pack with the final jar: overworld, nether (lava), the End
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 544.5 87 512.5 0 12
+wait 6
+waitlod 60 ow
+shaders Bliss Extreme Horizons Support.zip
+wait 12
+shot ow_bliss
+perf 6 ow_bliss
+cmd execute in minecraft:the_nether run tp @s 3172 58 3492 90 25
+wait 10
+waitlod 40 nether
+shot nether_bliss
+perf 6 nether_bliss
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 10
+waitlod 60 end
+shot end_bliss
+perf 6 end_bliss
+shaders off
+wait 3
+quit

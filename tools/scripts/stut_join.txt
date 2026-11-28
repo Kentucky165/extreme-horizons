@@ -1,0 +1,19 @@
+# joining a fresh world at the reference settings (60 fps cap, rd 12, no shaders): frame times while the LODs, the pregen
+# band and exact generation all start up, standing still, no GPU instrumentation
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+gputimers off
+fps 60
+tp 0 200 0 90 15
+hitch start
+perf 45 join0
+perf 45 join45
+hitch stop hitches
+quit

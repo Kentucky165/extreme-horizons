@@ -1,0 +1,19 @@
+# flying stutter variant: base (Complementary)
+
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 200 0 90 15
+waitlod 120 boot
+wait 2
+jfr start fine
+flybg 1 0 60 17
+perf 15 fly60
+jfr stop flyfine
+quit

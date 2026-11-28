@@ -1,0 +1,45 @@
+hashes on
+# sea spires near the reported spot: LOD-only view vs the real chunks (vanilla path)
+open eh-pillar-copy
+waitworld 120
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp -1196 110 1672 0 5
+tpbiome mirage 40 180 10
+wait 3
+waitlod 120 lod
+wait 2
+look 180 10
+wait 1
+shot lod_n
+look 0 10
+wait 1
+shot lod_s
+look 90 10
+wait 1
+shot lod_w
+look 270 10
+wait 1
+shot lod_e
+rd 12
+wait 40
+waitlod 60 real
+look 180 10
+wait 1
+shot real_n
+look 0 10
+wait 1
+shot real_s
+look 90 10
+wait 1
+shot real_w
+look 270 10
+wait 1
+shot real_e
+gpuverify
+quit

@@ -1,0 +1,26 @@
+# how fast caves get carved at the reference settings (quality 64, 16 threads): surface first (LODs built filled),
+# then deep: time until every carved node is rebuilt
+open eh-user-bg
+waitworld 200
+rd 12
+set quality=64
+set threads=16
+cmd gamemode spectator
+cmd effect give @s minecraft:night_vision infinite 0 true
+hud off
+shaders off
+fps 60
+tpground -5850 -7250 40 90 10
+wait 5
+waitlod 60 surface
+tp -5850.5 -700 -7250 270 -10
+wait 1
+shot deep_00s
+wait 9
+shot deep_10s
+waitlod 30 deep30
+shot deep_40s
+waitlod 60 deep90
+shot deep_100s
+bgstats
+quit

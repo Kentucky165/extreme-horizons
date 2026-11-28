@@ -1,0 +1,17 @@
+# Big Globe world with the LODs off from the start: the baseline for frame times while the world generates
+world eh-bg 8675309 preset=bigglobe:bigglobe
+set enabled=false
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers off
+cmd tp @s ~ ~150 ~ 0 20
+wait 60
+perf 15 bg_off_60s
+wait 60
+perf 15 bg_off_135s
+quit

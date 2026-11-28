@@ -1,0 +1,47 @@
+# R105: a paler square on the water under the floating island by the test world's house (112 65 1919): old rule / new rule,
+# two views, Bliss with the reference options and without shaders
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+cmd tp @s 112 110 1919 180 25
+wait 10
+waitlod 90 house
+shaders Bliss EH test.zip
+wait 16
+watertop column
+look 180 25
+wait 3
+shot b0_old
+look 270 25
+wait 3
+shot b1_old
+watertop water
+look 180 25
+wait 3
+shot b0_new
+look 270 25
+wait 3
+shot b1_new
+shaders off
+wait 6
+watertop column
+look 180 25
+wait 3
+shot p_old
+watertop water
+look 180 25
+wait 3
+shot p_new
+quit

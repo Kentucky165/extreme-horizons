@@ -1,0 +1,19 @@
+# R63: the bright cave strips: LOD light (vanilla path, red block / green sky / blue glowing material)
+open eh-user-bg
+waitworld 200
+set quality=48
+rd 4
+cmd gamemode spectator
+cmd time set 6000
+cmd effect clear @s
+hud off
+shaders off
+fps 60
+tp -5850.5 -700 -7250 270 -10
+wait 10
+waitlod 90
+shot l_plain
+debuglight on
+wait 2
+shot l_light
+quit

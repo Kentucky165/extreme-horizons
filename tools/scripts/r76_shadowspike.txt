@@ -1,0 +1,32 @@
+# R76: GPU spikes while flying (shadow pass segment 0.8 -> 4.5 ms): LOD shadows on / off, same flight twice each way
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 90 -2331 90 15
+wait 4
+waitlod 60 a
+waitreal 40 areal 3
+flybg -1 0 40 12
+perf 11 on1
+set lodShadows=false
+tp 2571 90 -1500 90 15
+wait 4
+waitlod 60 b
+waitreal 40 breal 3
+flybg -1 0 40 12
+perf 11 off1
+quit

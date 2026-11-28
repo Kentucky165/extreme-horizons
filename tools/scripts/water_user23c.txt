@@ -1,0 +1,46 @@
+# water shade step, round 2 (bug-report screenshot, bc64565b): the reported spot in a fresh copy of the test world.
+# as_is; cov1 = LODs hidden over every drawn real column (shaderCoverage 1); nokeep = no LOD floor kept under real water
+# (253); both; nowater = LOD water hidden; lodstone = LOD water drawn as solid; lodoff = no LODs
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd time set 6000
+cmd weather clear
+cmd gamerule advance_time false
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+wait 3
+waitlod 90 join
+wait 12
+shot as_is
+pick 0.5 0.3 sec
+pick 0.5 0.4 sec
+pick 0.5 0.5 sec
+pick 0.5 0.6 sec
+pick 0.5 0.7 sec
+set shaderCoverage=1
+wait 4
+shot cov1
+set debugNoUnderwaterKeep=true
+wait 4
+shot cov1_nokeep
+set shaderCoverage=0.4
+wait 4
+shot nokeep
+set debugNoUnderwaterKeep=false
+nowater on
+wait 3
+shot nowater
+nowater off
+dhdebug 2
+wait 3
+shot lodstone
+dhdebug 0
+set enabled=false
+wait 4
+shot lodoff
+quit

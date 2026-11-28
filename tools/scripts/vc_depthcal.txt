@@ -1,0 +1,10 @@
+# how tectonic:depth (and base_terrain) relate to the real surface
+world eh-vc 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+hud off
+tp 0 100 0 0 0
+depthcal tectonic:depth 3000 3000
+depthcal tectonic:base_terrain 3000 3000
+quit

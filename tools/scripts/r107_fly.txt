@@ -1,0 +1,33 @@
+# R107: flying under Bliss at 1440p: what costs frames - the shadow mask, the sections meshed for the shadow map (R104)?
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set shadowBuilds=false
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 9000
+cmd tp @s 112 110 1919 180 25
+wait 8
+waitlod 90 house
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+flybg 1 0 40 75
+perf 14 a_off
+set shadowBuilds=true
+perf 14 b_on
+set shadowBuilds=false
+perf 14 c_off
+set shadowBuilds=true
+perf 14 d_on
+set shadowBuilds=false
+perf 14 e_off
+shaders off
+quit

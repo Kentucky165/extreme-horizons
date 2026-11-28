@@ -1,0 +1,38 @@
+# R124 / R123: the LOD distance at 16384 chunks, then 128000, seen from y 100,000 over test world eh-user-46, no
+# shaderpack: pictures (the oceans' colour), frame times, how long the far levels take
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+fps 260
+tp 4093 100000 6408 153 55
+waitlod 70 d16k
+shot d16k_55
+perf 6 d16k
+look 153 89
+wait 2
+shot d16k_down
+set lodDistanceChunks=128000
+look 153 55
+waitlod 110 d128k
+shot d128k_55
+perf 6 d128k
+look 153 89
+wait 2
+shot d128k_down
+look 153 20
+wait 2
+shot d128k_20
+quit

@@ -1,0 +1,29 @@
+# A/B at one spot in a Big Globe world with Bliss (60 cap, rd 12): single-pass LOD draw vs depth pre-pass, GPU marks
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers on
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~ 190 ~ 0 15
+wait 75
+set shaderSinglePass=true
+wait 1
+perf 10 sp1
+shot sp1
+set shaderSinglePass=false
+wait 1
+perf 10 pp1
+shot pp1
+set shaderSinglePass=true
+wait 1
+perf 10 sp2
+set shaderSinglePass=false
+wait 1
+perf 10 pp2
+quit

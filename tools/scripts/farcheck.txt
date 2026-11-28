@@ -1,0 +1,12 @@
+# far prediction accuracy: real chunks 10,000 blocks away vs the LOD prediction there, at 8/16/32-block voxels
+set pregen=false
+set exactGeneration=false
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+hud off
+fps 60
+wait 15
+farcheck 10000 32 3,4,5
+quit

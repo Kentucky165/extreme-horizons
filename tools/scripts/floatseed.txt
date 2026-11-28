@@ -1,0 +1,48 @@
+# floating rock in aerial biomes: seed LOD (exact + pregen off) vs exact, at a mirage isle never visited before
+open eh-pillar-copy
+waitworld 120
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+set exactGeneration=false
+set pregen=false
+tp 5200 200 5200 0 5
+wait 3
+tpbiome mirage 30 0 8
+wait 3
+waitlod 120 seed
+wait 2
+log pos
+look 0 8
+wait 1
+shot seed_s
+look 90 8
+wait 1
+shot seed_w
+look 180 8
+wait 1
+shot seed_n
+look 270 8
+wait 1
+shot seed_e
+set exactGeneration=true
+waitexact 120 exact
+wait 3
+look 0 8
+wait 1
+shot exact_s
+look 90 8
+wait 1
+shot exact_w
+look 180 8
+wait 1
+shot exact_n
+look 270 8
+wait 1
+shot exact_e
+quit

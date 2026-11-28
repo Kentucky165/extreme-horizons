@@ -1,0 +1,30 @@
+# Bliss: LOD slopes standing still vs while flying (TAA reprojection smearing?)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tpbiome cherry 70 0 15
+waitlod 100 boot
+look 0 15
+wait 3
+shot still
+flybg 0 1 25 6
+wait 2.5
+shot moving
+wait 1.5
+shot moving2
+wait 4
+shot still2
+look 90 15
+wait 3
+shot w_still
+flybg -1 0 25 5
+wait 2.5
+shot w_moving
+quit

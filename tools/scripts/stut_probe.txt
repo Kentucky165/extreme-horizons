@@ -1,0 +1,23 @@
+hashes on
+# flying stutter with the reference setup: Bliss, rd 12, Terralith + Tectonic, 30 b/s; JFR + render-thread hitch stacks
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp 0 200 0 90 15
+waitlod 120 boot
+gpuverify
+wait 2
+glprobe start
+hitch start
+flybg 1 0 30 32
+perf 30 fly30
+hitch stop hitches
+glprobe stop glprobe
+gpuverify
+quit

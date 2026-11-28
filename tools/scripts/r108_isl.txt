@@ -1,0 +1,36 @@
+# R108: the test world's house and surroundings as LODs with the new glass / redstone / hopper handling (Bliss, the reference rd),
+# seen from 330 blocks north, no zoom and zoomed
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 100 1919 180 30
+wait 12
+cmd tp @s 112 110 2250 180 14
+wait 8
+waitlod 90 far
+shot house_far
+zoom 6
+waitzoom 30 z
+wait 3
+shot house_zoom
+wait 12
+wait 3
+zoom 1
+nodecol 152 1867 0
+nodecol 155 1864 0
+nodecol 155 1873 0
+nodecol 155 1879 0
+nodecol 164 1867 0
+nodecol 160 1866 0
+quit

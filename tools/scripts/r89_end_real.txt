@@ -1,0 +1,27 @@
+# R89: the End's real chunks alone (LODs off) at the reported spot: are the big islands there?
+set enabled=false
+open eh-user-34
+waitworld 200
+rd 24
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 30
+shot real_30
+column 1429 891
+column 1300 950
+wait 60
+shot real_90
+column 1429 891
+column 1300 950
+column 1200 980
+cmd execute in minecraft:the_end run tp @s 1429 200 891 0 60
+wait 25
+shot city_real
+column 1429 891
+column 1440 900
+pregenstat
+quit

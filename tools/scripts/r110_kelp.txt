@@ -1,0 +1,43 @@
+# R110: predicted kelp in a kelp forest patch of the test world copy (found by vanilla's own kelp count): LODs with
+# kelp, without the LOD water, the same view as real chunks, LODs made of those real chunks; frame times
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 3
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+tpkelp 45 0 35 70 18
+wait 12
+waitlod 90 a
+wait 2
+status pos
+shot lod_kelp
+perf 6 kelp
+nolodwater on
+wait 2
+shot lod_kelp_nowater
+nolodwater off
+kelpcheck
+wait 6
+rd 14
+wait 30
+shot real
+rd 3
+wait 14
+waitlod 60 d
+wait 2
+shot lod_from_real
+nolodwater on
+wait 2
+shot lod_from_real_nowater
+nolodwater off
+status s
+quit

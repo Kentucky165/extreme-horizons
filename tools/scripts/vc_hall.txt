@@ -1,0 +1,46 @@
+# inside a hall (the huge kind): shape with night vision, then the reference Bliss pack with Extreme Horizons on
+world eh-vc2 8675309
+waitworld 120
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 222 24 4764 0 0
+cmd effect give @s minecraft:night_vision infinite 0 true
+wait 60
+look 0 10
+wait 1
+shot h_s
+look 90 10
+wait 1
+shot h_w
+look 180 10
+wait 1
+shot h_n
+look 270 10
+wait 1
+shot h_e
+look 45 -35
+wait 1
+shot h_up
+look 200 45
+wait 1
+shot h_down
+cmd effect clear @s
+shaders Bliss Extreme Horizons Support.zip
+wait 20
+look 0 10
+wait 2
+shot h_s_bliss
+look 180 10
+wait 2
+shot h_n_bliss
+look 270 10
+wait 2
+shot h_e_bliss
+skyscan 222 4764 96 50
+quit

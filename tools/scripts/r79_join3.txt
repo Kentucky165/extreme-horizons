@@ -1,0 +1,16 @@
+# R79: server thread during a join into an explored nether area (the 4-9 s 'Can't keep up')
+open eh-view
+waitworld 200
+srvwatch start
+set enabled=false
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 69679 830 47055 292 4
+wait 45
+status j45
+srvwatch stop join
+quit

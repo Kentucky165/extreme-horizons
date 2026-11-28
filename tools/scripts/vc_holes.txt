@@ -1,0 +1,29 @@
+# the pale patch seen through water in a cave: a cave on land, 88 blocks from a flooded shaft that opens the sea bed
+# (world eh-vc2). Render distance 2: the shaft is a predicted LOD. Then render distance 12: the real thing.
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders Bliss Extreme Horizons Support.zip
+tp 480 6 568 229 0
+wait 60
+shot lod_base
+nowater on
+wait 3
+shot lod_nowater
+nowater off
+shaders off
+wait 6
+shot lod_nopack
+cavestate
+nodecol 546 510 2
+shaders Bliss Extreme Horizons Support.zip
+rd 12
+wait 60
+shot real_base
+quit

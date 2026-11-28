@@ -1,0 +1,16 @@
+# R85: where a node's build time goes (Big Globe overworld, test world copy): nodebench per level + JFR
+open eh-user-30
+waitworld 200
+set quality=80
+set capDetailByScreen=false
+set threads=16
+set lodDistanceChunks=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 0 15
+wait 20
+jfr start
+nodebench 32 0,1,2,3,4,5 16 40000
+jfr stop nb
+quit

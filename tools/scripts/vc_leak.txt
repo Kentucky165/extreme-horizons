@@ -1,0 +1,35 @@
+# is the white light in the Bliss cavern shot the sun leaking through unbuilt ground (Iris shadow sections)?
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 10
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 516 10 500 135 0
+wait 40
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 12
+look 135 0
+wait 1
+shot t12
+wait 25
+shot t40
+wait 30
+shot t70
+cmd time set 18000
+wait 4
+shot night
+cmd time set 6000
+set shadowBuilds=false
+shaders off
+wait 2
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 14
+shot nofix
+log pos
+quit

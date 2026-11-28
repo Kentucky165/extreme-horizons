@@ -1,0 +1,41 @@
+# R64: trees popping in after arriving in a brand new area (Bliss, the reference settings): teleport far, same view over time
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+rd 12
+cmd gamemode spectator
+cmd time set 4000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+set debugLevels=true
+set fallbackLevel=2
+fps 60
+cmd tp @s ~ ~40 ~ 90 20
+waitlod 40 boot
+tpbiome forest 110 90 25 0 30000 0
+wait 0.5
+shot tp_00
+wait 0.5
+shot tp_01
+wait 0.5
+shot tp_02
+wait 1
+shot tp_03
+wait 1
+shot tp_04
+wait 1
+shot tp_05
+wait 2
+shot tp_06
+wait 2
+shot tp_07
+wait 3
+shot tp_08
+wait 4
+shot tp_09
+wait 6
+shot tp_10
+waitlod 0.1 end
+quit

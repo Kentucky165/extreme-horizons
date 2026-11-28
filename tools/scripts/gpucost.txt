@@ -1,0 +1,26 @@
+# what the LOD pass costs on the GPU: shader invocations and time, default vs textures off vs a lower-resolution view
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+tp 0 200 0 90 15
+waitlod 100 boot
+gputimers on
+stats on
+perf 6 base
+set textures=false
+wait 2
+perf 6 notex
+set textures=true
+look 90 -30
+wait 2
+perf 6 sky
+look 90 15
+stats off
+gputimers off
+quit

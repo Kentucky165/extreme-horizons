@@ -1,0 +1,34 @@
+# R122: a fast low flight under Mellow (real chunks lag: LODs right under the camera, inside the pack's shadow
+# distance), the same stretch twice: lodShadowFallback off, then on
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set lodShadowFallback=false
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Mellow v3.5.zip
+tp -2000 190 9000 333 30
+wait 25
+flyground 0.454 0.891 120 14 70
+wait 6
+burst 3 mb
+wait 9
+set lodShadowFallback=true
+shaders off
+wait 2
+shaders Mellow v3.5.zip
+tp 4093 190 6408 333 30
+wait 3
+tp -2000 190 3000 333 30
+wait 20
+flyground 0.454 0.891 120 14 70
+wait 6
+burst 3 ma
+quit

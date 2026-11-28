@@ -1,0 +1,47 @@
+# R128: the one-pixel difference from y 2000 - with level fades off, phase 1 only, default; repeated shots
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+fps 260
+cmd execute in minecraft:overworld run tp @s 4093 2000 6408 153 35
+waitlod 90 high
+wait 10
+set quadCulling=false
+wait 2
+shot ref
+set quadCulling=true
+qtests 0
+wait 2
+shot t0
+qtests 1
+wait 2
+shot t1
+qtests 2
+wait 2
+shot t2
+qtests 4
+wait 2
+shot t4
+qtests 3
+wait 2
+shot t3
+qtests 6
+wait 2
+shot t6
+qtests 5
+wait 2
+shot t5
+qtests 0
+quit

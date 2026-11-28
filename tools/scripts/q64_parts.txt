@@ -1,0 +1,31 @@
+# R70: what the LOD colour pass at detail 64 is made of (view b): plants off, LOD shadows off
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+gputimers marks
+tp 2571 70 -2331 200 8
+wait 5
+waitlod 90 q64
+wait 5
+perf 8 base
+set plants=false
+wait 2
+perf 8 noplants
+set plants=true
+set lodShadows=false
+wait 2
+perf 8 noshadow
+set lodShadows=true
+wait 2
+perf 8 base2
+quit

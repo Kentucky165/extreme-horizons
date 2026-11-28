@@ -1,0 +1,35 @@
+# seam test: low camera near the vanilla edge, coverage + water + level transitions
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd weather clear
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+hud off
+clouds off
+tp 0 110 0 0 6
+waitlod 120 boot
+wait 3
+shot low_s
+look 90 6
+wait 1
+shot low_w
+look 180 6
+wait 1
+shot low_n
+tp 0 220 0 -60 25
+wait 3
+shot high_ne
+set debugLevels=true
+wait 1
+shot high_ne_levels
+set debugLevels=false
+tp 0 110 0 0 6
+wait 2
+perf 8 low
+tp 0 220 0 0 20
+wait 2
+perf 6 high
+quit

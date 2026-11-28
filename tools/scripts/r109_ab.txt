@@ -1,0 +1,47 @@
+# R109 before / after: the pale line across the test world's lake where LOD levels meet - without the cap's wall (as
+# installed) and with it; unzoomed, zoomed at the far seams, and from close with the selection frozen
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set saveLods=false
+capskirt off
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 110 2250 180 14
+wait 10
+waitlod 120 far
+wait 2
+shot far_old
+cmd tp @s 112 110 2250 180 6
+wait 2
+zoom 6
+waitzoom 40 z
+wait 3
+shot zoom_old
+zoom 1
+capskirt on
+relod
+wait 5
+cmd tp @s 112 110 2250 180 14
+wait 3
+waitlod 120 far2
+wait 2
+shot far_new
+cmd tp @s 112 110 2250 180 6
+wait 2
+zoom 6
+waitzoom 40 z2
+wait 3
+shot zoom_new
+zoom 1
+status s
+quit

@@ -1,0 +1,17 @@
+# the latest test world (copy): saved LODs of 959a73db must load as current (LOD_OUTPUT_SAME_AS), nothing stale
+open eh-nw21
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+shaders off
+fps 60
+wait 2
+waitlod 0.1 t2
+wait 8
+waitlod 0.1 t10
+wait 20
+waitlod 0.1 t30
+quit

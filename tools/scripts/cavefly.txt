@@ -1,0 +1,63 @@
+# cave holes while flying fast (elytra): through the sealed 280-block corridor in the test world copy (y -692)
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6195.5 400 -8100 0 30
+wait 20
+tp -6195.5 -693 -7660 0 0
+flybg 0 1 30 12
+wait 0.5
+shot c00
+wait 0.5
+shot c01
+wait 0.5
+shot c02
+wait 0.5
+shot c03
+wait 0.5
+shot c04
+wait 0.5
+shot c05
+wait 0.5
+shot c06
+wait 0.5
+shot c07
+wait 0.5
+shot c08
+wait 0.5
+shot c09
+wait 0.5
+shot c10
+wait 0.5
+shot c11
+wait 0.5
+shot c12
+wait 0.5
+shot c13
+wait 0.5
+shot c14
+wait 0.5
+shot c15
+wait 0.5
+shot c16
+wait 0.5
+shot c17
+wait 0.5
+shot c18
+wait 0.5
+shot c19
+wait 0.5
+shot c20
+wait 0.5
+shot c21
+wait 0.5
+shot c22
+wait 0.5
+shot c23
+quit

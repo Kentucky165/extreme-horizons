@@ -1,0 +1,25 @@
+# fresh world: the LOD view early (lakes may still be looked up) and again later
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+set lodDistanceChunks=64
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+rd 2
+tpground -9350 -7040 90 180 50
+wait 2
+waitlod 40 early
+shot early_lod
+bgstats
+wait 90
+shot late_lod
+set debugLevels=true
+wait 2
+shot late_levels
+set debugLevels=false
+bgstats
+quit

@@ -1,0 +1,13 @@
+# R116: is the sky (through water) open down into the hall west of the reported spot?
+set enabled=false
+open eh-user-45
+waitworld 200
+rd 12
+cmd gamemode spectator
+tp 249.34 -13.25 77.47 87 0
+wait 30
+skyscan 170 80 90 40
+skyscan 170 80 90 20
+skyscan 170 80 90 0
+skyscan 170 80 90 62
+quit

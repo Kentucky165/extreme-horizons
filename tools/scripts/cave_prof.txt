@@ -1,0 +1,20 @@
+# profile of carving: surface first, then deep, JFR over the first 40 s of carving (reference settings)
+open eh-user-bg
+waitworld 200
+rd 12
+set quality=64
+set threads=16
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+tpground -5850 -7250 40 90 10
+wait 5
+waitlod 75 surface
+tp -5850.5 -700 -7250 270 -10
+wait 2
+jfr start
+waitlod 40 deep
+jfr stop caveprof
+bgstats
+quit

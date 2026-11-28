@@ -1,0 +1,26 @@
+# R113: the same ocean view once everything is stored and built (the state the earlier r113 runs left; no restore)
+set structureLayer=true
+set quality=24
+set lodDistanceChunks=16384
+set threads=16
+set saveLods=false
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 10
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 2150 190 2552 0 24
+wait 10
+waitlod 170 far
+zoom 3
+waitzoom 40 z
+wait 6
+shot ocean
+status s
+zoom 1
+quit

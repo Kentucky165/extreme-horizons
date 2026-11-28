@@ -1,0 +1,38 @@
+# water shade step fix check: as_is + lodstone (LOD water drawn as a solid: shows where LOD water is still drawn) on the
+# the test world copy, plus the sections of a deep and a shallow water chunk (e = built, nothing to draw)
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd time set 6000
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+wait 3
+waitlod 90 join
+wait 15
+shot as_is
+sections 2536 -2250
+sections 2554 -2300
+sections 2567 -2333
+dhdebug 2
+wait 3
+shot lodstone
+dhdebug 0
+set enabled=false
+wait 4
+shot lodoff
+set enabled=true
+wait 3
+waitlod 30 back
+look 20 8
+wait 4
+shot flat_asis
+dhdebug 2
+wait 3
+shot flat_lodstone
+dhdebug 0
+quit

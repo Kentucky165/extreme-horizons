@@ -1,0 +1,43 @@
+# R80: the reported level-7 slabs (lodDistanceRoofChunks 4096): fresh spot, the reference settings, views over time
+open eh-view
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set lodDistanceRoofChunks=4096
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 69679 830 47055 292 4
+wait 20
+status t20
+shot t20
+set debugLevels=true
+wait 1
+shot t20_lv
+set debugLevels=false
+wait 38
+status t60
+shot t60
+set debugLevels=true
+wait 1
+shot t60_lv
+set debugLevels=false
+wait 58
+status t120
+shot t120
+set debugLevels=true
+wait 1
+shot t120_lv
+set debugLevels=false
+wait 78
+status t200
+shot t200
+set debugLevels=true
+wait 1
+shot t200_lv
+set debugLevels=false
+quit

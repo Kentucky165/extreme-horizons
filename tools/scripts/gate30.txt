@@ -1,0 +1,18 @@
+# normal flight speeds: does the "player's chunks behind" gate stay off (exact generation keeps working)?
+world eh-fast 424242
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+shaders off
+fps 60
+tp 0 160 0 270 10
+wait 5
+waitreal 40 start
+flybg 1 0 20 25
+waitreal 26 fly20 25
+flybg 0 1 40 25
+waitreal 26 fly40 25
+quit

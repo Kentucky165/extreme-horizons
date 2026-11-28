@@ -1,0 +1,11 @@
+# what makes a cavern a "dripstone cave": the game's own cave biomes where the caverns are, and our style noise
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+biomecensus -8192 -8192 16384 32 -10 vastcaverns:strength 0.2
+biomecensus -8192 -8192 16384 32 20 vastcaverns:strength 0.2
+dfgrid style -8192 -8192 16384 64 vastcaverns:style
+cavegrid p1 -3824 5216 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid p2 -528 4416 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+quit

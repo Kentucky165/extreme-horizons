@@ -1,0 +1,27 @@
+# Bliss in Big Globe, uncapped: does the reported LOD distance change Bliss's own cost? quality too
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers marks
+fps 260
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~2500 ~ ~1200
+wait 3
+cmd tp @s ~ 190 ~ 0 15
+wait 75
+perf 6 d4096
+set lodDistanceChunks=1024
+wait 15
+perf 6 d1024
+set lodDistanceChunks=512
+wait 15
+perf 6 d512
+set lodDistanceChunks=4096
+wait 15
+perf 6 d4096b
+quit

@@ -1,0 +1,40 @@
+# the End from the side and from below: islands as LODs (rd 2) and as real chunks (LODs off, rd 24), same cameras
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=1024
+set threads=16
+open eh-user-33
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1500 45 300 44 -14
+wait 6
+waitlod 40 end
+shot a_side_lod
+look 120 0
+wait 1
+shot a_far_lod
+zoom 6
+waitzoom 25 z6
+wait 1
+shot a_far_lod_6x
+zoom 1
+cmd execute in minecraft:the_end run tp @s 1560 12 240 44 -25
+wait 5
+waitlod 20 below
+shot b_below_lod
+set enabled=false
+rd 24
+wait 60
+shot b_below_real
+cmd execute in minecraft:the_end run tp @s 1500 45 300 44 -14
+wait 25
+shot a_side_real
+look 120 0
+wait 2
+shot a_far_real
+quit

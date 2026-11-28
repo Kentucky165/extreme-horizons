@@ -1,0 +1,41 @@
+# R87 the End from below: at which camera height do the LOD islands stop being drawn
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=1024
+set threads=16
+open eh-user-33
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1560 12 240 44 -25
+wait 6
+waitlod 40 end
+perf 1 y12
+shot y12
+cmd execute in minecraft:the_end run tp @s 1560 2 240 44 -25
+wait 3
+perf 1 y2
+shot y2
+cmd execute in minecraft:the_end run tp @s 1560 -8 240 44 -25
+wait 3
+perf 1 ym8
+shot ym8
+cmd execute in minecraft:the_end run tp @s 1560 -40 240 44 -25
+wait 3
+perf 1 ym40
+shot ym40
+cavestate
+set occlusionCulling=false
+wait 2
+perf 1 ym40_noocc
+shot ym40_noocc
+set occlusionCulling=true
+cmd execute in minecraft:the_end run tp @s 1560 -40 240 44 10
+wait 3
+perf 1 ym40_down
+status below
+quit

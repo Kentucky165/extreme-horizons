@@ -1,0 +1,30 @@
+# R97/R98: the rebuilt EH Bliss pack in all three dimensions (compiles, 60 fps, nothing odd)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+cmd gamemode spectator
+shaders Bliss EH test.zip
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 180 0 -45 15
+wait 14
+waitlod 40 ow
+shot ow
+perf 8 ow
+cmd execute in minecraft:the_nether run tp @s 3172 58 3364 0 0
+wait 6
+findcavern 160 16
+wait 10
+shot nether
+perf 8 nether
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 10
+waitlod 60 end
+shot end
+perf 8 end
+shaders off
+quit

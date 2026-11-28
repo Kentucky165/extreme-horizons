@@ -1,0 +1,28 @@
+# water fix: what is under the remaining LOD water spots (lodstone view of the test world copy)
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd time set 6000
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+wait 3
+waitlod 90 join
+wait 10
+dhdebug 2
+wait 3
+shot lodstone
+pick 0.355 0.68 sec
+pick 0.37 0.62 sec
+pick 0.34 0.72 sec
+pick 0.60 0.645 sec
+pick 0.62 0.655 sec
+pick 0.5 0.7 sec
+set enabled=false
+wait 4
+shot lodoff
+quit

@@ -1,0 +1,23 @@
+# pregen exactness: band filled while standing, then fly into it; every client chunk compared with what the LOD had
+world eh-test 8675309
+waitworld 90
+rd 12
+set exactGeneration=false
+set debugCompareIngest=true
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 200 0 90 15
+waitlod 60 boot
+wait 50
+pregen
+flybg 1 0 15 24
+wait 25
+wait 8
+pregen
+check
+quit

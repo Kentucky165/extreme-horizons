@@ -1,0 +1,8 @@
+# per tree species the nearest dense Big Globe forest (seed 4242), for the tree look tests
+set pregen=false
+set exactGeneration=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+bgfind 9000 64
+quit

@@ -1,0 +1,28 @@
+# zoom refinement with a shaderpack (Complementary through the pack's DH programs)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 150 0 -30 6
+waitlod 120 boot
+wait 4
+perf 3 iris_base
+zoom 4
+perf 3 iris_zoom4_in
+waitzoom 30 iris_z4
+wait 2
+shot iris_z4
+zoom 10
+perf 3 iris_zoom10_in
+waitzoom 30 iris_z10
+wait 2
+shot iris_z10
+zoom 1
+perf 2 iris_zoom_out
+quit

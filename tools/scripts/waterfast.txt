@@ -1,0 +1,31 @@
+# Bliss: LOD water over an ocean whose real chunks have not loaded yet (fresh terrain, shot right after a teleport):
+# the pack's near water fade kept vs cut
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+waterfade keep
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp 0 150 0 0 30
+waitlod 90 boot
+wait 3
+tpbiome deep_ocean 50 0 40 2500 0
+wait 0.8
+shot keep_a
+wait 1.5
+shot keep_b
+waterfade cut
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 8
+tpbiome deep_ocean 50 0 40 0 2500
+wait 0.8
+shot cut_a
+wait 1.5
+shot cut_b
+log pos
+quit

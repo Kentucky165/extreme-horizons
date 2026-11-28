@@ -1,0 +1,9 @@
+# a copy of a test world (eh-pillar-copy): LOD columns reaching the build limit around the saved position
+open eh-pillar-copy
+waitworld 120
+cmd gamemode spectator
+hud off
+waitlod 150 boot
+pillarscan
+shot around
+quit

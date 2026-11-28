@@ -1,0 +1,27 @@
+# R81 shader matrix: Fantasy Shaders Reimagined v1.1.zip - the test world copy (eh-user-29), the reference settings, 2 overworld + 2 nether views
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set lodDistanceRoofChunks=4096
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+shaders Fantasy Shaders Reimagined v1.1.zip
+wait 12
+cmd execute in minecraft:overworld run tp @s 12394 151.5 -383 -146 12
+wait 40
+shot ow_a
+look 34 4
+wait 4
+shot ow_b
+cmd execute in minecraft:the_nether run tp @s 918.0 136.6 644.8 32.43 27.88
+wait 50
+shot n_a
+cmd execute in minecraft:the_nether run tp @s 895.1 123.1 644.0 142.53 5.68
+wait 8
+shot n_b
+quit

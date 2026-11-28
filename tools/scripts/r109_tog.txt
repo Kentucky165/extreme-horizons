@@ -1,0 +1,49 @@
+# R109: the line across the lake at z 1792, zoomed at it: as drawn, LOD fragments in magenta, occlusion culling off,
+# fog off, LOD water off
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 110 2250 180 6
+wait 10
+waitlod 90 far
+zoom 6
+waitzoom 30 z
+wait 3
+shot a_base
+magenta on
+wait 2
+shot b_magenta
+magenta off
+set occlusionCulling=false
+wait 3
+shot c_noocc
+set occlusionCulling=true
+set fog=false
+wait 3
+shot d_nofog
+set fog=true
+nolodwater on
+wait 2
+shot e_nowater
+magenta on
+wait 2
+shot f_nowater_magenta
+magenta off
+nolodwater off
+set debugLevels=true
+wait 2
+shot g_levels
+set debugLevels=false
+zoom 1
+quit

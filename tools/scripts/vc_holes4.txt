@@ -1,0 +1,7 @@
+# the underground around the view of the black patch, for a ray march outside the game
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cavegrid around 256 256 768 2 vastcaverns:strength vastcaverns:t_p vastcaverns:floor vastcaverns:level vastcaverns:rise
+quit

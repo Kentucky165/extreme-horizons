@@ -1,0 +1,58 @@
+# R128: glFlush points A/B in flight (interleaved 5 s windows), the reference settings, Bliss, 60 cap
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 46
+wait 2
+set flushPoints=0
+perf 5 a1
+set flushPoints=31
+perf 5 b1
+set flushPoints=0
+perf 5 a2
+set flushPoints=31
+perf 5 b2
+set flushPoints=0
+perf 5 a3
+set flushPoints=31
+perf 5 b3
+set flushPoints=0
+perf 5 a4
+set flushPoints=31
+perf 5 b4
+cmd execute in minecraft:overworld run tp @s 2593 165 4408 153 10
+wait 8
+flybg 0.891 -0.454 40 46
+wait 2
+set flushPoints=31
+perf 5 b5
+set flushPoints=0
+perf 5 a5
+set flushPoints=31
+perf 5 b6
+set flushPoints=0
+perf 5 a6
+set flushPoints=31
+perf 5 b7
+set flushPoints=0
+perf 5 a7
+set flushPoints=31
+perf 5 b8
+set flushPoints=0
+perf 5 a8
+quit

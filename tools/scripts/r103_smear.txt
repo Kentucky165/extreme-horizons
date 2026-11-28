@@ -1,0 +1,38 @@
+# R103: leaves over water smeared down across the water under them (Bliss, real water reflections): a canopy of leaves
+# over an ocean, the reference pack options - installed EH pack / rebuilt pack / stock Bliss
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+cmd execute in minecraft:overworld run tp @s 187 200 518 0 0
+wait 5
+tpbiome ocean 30 0 12
+wait 8
+cmd tp @s ~ ~-27.4 ~ 0 14
+wait 2
+cmd fill ~-9 ~-0.5 ~4 ~-1 ~4 ~9 minecraft:oak_leaves[persistent=true]
+cmd fill ~-10 ~-2 ~6 ~-10 ~4 ~6 minecraft:oak_log
+wait 3
+waitlod 90 ocean
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+shot a_installed
+shaders Bliss EH test.zip
+wait 16
+shot b_new
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 16
+shot c_stock
+shaders off
+quit

@@ -1,0 +1,44 @@
+# R88 warm join: how fast the saved LODs come back after joining the world (snapshot: everything saved)
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+hud off
+wait 2
+status j2
+wait 2
+status j4
+wait 2
+status j6
+wait 2
+status j8
+wait 2
+status j10
+wait 2
+status j12
+wait 2
+status j14
+wait 2
+status j16
+wait 2
+status j18
+wait 2
+status j20
+wait 2
+status j22
+wait 2
+status j24
+wait 2
+status j26
+wait 2
+status j28
+wait 2
+status j30
+wait 2
+status j32
+pregenstat end
+buildphases
+quit

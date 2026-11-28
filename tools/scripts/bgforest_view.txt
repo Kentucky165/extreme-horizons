@@ -1,0 +1,31 @@
+# exact Big Globe forest in the LODs: a jungle 300 blocks away as predicted, then the same view after the real chunks
+# there were generated, grown and loaded (LOD from real data) - the two should look the same
+set pregen=false
+set exactGeneration=false
+set growthBudgetMs=25
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+fps 60
+tp 1450 270 7330 -90 10
+wait 150
+bgstats
+zoom 4
+wait 6
+shot pred
+zoom 1
+tp 1760 270 7330 -90 30
+wait 70
+bgstats
+tp 1450 270 7330 -90 10
+wait 25
+zoom 4
+wait 6
+shot real
+bgstats
+quit

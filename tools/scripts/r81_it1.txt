@@ -1,0 +1,40 @@
+# R81 iterationT: the overworld LODs missing (beige haze past the real chunks) - which part takes them away
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+packopt iterationT 3.2.0.zip VFOG default
+packopt iterationT 3.2.0.zip LANDSCATTERING default
+shaders iterationT 3.2.0.zip
+wait 12
+cmd execute in minecraft:overworld run tp @s 12394 260 -383 -146 8
+wait 40
+shot it_a
+dhdepth it_depth
+dhdebug 32
+wait 2
+shot it_mag
+dhdebug 0
+set lodShadows=false
+wait 3
+shot it_noshadow
+set lodShadows=true
+packopt iterationT 3.2.0.zip VFOG false
+packopt iterationT 3.2.0.zip LANDSCATTERING false
+shaders iterationT 3.2.0.zip
+wait 8
+shot it_nofog
+packopt iterationT 3.2.0.zip VFOG default
+packopt iterationT 3.2.0.zip LANDSCATTERING default
+shaders off
+wait 6
+shot it_off
+quit

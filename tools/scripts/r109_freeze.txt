@@ -1,0 +1,50 @@
+# R109: the L0 / L1 seam in the lake seen from close: LOD selection frozen at the far spot, then the camera flies to the seam
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 2
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 110 2250 180 14
+wait 10
+waitlod 90 far
+wait 2
+shot far
+set debugFreeze=true
+wait 1
+cmd tp @s 112 130 1600 180 40
+wait 5
+shot near_base
+set debugLevels=true
+wait 1
+shot near_levels
+set debugLevels=false
+nolodwater on
+wait 1
+shot near_nowater
+magenta on
+wait 1
+shot near_nowater_magenta
+magenta off
+nolodwater off
+cmd tp @s 112 100 1500 180 20
+wait 4
+shot low_base
+set debugLevels=true
+wait 1
+shot low_levels
+set debugLevels=false
+nolodwater on
+wait 1
+shot low_nowater
+nolodwater off
+set debugFreeze=false
+quit

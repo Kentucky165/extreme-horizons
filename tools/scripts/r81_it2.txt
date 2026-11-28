@@ -1,0 +1,30 @@
+# R81 iterationT after the uniform pin: overworld + nether, normal and LOD-magenta
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+packopt iterationT 3.2.0.zip VFOG default
+packopt iterationT 3.2.0.zip LANDSCATTERING default
+shaders iterationT 3.2.0.zip
+wait 12
+cmd execute in minecraft:overworld run tp @s 12394 260 -383 -146 8
+wait 40
+shot it_a
+dhdepth it_depth
+dhdebug 32
+dhdebug 0
+cmd execute in minecraft:the_nether run tp @s 895.1 123.1 644.0 142.53 5.68
+wait 40
+shot n_a
+dhdebug 32
+wait 2
+shot n_mag
+quit

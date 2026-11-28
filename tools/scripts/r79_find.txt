@@ -1,0 +1,10 @@
+# R79: find a fresh crimson cavern with a long view (no chunks generated there: tpview find)
+open eh-view
+waitworld 200
+rd 4
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826 200 551 0 0
+wait 3
+tpview crimson_forest 70000 47000 460 900 6 find
+quit

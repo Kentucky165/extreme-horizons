@@ -1,0 +1,31 @@
+# interleaved A/B: uploadKiBPerFrame=4096 (A) vs 1024 (B), alternating every 10 s while flying 20 b/s
+# fresh normal world (Terralith + Tectonic), Bliss, 60 cap, rd 12: stand 20 s, then fly 20 b/s for 60 s (flight speed as with the flyspeed mod)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 3
+hitch start
+perf 15 warm
+flybg 1 0 20 65
+set uploadKiBPerFrame=4096
+perf 10 A1
+set uploadKiBPerFrame=1024
+perf 10 B1
+set uploadKiBPerFrame=4096
+perf 10 A2
+set uploadKiBPerFrame=1024
+perf 10 B2
+set uploadKiBPerFrame=4096
+perf 10 A3
+set uploadKiBPerFrame=1024
+perf 10 B3
+hitch stop hitches
+quit

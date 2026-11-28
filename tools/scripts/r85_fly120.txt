@@ -1,0 +1,26 @@
+# R85 flight: detail at pinned 44 while flying east 120 b/s at y 950 (above the terrain; share at final detail per band, 1/s)
+open eh-user-30
+waitworld 200
+set quality=44
+set capDetailByScreen=false
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 20000 950 20000 -90 25
+wait 5
+waitlod 100 ring
+detailwatch start
+flybg 1 0 120 40
+perf 38 fly
+detailwatch stop fly
+shot fly_end
+status t_end
+cavestate
+quit

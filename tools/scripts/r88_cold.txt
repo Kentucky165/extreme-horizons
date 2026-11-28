@@ -1,0 +1,30 @@
+# R88 cold load: arriving at a spot never seen (45000 45000), the reference settings at the 60 cap: frames while it loads,
+# what the workers and the render thread do (JFR), how well faces merge (meshstats)
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+buildphases reset
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+jfr start
+cmd execute in minecraft:overworld run tp @s 45000 260 45000 0 10
+wait 1
+perf 20 cold20
+status t20
+perf 40 cold60
+status t60
+jfr stop cold
+buildphases
+quit

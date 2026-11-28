@@ -1,0 +1,22 @@
+# what the real columns under the light band are
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp -60 90 140 0 90
+waitlod 90 boot
+wait 5
+column -40 140
+column -60 140
+column -80 140
+column -90 140
+column -100 140
+column -80 160
+column -90 120
+quit

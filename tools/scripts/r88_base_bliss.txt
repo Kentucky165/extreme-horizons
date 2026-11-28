@@ -1,0 +1,44 @@
+# R88 baseline (Bliss Extreme Horizons Support.zip): the reference settings at 2560x1440; three still views uncapped + a 60 b/s flight at the 60 cap
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss Extreme Horizons Support.zip
+fps 260
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 91.8 2.7
+wait 5
+waitlod 80 high
+waitreal 30 highreal 3
+wait 3
+perf 8 high_view
+cmd execute in minecraft:overworld run tp @s 29120 172 29360 135 8
+wait 4
+waitlod 40 ground
+waitreal 40 groundreal 3
+wait 2
+perf 8 ground_view
+cmd execute in minecraft:overworld run tp @s 29700 400 29900 0 35
+wait 4
+waitlod 40 down
+waitreal 30 downreal 3
+wait 2
+perf 8 down_view
+status views
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 -90 15
+wait 5
+flybg 1 0 60 27
+perf 25 fly60
+quit

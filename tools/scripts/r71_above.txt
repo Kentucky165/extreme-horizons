@@ -1,0 +1,34 @@
+# R71: a forest seen from elytra height (y ~ +120 over the trees), the reference settings (rd 12, Bliss): where the real
+# chunks' shadowed trees meet the LOD forest; morning and noon
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+cmd time set 6000
+tp 2571 190 -2331 100 30
+wait 5
+waitlod 60 above
+waitreal 60 abovereal 3
+wait 4
+shot noon_w
+look 10 30
+wait 3
+shot noon_s
+cmd time set 2500
+wait 4
+shot morn_s
+look 100 30
+wait 3
+shot morn_w
+quit

@@ -1,0 +1,23 @@
+# shaderpack path: Complementary Reimagined + LODs through the pack's DH programs; perf with and without LODs
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 200 0 0 12
+waitlod 120 boot
+wait 6
+shot iris_horizon
+tp 0 110 0 0 4
+wait 4
+shot iris_low
+perf 8 iris_lod
+set enabled=false
+wait 8
+shot iris_nolod
+perf 8 iris_nolod
+quit

@@ -1,0 +1,29 @@
+# sculk blocks (non-full, see-through texture parts) as LODs: 4-high stacks seen from above at ~270 blocks, then near (vanilla chunks) for reference
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+tp 30 230 0 0 0
+wait 5
+cmd fill 0 210 20 15 213 35 minecraft:sculk_shrieker
+cmd fill 16 210 20 31 213 35 minecraft:sculk_sensor
+cmd fill 32 210 20 47 213 35 minecraft:calibrated_sculk_sensor
+cmd fill 48 210 20 63 213 35 minecraft:sculk_catalyst
+cmd fill 64 210 20 79 213 35 minecraft:sculk
+wait 12
+tp 40 300 -250 0 17
+wait 20
+shot sculk_vanilla
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 12
+shot sculk_bliss
+shaders off
+tp 40 240 -20 0 35
+wait 8
+shot sculk_near
+quit

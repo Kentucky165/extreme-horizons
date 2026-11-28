@@ -1,0 +1,15 @@
+# shapes: a plan of 1 km2, and cross-sections through chambers
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+hud off
+cavegrid on_a 0 0 1024 2 vastcaverns:strength vastcaverns:b1_p vastcaverns:b2_p vastcaverns:h_p vastcaverns:rise
+slice x_816 x 200 816 644
+slice z_816 z 200 816 644
+slice x_606 x 200 606 378
+slice z_110 z 200 110 336
+slice plan_m6 y-6 400 600 500
+slice plan_m20 y-20 400 600 500
+quit

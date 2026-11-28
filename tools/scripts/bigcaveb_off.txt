@@ -1,0 +1,45 @@
+# big caves: bright pixels (sky leaking) with the mod off
+set enabled=false
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp 0 150 0 0 10
+tpbiome3d deep_dark 1 0 0
+wait 2
+tpcave 40
+wait 25
+look 0 0
+wait 1
+shot deep_dark_0
+look 90 0
+wait 1
+shot deep_dark_90
+look 180 0
+wait 1
+shot deep_dark_180
+look 270 0
+wait 1
+shot deep_dark_270
+tpbiome3d lush_caves 1 0 0
+wait 2
+tpcave 40
+wait 25
+look 0 0
+wait 1
+shot lush_caves_0
+look 90 0
+wait 1
+shot lush_caves_90
+look 180 0
+wait 1
+shot lush_caves_180
+look 270 0
+wait 1
+shot lush_caves_270
+quit

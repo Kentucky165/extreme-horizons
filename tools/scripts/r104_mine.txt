@@ -1,0 +1,98 @@
+# R104: sunlight on held items / in the tunnel while mining under Bliss, LODs OFF (the worst case): sections for the
+# shadow map not meshed (as before) / meshed
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set enabled=false
+set shadowBuilds=false
+open eh-user-40
+waitworld 200
+rd 12
+fps 60
+cmd gamemode creative
+wait 2
+closescreen
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 6000
+tpcave 80
+wait 4
+closescreen
+cmd item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe
+cmd item replace entity @s weapon.offhand with minecraft:shield
+shaders Bliss EH test.zip
+wait 16
+look -90 10
+minelight 50 old 2 bg
+wait 2.5
+burst 2 old00
+wait 2.5
+burst 2 old01
+wait 2.5
+burst 2 old02
+wait 2.5
+burst 2 old03
+wait 2.5
+burst 2 old04
+wait 2.5
+burst 2 old05
+wait 2.5
+burst 2 old06
+wait 2.5
+burst 2 old07
+wait 2.5
+burst 2 old08
+wait 2.5
+burst 2 old09
+wait 2.5
+burst 2 old10
+wait 2.5
+burst 2 old11
+wait 2.5
+burst 2 old12
+wait 2.5
+burst 2 old13
+wait 2.5
+burst 2 old14
+wait 2.5
+burst 2 old15
+wait 6
+set shadowBuilds=true
+wait 8
+minelight 50 new 2 bg
+wait 2.5
+burst 2 new00
+wait 2.5
+burst 2 new01
+wait 2.5
+burst 2 new02
+wait 2.5
+burst 2 new03
+wait 2.5
+burst 2 new04
+wait 2.5
+burst 2 new05
+wait 2.5
+burst 2 new06
+wait 2.5
+burst 2 new07
+wait 2.5
+burst 2 new08
+wait 2.5
+burst 2 new09
+wait 2.5
+burst 2 new10
+wait 2.5
+burst 2 new11
+wait 2.5
+burst 2 new12
+wait 2.5
+burst 2 new13
+wait 2.5
+burst 2 new14
+wait 2.5
+burst 2 new15
+wait 6
+shaders off
+quit

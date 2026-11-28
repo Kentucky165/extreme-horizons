@@ -1,0 +1,38 @@
+# real block columns in front of the deep-cavern camera (the black gaps in the lava floor)
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+tp -5850.5 -700 -7250 180 12
+wait 20
+probecol -5860 -7260 -1024 -680
+probecol -5850 -7260 -1024 -680
+probecol -5840 -7260 -1024 -680
+probecol -5860 -7270 -1024 -680
+probecol -5850 -7270 -1024 -680
+probecol -5840 -7270 -1024 -680
+probecol -5860 -7280 -1024 -680
+probecol -5850 -7280 -1024 -680
+probecol -5840 -7280 -1024 -680
+probecol -5860 -7290 -1024 -680
+probecol -5850 -7290 -1024 -680
+probecol -5840 -7290 -1024 -680
+probecol -5860 -7300 -1024 -680
+probecol -5850 -7300 -1024 -680
+probecol -5840 -7300 -1024 -680
+probecol -5860 -7320 -1024 -680
+probecol -5850 -7320 -1024 -680
+probecol -5840 -7320 -1024 -680
+probecol -5860 -7340 -1024 -680
+probecol -5850 -7340 -1024 -680
+probecol -5840 -7340 -1024 -680
+probecol -5860 -7360 -1024 -680
+probecol -5850 -7360 -1024 -680
+probecol -5840 -7360 -1024 -680
+probecol -5860 -7380 -1024 -680
+probecol -5850 -7380 -1024 -680
+probecol -5840 -7380 -1024 -680
+probecol -5860 -7400 -1024 -680
+probecol -5850 -7400 -1024 -680
+probecol -5840 -7400 -1024 -680
+quit

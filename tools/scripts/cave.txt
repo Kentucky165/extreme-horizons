@@ -1,0 +1,47 @@
+# underground: what the LODs do around a cave (no shaders, then Bliss)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders off
+tp 0 150 0 0 10
+tpbiome3d dripstone_caves 1 0 0
+wait 3
+tpcave 24
+wait 2
+wait 5
+waitlod 90 cave
+wait 15
+log pos
+look 0 0
+wait 1
+shot v_s
+look 90 0
+wait 1
+shot v_w
+look 180 0
+wait 1
+shot v_n
+look 270 0
+wait 1
+shot v_e
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 8
+look 0 0
+wait 1
+shot b_s
+look 90 0
+wait 1
+shot b_w
+look 180 0
+wait 1
+shot b_n
+look 270 0
+wait 1
+shot b_e
+quit

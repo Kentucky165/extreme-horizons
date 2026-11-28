@@ -1,0 +1,34 @@
+# R113 before: a deep ocean of the test world copy visited (its chunks stored), then seen zoomed from 420 blocks -
+# the cave line counted from the water's surface, as installed. LODs built fresh (no saved meshes)
+set structureLayer=true
+set quality=24
+set lodDistanceChunks=16384
+set threads=16
+set saveLods=false
+seacut old
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 10
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+tpbiome minecraft:deep_ocean 60 0 30
+wait 25
+status pos
+cmd tp @s ~ 190 ~-420 0 24
+wait 10
+waitlod 140 far
+zoom 3
+waitzoom 40 z
+wait 4
+shot ocean
+nolodwater on
+wait 2
+shot ocean_nowater
+nolodwater off
+zoom 1
+quit

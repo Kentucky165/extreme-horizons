@@ -1,0 +1,42 @@
+# R128: no pack, fresh world: flight pacing at the 60 cap (y 230, y 165); then Bliss switched on at runtime: probe
+# rebuilt (jitter read), a short flight; then a window resize and the probe again
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+winsize 2560 1440
+shaders off
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 32
+wait 2
+perf 30 vhi
+cmd execute in minecraft:overworld run tp @s 2593 165 4408 153 10
+wait 6
+flybg 0.891 -0.454 40 32
+wait 2
+perf 30 vlo
+shaders Bliss Extreme Horizons Support.zip
+wait 10
+jitter read
+flybg -0.454 -0.891 40 22
+wait 2
+perf 18 bfly
+winsize 1920 1080
+wait 5
+jitter read
+perf 5 small
+winsize 2560 1440
+wait 5
+jitter read
+quit

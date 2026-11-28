@@ -1,0 +1,15 @@
+# R79: the real trees around the view spot grown (markers ticked: the settled chunks never ticked them), saved
+open eh-view
+waitworld 200
+set threads=16
+set enabled=false
+set growthBudgetMs=40
+rd 24
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 69679 830 47055 292 4
+wait 3
+waitreal 60 real 3
+forcegrow 170
+decorstats
+quit

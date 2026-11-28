@@ -1,0 +1,19 @@
+# Big Globe world with the LODs on: frame times while everything generates, then later
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers off
+cmd tp @s ~ ~150 ~ 0 20
+hitch start 30
+wait 60
+perf 15 bg_on_60s
+wait 60
+perf 15 bg_on_135s
+hitch stop hitches
+waitlod 1 end
+quit

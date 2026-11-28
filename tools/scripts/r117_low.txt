@@ -1,0 +1,30 @@
+# R117a: a low elytra flight (30 blocks over the ground, 40 blocks/s) over snow and forest under the reference Bliss pack,
+# the reference window size: what the edge of the loaded chunks looks like, how far ahead the real chunks are
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+fps 60
+tp 4093 150 6408 333 15
+wait 25
+chunkwatch start
+flyground 0.454 0.891 40 60 30
+wait 20
+burst 4 f20
+wait 12
+burst 4 f35
+wait 12
+burst 4 f50
+chunkwatch stop low
+quit

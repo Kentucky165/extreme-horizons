@@ -1,0 +1,44 @@
+# R86a: structures from 8-13 km at the reference settings, zoomed (camera high, so no hill stands in the way)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+rd 4
+hud off
+clouds off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 700 29900 0 10
+wait 4
+waitlod 45 ring
+lookstruct mansion 0 30000 5
+wait 1
+shot a_mansion_13km_1x
+zoom 24
+waitzoom 45 zm
+wait 2
+shot a_mansion_13km_24x
+zoom 1
+wait 1
+lookstruct villages 9000 12000 3
+zoom 24
+waitzoom 45 zv
+wait 2
+shot b_village_10km_24x
+zoom 1
+wait 1
+lookstruct pillager 9000 13000 4
+wait 1
+zoom 24
+waitzoom 45 zp
+wait 2
+shot c_outpost_10km_24x
+zoom 1
+stamps
+quit

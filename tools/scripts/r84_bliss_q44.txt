@@ -1,0 +1,30 @@
+# R84: Bliss EH at 1440p, detail 44 (cap off) - fps / LOD GPU standing uncapped and at the 60 cap
+open eh-user-30
+waitworld 200
+winsize 2560 1440
+set quality=44
+set capDetailByScreen=false
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss Extreme Horizons Support.zip
+fps 60
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 0 15
+wait 5
+waitlod 100 b
+status t
+shot bliss_q44
+gputimers on
+fps 260
+wait 3
+perf 8 stand_uncapped
+gputimers marks
+fps 60
+wait 2
+perf 8 stand_60
+quit

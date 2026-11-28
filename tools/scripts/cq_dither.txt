@@ -1,0 +1,21 @@
+set canopyDither=true
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+shaders off
+gputimers marks
+cmd tp @s ~2500 ~ ~1200
+wait 3
+cmd tp @s ~ 190 ~ 0 15
+waitlod 150 view
+quadkinds
+fps 260
+perf 6 view
+look 0 15
+wait 1
+shot view
+quit

@@ -1,0 +1,44 @@
+# Big Globe tree look (LOD forest: oak, jungle, spruce). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2599 8066 45 180 18
+wait 45
+bgstats
+shot oak_lod
+set debugLevels=true
+wait 2
+shot oak_levels
+set debugLevels=false
+rd 2
+tpground 3047 7170 70 180 24
+wait 40
+bgstats
+shot jungle_lod
+set debugLevels=true
+wait 2
+shot jungle_levels
+set debugLevels=false
+rd 2
+tpground 5671 3970 50 180 20
+wait 40
+bgstats
+shot spruce_lod
+set debugLevels=true
+wait 2
+shot spruce_levels
+set debugLevels=false
+quit

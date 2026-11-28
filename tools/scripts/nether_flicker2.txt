@@ -1,0 +1,32 @@
+# R78e: real chunks vanishing for single frames while turning: LOD on vs LOD off (is it Sodium or us?)
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set threads=16
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+waitlod 150 n
+waitreal 40 nreal 3
+wait 3
+spin 20 4
+burst 60 on_spin
+wait 2
+set enabled=false
+wait 3
+spin 20 4
+burst 60 off_spin
+wait 2
+set enabled=true
+wait 5
+magenta on
+spin 20 4
+burst 60 mag_spin
+quit

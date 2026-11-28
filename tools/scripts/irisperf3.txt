@@ -1,0 +1,34 @@
+# shaderpack cost with HiZ: integrated vs overlay vs no LODs, high and ground views, one session
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 110 0 0 4
+waitlod 120 boot
+wait 3
+perf 5 hi_integrated
+shot hi_integrated
+tp 0 75 0 0 2
+wait 4
+perf 5 lo_integrated
+shot lo_integrated
+set shaderIntegration=false
+wait 6
+perf 5 lo_overlay
+tp 0 110 0 0 4
+wait 4
+perf 5 hi_overlay
+set enabled=false
+wait 6
+perf 5 hi_nolod
+tp 0 75 0 0 2
+wait 4
+perf 5 lo_nolod
+set enabled=true
+set shaderIntegration=true
+quit

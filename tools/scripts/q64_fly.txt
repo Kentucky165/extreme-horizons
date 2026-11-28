@@ -1,0 +1,27 @@
+# detail 64 at the reference 60 fps cap: flight over the test world with hitch recording + JFR (stutter), Bliss
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 70 -2331 20 8
+wait 5
+waitlod 60 q64
+jfr start
+hitch start
+flyground 1 1 30 50 40
+perf 45 fly30
+hitch stop hitches
+jfr stop prof
+look 110 10
+perf 15 stand_after
+quit

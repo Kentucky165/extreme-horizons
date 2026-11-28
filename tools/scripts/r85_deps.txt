@@ -1,0 +1,19 @@
+# R85: Big Globe direct-deps-only precompute in the overworld - A/B exactness (chunkcmp vs real chunks) and node speed
+open eh-user-30
+waitworld 200
+set lodDistanceChunks=16
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 0 15
+wait 15
+set bigGlobeDirectDeps=false
+chunkcmp -6 -6 4
+chunkcmp 4 4 4
+nodebench 48 0,2,4 16 40000
+set bigGlobeDirectDeps=true
+chunkcmp -6 -6 4
+chunkcmp 4 4 4
+nodebench 48 0,2,4 16 60000
+quit

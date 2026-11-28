@@ -1,0 +1,16 @@
+# the mix: 8 km2 of underground at 2-block resolution (tools/cavecount.py --shares), and where the huge sites are
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+hud off
+cavegrid t1 0 0 1024 2
+cavegrid t2 3000 -2000 1024 2
+cavegrid t3 -4000 5000 1024 2
+cavegrid t4 7000 6000 1024 2
+cavegrid t5 -9000 -3000 1024 2
+cavegrid t6 12000 -8000 1024 2
+cavegrid t7 -6000 -11000 1024 2
+cavegrid t8 2000 14000 1024 2
+quit

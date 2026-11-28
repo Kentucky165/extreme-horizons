@@ -1,0 +1,18 @@
+hashes on
+# saved LODs: warm start, seed generation only (deterministic), then a hash of every shown mesh
+set exactGeneration=false
+set pregen=false
+set ingestChunks=false
+open eh-cache
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+shaders off
+tp 0 150 0 0 10
+waitlod 150 warm
+meshhash cache_det
+shot warm
+quit

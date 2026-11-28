@@ -1,0 +1,43 @@
+# R100: the reported spot in a test world copy (eh-user-40), Bliss EH pack WITHOUT clouds (their shadows move), zoomed in on the
+# tower across the water: LODs off / on as installed / scene pulled / each without LOD shadows
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+rd 12
+hud off
+fps 60
+cmd time set 8200
+cmd gamerule advance_time false
+shaders Bliss EH test.zip
+wait 16
+waitlod 60 w
+look -135.2 -5.4
+zoom 6
+waitzoom 25 z
+wait 3
+scenepull 0
+set lodShadows=true
+wait 3
+shot b_old
+depthprobe wall 60 -40
+scenepull 0.25
+wait 3
+shot c_pull
+set lodShadows=false
+wait 3
+shot d_pull_noshadow
+scenepull 0
+wait 3
+shot e_old_noshadow
+set lodShadows=true
+set enabled=false
+wait 6
+shot a_nolod
+depthprobe wall_nolod 60 -40
+set enabled=true
+zoom 1
+shaders off
+quit

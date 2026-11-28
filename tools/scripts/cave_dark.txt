@@ -1,0 +1,25 @@
+# cave LOD light map: vanilla, NO night vision - LOD faces with sky light glow against the dark cave
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd effect clear @s
+hud off
+shaders off
+fps 60
+tp -5850.5 -700 -7250 270 -10
+wait 10
+waitlod 90
+shot dark270_both
+set debugLevels=true
+wait 2
+shot dark270_levels
+set debugLevels=false
+rd 2
+wait 8
+shot dark270_lod
+look 90 0
+wait 2
+shot dark90_lod
+quit

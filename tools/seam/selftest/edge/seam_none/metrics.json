@@ -1,0 +1,247 @@
+{
+  "name": "none",
+  "inputs": {
+    "real": "tools\\seam\\selftest\\edge\\none_real.png",
+    "lod": "tools\\seam\\selftest\\edge\\none_lod.png",
+    "levels": "tools\\seam\\selftest\\edge\\none_levels.png"
+  },
+  "input_sizes": {
+    "real": [
+      640,
+      360
+    ],
+    "lod": [
+      640,
+      360
+    ],
+    "levels": [
+      640,
+      360
+    ]
+  },
+  "size": [
+    640,
+    360
+  ],
+  "alignment": {
+    "shift_px": {
+      "dx": 0,
+      "dy": 0
+    },
+    "phase_peak": 1.0,
+    "applied": false
+  },
+  "mask": {
+    "candidate_px": 0,
+    "method": "empty",
+    "raw_px": 0,
+    "removed_small_px": 0,
+    "filled_holes_px": 0,
+    "level_px": {
+      "L0": 0,
+      "L1": 0,
+      "L2": 0,
+      "L3": 0
+    },
+    "level_frac_of_mask": {
+      "L0": null,
+      "L1": null,
+      "L2": null,
+      "L3": null
+    },
+    "lod_px": 0,
+    "lod_frac": 0.0
+  },
+  "sky": {
+    "method": "smooth + blue-ish + top-connected, outside LOD mask (see docstring)",
+    "sky_lod_frac": 0.0,
+    "sky_real_frac": 0.0,
+    "sky_identical_frac": null,
+    "sky_lod_mean_dE76": null
+  },
+  "silhouette": {
+    "lod_terrain_where_real_sky_px": 0,
+    "lod_terrain_where_real_sky_frac_of_mask": null,
+    "lod_sky_where_real_terrain_px": 0,
+    "lod_sky_where_real_terrain_frac_of_image": 0.0
+  },
+  "regions": {
+    "lod": {
+      "px": 0,
+      "frac_of_image": 0.0
+    },
+    "control_ring": {
+      "px": 0,
+      "frac_of_image": 0.0
+    }
+  },
+  "top_regions": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 128,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 256,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 384,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 512,
+      "y": 0,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 0,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 128,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    },
+    {
+      "x": 256,
+      "y": 128,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 0.0,
+      "mask_frac": 0.0
+    }
+  ],
+  "warnings": [
+    "no LOD pixels found (levels == lod everywhere)"
+  ],
+  "outputs": {
+    "metrics.json": "tools\\seam\\selftest\\edge\\seam_none\\metrics.json",
+    "diff_heat.png": "tools\\seam\\selftest\\edge\\seam_none\\diff_heat.png",
+    "side_by_side.png": "tools\\seam\\selftest\\edge\\seam_none\\side_by_side.png",
+    "flicker.gif": "tools\\seam\\selftest\\edge\\seam_none\\flicker.gif",
+    "crops.png": "tools\\seam\\selftest\\edge\\seam_none\\crops.png",
+    "mask_levels.png": "tools\\seam\\selftest\\edge\\seam_none\\mask_levels.png"
+  },
+  "constants": {
+    "LOD_DIFF_THRESH": 6,
+    "LOD_DIFF_THRESH_FALLBACK": 16,
+    "TINT_MIX": 0.6,
+    "TINT_S_RANGE": [
+      0.3,
+      1.05
+    ],
+    "TINT_FIT_TOL": 0.06,
+    "TINT_FIT_MIN_SHARE": 0.5,
+    "TINT_LOCAL_WIN": 15,
+    "TINT_LOCAL_MIN_SHARE": 0.5,
+    "LOD_MIN_BLOB_PX": 12,
+    "LOD_MAX_HOLE_PX": 4,
+    "LEVEL_SMOOTH_PX": 5,
+    "LV": [
+      [
+        1.0,
+        0.3,
+        0.3
+      ],
+      [
+        1.0,
+        0.7,
+        0.2
+      ],
+      [
+        1.0,
+        1.0,
+        0.3
+      ],
+      [
+        0.4,
+        1.0,
+        0.4
+      ]
+    ],
+    "SKY_MAX_GRAD": 3.0,
+    "SKY_WIN": 5,
+    "SKY_COLOR_GATE": true,
+    "SKY_BLUE_TOL": 12,
+    "SKY_MIN_AREA_FRAC": 0.01,
+    "SKY_MAX_HOLE_PX": 400,
+    "SKY_GROW_PX": 2,
+    "RING_GAP_PX": 4,
+    "RING_WIDTH_PX": 12,
+    "EDGE_MARGIN_PX": 4,
+    "HF_FINE_SIGMA": 1.0,
+    "HF_MED_SIGMA": 3.0,
+    "EDGE_STRONG": 12.0,
+    "THIN_SIGMA": 1.0,
+    "THIN_THRESH": 6.0,
+    "THIN_ANISO": 2.0,
+    "THIN_RIDGE_K": 0.5,
+    "TILE": 16,
+    "TILE_MIN_PX": 64,
+    "TILE_MIN_STD": 2.0,
+    "SSIM_SIGMA": 1.5,
+    "ALIGN_MAX_SHIFT": 32,
+    "PHASE_CROP": 1024,
+    "DE_HEAT_MAX": 30.0,
+    "DE_HEAT_ALPHA_FULL": 8.0,
+    "OUTSIDE_DIM": 0.4,
+    "SIDE_MAX_W": 2400,
+    "GIF_MAX_W": 1600,
+    "GIF_FRAME_MS": 1000,
+    "DEBUG_MAX_W": 1600,
+    "CROP": 128,
+    "CROP_SCALE": 2,
+    "CROP_N": 8,
+    "CROP_STRIDE": 16,
+    "CROP_MIN_MASK_FRAC": 0.25,
+    "CONTROL_WARN_DE": 2.0,
+    "CONTROL_WARN_LUMA": 2.0,
+    "FLICKER_DIFF_THRESH": 20,
+    "FLICKER_LOCAL_SHIFT": 1,
+    "FLICKER_MAX_GLOBAL_SHIFT": 64,
+    "FLICKER_REVERT_WINDOW": 4,
+    "FLICKER_MIN_BLOB_PX": 9,
+    "FLICKER_BLOB_CLOSE": 1,
+    "FLICKER_TOP_BLOBS": 6,
+    "FLICKER_CROP_MAX_FRAMES": 8,
+    "FLICKER_CROP_CELL": 160,
+    "FLICKER_TRANSITION_SHARE": 0.2,
+    "LV_HUE": [
+      0.0,
+      37.5,
+      60.0,
+      120.0
+    ]
+  },
+  "seconds": 0.342484
+}

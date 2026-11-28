@@ -1,0 +1,33 @@
+# R128: class loads on the render thread during the first flights (JFR ClassLoad)
+# render-thread stacks in frames > 22 ms
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 46
+wait 2
+jfr start classes
+perf 40 hi
+jfr stop flyhi
+cmd execute in minecraft:overworld run tp @s 2593 165 4408 153 10
+wait 8
+flybg 0.891 -0.454 40 46
+wait 2
+jfr start classes
+perf 40 lo
+jfr stop flylo
+quit

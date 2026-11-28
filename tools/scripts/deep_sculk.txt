@@ -1,0 +1,35 @@
+# a reported spot (copy of a Big Globe test world, deep dark at y -692, x -6200): a sealed 280-block corridor, sculk
+# blocks at its south end, seen as LODs from the north end (zoomed) - Bliss, then vanilla
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd gamerule advance_time false
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6195.5 -692 -7360 180 0
+wait 15
+cmd fill -6200 -694 -7496 -6192 -688 -7350 minecraft:deepslate hollow
+cmd fill -6199 -694 -7495 -6193 -694 -7351 minecraft:sculk
+cmd setblock -6198 -693 -7351 minecraft:sculk_sensor
+cmd setblock -6196 -693 -7351 minecraft:sculk_shrieker[can_summon=true]
+cmd setblock -6194 -693 -7351 minecraft:sculk_catalyst
+cmd setblock -6198 -692 -7351 minecraft:sculk_shrieker
+cmd setblock -6194 -692 -7351 minecraft:calibrated_sculk_sensor
+wait 12
+tp -6195.5 -693 -7600 0 0
+wait 15
+cmd fill -6200 -694 -7640 -6192 -688 -7494 minecraft:deepslate hollow
+cmd fill -6199 -693 -7496 -6193 -689 -7494 minecraft:air
+cmd fill -6199 -694 -7639 -6193 -694 -7494 minecraft:sculk
+wait 5
+tp -6195.5 -693 -7630 0 0
+zoom 30
+wait 25
+shot lod
+shaders off
+wait 6
+shot lod_v
+quit

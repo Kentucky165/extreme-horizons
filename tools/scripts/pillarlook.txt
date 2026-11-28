@@ -1,0 +1,22 @@
+# look around the saved position of the test world copy (Complementary)
+open eh-pillar-copy
+waitworld 120
+cmd gamemode spectator
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+waitlod 150 boot
+wait 4
+log pos
+look 0 -10
+wait 3
+shot s
+look 90 -10
+wait 3
+shot w
+look 180 -10
+wait 3
+shot n
+look 270 -10
+wait 3
+shot e
+quit

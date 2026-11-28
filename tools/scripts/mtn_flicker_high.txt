@@ -1,0 +1,35 @@
+# R73: the reported view - high above, looking down at far snowy mountains, flying fast (elytra): bursts per variant
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2000 300 -740 20 15
+wait 5
+waitlod 90 view
+wait 4
+shot view
+burst 10 still
+flybg -0.34 0.94 60 60
+wait 2
+burst 16 fast
+fading
+set lodFade=false
+wait 1
+burst 16 fast_nofade
+set lodFade=true
+set quality=48
+wait 2
+burst 16 fast_q48
+set quality=32
+wait 2
+burst 16 fast_q32
+quit

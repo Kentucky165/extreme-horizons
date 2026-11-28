@@ -1,0 +1,66 @@
+# R79: what the player sees, measured cleanly - the test world's nether LOD save wiped before (tools: rm the lod dir),
+# a fresh crimson cavern with a long view (tpview: the column / direction seeing farthest through Big Globe's raw
+# terrain), the reference settings; LOD timeline 15 / 40 / 90 s, LOD pixels (magenta), then real chunks to rd 24 with the
+# LOD view's fog held, and the pixels still LOD there. viewcmp: a b t15a:a t40a:a t15b:b t40b:b
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826 200 551 0 0
+wait 3
+tpview crimson_forest 52000 -31000 460 900 4
+wait 15
+status t15
+shot t15a_lod
+lookview 35 4
+wait 2
+shot t15b_lod
+lookview 0 4
+wait 23
+status t40
+shot t40a_lod
+lookview 35 4
+wait 2
+shot t40b_lod
+lookview 0 4
+wait 48
+status t90
+shot a_lod
+magenta on
+wait 2
+shot a_mask
+magenta off
+lookview 35 4
+wait 2
+shot b_lod
+magenta on
+wait 2
+shot b_mask
+magenta off
+lookview 0 4
+foghold on
+wait 1
+rd 24
+waitreal 70 real 3
+magenta on
+wait 2
+shot a_realmask
+lookview 35 4
+wait 2
+shot b_realmask
+magenta off
+set enabled=false
+wait 3
+shot b_real
+lookview 0 4
+wait 2
+shot a_real
+status end
+quit

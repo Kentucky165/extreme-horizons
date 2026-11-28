@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "extremehorizons",
+	"version": "${version}",
+	"name": "Extreme Horizons",
+	"description": "Voxel LODs with real block textures, out to the whole world (4,096 chunks by default, up to 4,194,304). Built for frame rate first. Works with Sodium and Iris shader packs.",
+	"authors": ["Kentucky_165", "Claude"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/extremehorizons/icon.png",
+	"contact": {
+		"homepage": "https://github.com/Kentucky165/extreme-horizons",
+		"sources": "https://github.com/Kentucky165/extreme-horizons",
+		"issues": "https://github.com/Kentucky165/extreme-horizons/issues"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.extremehorizons.ExtremeHorizons"],
+		"modmenu": ["dev.extremehorizons.ui.ModMenuEntry"]
+	},
+	"mixins": ["extremehorizons.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~26.1",
+		"java": ">=25"
+	},
+	"suggests": {
+		"sodium": "0.8.x",
+		"iris": "*"
+	}
+}

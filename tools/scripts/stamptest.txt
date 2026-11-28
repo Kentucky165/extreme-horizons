@@ -1,0 +1,36 @@
+# structure stamps: how fast they cover the sites, and a village seen from 600 / 1200 blocks with spyglass zoom
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders off
+fps 60
+tp 0 150 0 0 20
+waitlod 90 boot
+stamps
+wait 30
+stamps
+perf 15 still
+stamps
+tpsite village 600 150 30
+wait 4
+waitlod 40 site
+shot village600
+zoom 10
+waitzoom 20 z
+shot village600_zoom
+zoom 1
+tpsite village 1200 200 30
+wait 4
+waitlod 40 site2
+zoom 10
+waitzoom 20 z2
+shot village1200_zoom
+zoom 1
+stamps
+quit

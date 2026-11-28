@@ -1,0 +1,25 @@
+# R70 stutter A/B: draw set cost while flying at detail 64 (Bliss, 60 fps, the test world): cover total / worst
+hashes on
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2571 70 -2331 20 8
+wait 5
+waitlod 60 q64
+waitlod 0.1 before
+flyground 1 1 30 70 40
+perf 60 fly
+gpuverify
+waitlod 0.1 after
+quit

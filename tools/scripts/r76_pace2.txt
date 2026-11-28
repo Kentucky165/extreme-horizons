@@ -1,0 +1,32 @@
+# R76: the game clock against when frames reach the screen, flying at 1440p, 70 cap: slots (old) vs GPU-paced clock
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 70
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+flybg 0 1 40 50
+set gpuPacedClock=false
+perf 12 slots
+set gpuPacedClock=true
+perf 12 gpuclock
+set gpuPacedClock=false
+perf 12 slots2
+set gpuPacedClock=true
+perf 12 gpuclock2
+quit

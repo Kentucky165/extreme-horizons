@@ -1,0 +1,28 @@
+# Bliss: frame sequence while flying over LOD terrain (motion smearing), then the same spot still
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 4000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tpbiome peaks 80 0 25
+waitlod 90 boot
+look 0 25
+wait 2
+shot a_still
+flybg 0 1 30 8
+wait 1
+shot m1
+wait 0.3
+shot m2
+wait 0.3
+shot m3
+wait 0.3
+shot m4
+wait 6
+shot b_still
+quit

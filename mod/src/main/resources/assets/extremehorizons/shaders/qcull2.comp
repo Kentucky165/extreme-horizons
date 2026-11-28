@@ -1,0 +1,192 @@
+#version 450 core
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+// R128 per-quad cull, second pass: after the opaque LODs are drawn and this frame's own occlusion pyramid is built, the
+// quads qcull.comp left out are tested again - against this frame's nearest surfaces, from this frame's camera. A quad
+// last frame's pyramid hid that is in sight now (the camera moved; a pack's sub-pixel jitter) is drawn after all: the
+// ones in sight are written after the command's kept ones (in order) and get a command of the second draw (per region,
+// base instance slot + MAX_SLOTS). The left-out ones are qcull.comp's bits, a word per 32 quads after the command's list
+// range: a word without one is skipped whole. One subgroup per command.
+// four subgroups per workgroup, one command each (one 32-wide workgroup per command kept half the warps an SM can hold)
+layout(local_size_x = 128) in;
+
+#include common.glsl
+
+// (written by the re-cull: the kept count)
+layout(std430, binding = 22) buffer EhCommands { uint cmds[]; };
+layout(std430, binding = 23) buffer EhCounters { uint counters[]; };
+layout(std430, binding = 24) readonly buffer EhQuads { uvec2 quads[]; };
+layout(std430, binding = 29) buffer EhQuadList { uint qlist[]; };
+layout(std430, binding = 31) readonly buffer EhQuadCount { uint qcount[]; };
+// the second draw's commands: per region (counter 128 + region) up to uCap2 each
+layout(std430, binding = 32) writeonly buffer EhCommands2 { uint cmds2[]; };
+
+// the regions' first workgroups (qargs.comp: args[4 + region]), uRegions of them
+layout(std430, binding = 30) readonly buffer EhDispatch { uint args[]; };
+uniform uint uRegions;
+uniform uint uCap;
+uniform uint uCap2;
+uniform uint uMaxSlots;
+uniform int uStatsOnly;
+uniform ivec3 uCamBlock;
+uniform vec3 uCamFrac;
+// R135: floating islands are drawn flattened to this height (camera-relative; 1e30 = none): the boxes tested here too,
+// or the culls left out faces they thought were up in the sky (a level's islands a quarter as dense as the next one's)
+uniform float uYTopRel;
+uniform vec4 uPlanes[6];
+// harness statistics (counter 53)
+uniform int uStats;
+// harness (night 2): the kept quads tested too - hidden ones counted (56), all (57); nothing else changes
+uniform int uKeptStat;
+// night 2: re-cull the kept quads too (LodRenderer.quadCullSecond(true), before the colour pass)
+uniform int uRecull;
+
+#include hiz.glsl
+#include qbox.glsl
+
+// per subgroup: left-out quads waiting to be tested (up to 31 left over + a word's 32)
+shared uint queue[4][64];
+
+void main() {
+	// this workgroup's region: the last one starting at or before it
+	uint g = gl_WorkGroupID.x;
+	// (night 2: binary search over the prefix sums - the same region as the scan, 6 steps instead of 47)
+	uint uRegion = 0u, rHi = uRegions - 1u;
+	while (uRegion < rHi) {
+		uint mid = (uRegion + rHi + 1u) >> 1u;
+		if (args[4u + mid] <= g) {
+			uRegion = mid;
+		} else {
+			rHi = mid - 1u;
+		}
+	}
+	uint ci = (g - args[4u + uRegion]) * 4u + gl_SubgroupID;
+	if (ci >= min(counters[uRegion], uCap)) {
+		return;
+	}
+	// water: no facing test (not sure every path draws it one-sided), a voxel of margin (its surface moves)
+	bool water = uRegion % 3u == 2u;
+	uint o = (uRegion * uCap + ci) * 5u;
+	uint slot = cmds[o + 4u];
+	if (slot < uMaxSlots) {
+		return; // not rewritten (no room): drawn whole
+	}
+	slot -= uMaxSlots;
+	uint kept = cmds[o] / 6u, start = cmds[o + 3u] / 4u;
+	uint count = qcount[(uRegion * uCap + ci) * 2u], first = qcount[(uRegion * uCap + ci) * 2u + 1u];
+	// night 2 (uRecull: the shaderpack path with a full depth pre-pass, this pass run before the colour pass with this
+	// frame's pyramid built from the pre-pass's depth - the final depth): the first pass's kept quads tested again, as
+	// the left-out ones are below; the hidden ones leave the list. A quad hidden here has every fragment behind the
+	// final depth: the colour pass (depth writes off, LEQUAL) would draw nothing of it - and its vertex stage is the
+	// pack's whole one. Compacted in place, in order (a lane writes at or before its own read, after the ballot that
+	// needed every lane's read); the kept count shrinks, the back-in-sight ones are appended after it, the left-out bits
+	// stay after the range (count)
+	uint keptAll = kept;
+	if (uRecull != 0 && !water && kept > 0u && uStatsOnly == 0) {
+		Section rs = sections[slot];
+		uint rlevel = uint(rs.origin.w) & 15u;
+		float rvox = float(1u << rlevel);
+		vec3 rorg = vec3(rs.origin.xyz - uCamBlock) - uCamFrac;
+		vec2 rjit = eh_jitter();
+		bool rin = (uQDebug & 1) == 0 && eh_sectionInside(rorg, rvox, rvox >= 128.0 ? uYTopRel : 1e30);
+		uint rlane = gl_SubgroupInvocationID;
+		uint kept2 = 0u;
+		for (uint base = 0u; base < keptAll; base += 32u) {
+			uint i = base + rlane;
+			uint qi = i < keptAll ? qlist[start + i] : 0u;
+			bool show = i < keptAll && eh_quadTest(quads[qi], rorg, rvox, water, rjit, true, rin) == 1;
+			uvec4 sb = subgroupBallot(show);
+			if (show) {
+				qlist[start + kept2 + subgroupBallotExclusiveBitCount(sb)] = qi;
+			}
+			kept2 += subgroupBallotBitCount(sb);
+		}
+		if (subgroupElect()) {
+			cmds[o] = kept2 * 6u;
+			if (uStats != 0) {
+				atomicAdd(counters[58], keptAll - kept2);
+			}
+		}
+		kept = kept2;
+	}
+	if (uKeptStat != 0 && uStats != 0 && kept > 0u && uRecull == 0) {
+		Section ks = sections[slot];
+		uint klevel = uint(ks.origin.w) & 15u;
+		float kvox = float(1u << klevel);
+		vec3 korg = vec3(ks.origin.xyz - uCamBlock) - uCamFrac;
+		vec2 kjit = eh_jitter();
+		bool kin = (uQDebug & 1) == 0 && eh_sectionInside(korg, kvox, kvox >= 128.0 ? uYTopRel : 1e30);
+		uint hid = 0u;
+		for (uint i = gl_SubgroupInvocationID; i < kept; i += 32u) {
+			if (eh_quadTest(quads[qlist[start + i]], korg, kvox, water, kjit, true, kin) != 1) {
+				hid++;
+			}
+		}
+		if (hid > 0u) {
+			atomicAdd(counters[56], hid);
+		}
+		if (subgroupElect()) {
+			atomicAdd(counters[57], kept);
+		}
+	}
+	if (keptAll >= count) {
+		return; // nothing left out
+	}
+	Section s = sections[slot];
+	uint level = uint(s.origin.w) & 15u;
+	float vox = float(1u << level);
+	vec3 org = vec3(s.origin.xyz - uCamBlock) - uCamFrac;
+	if (uStatsOnly == 2) {
+		return; // harness: what the pass costs without its loop
+	}
+	uint words = (count + 31u) >> 5u;
+	vec2 jit = eh_jitter();
+	bool inside = (uQDebug & 1) == 0 && eh_sectionInside(org, vox, vox >= 128.0 ? uYTopRel : 1e30);
+	uint lane = gl_SubgroupInvocationID, sid = gl_SubgroupID;
+	uint back = 0u, queued = 0u;
+	for (uint w = 0u; w < words; w++) {
+		// (the same word for every lane: one load) its left-out quads onto the subgroup's queue, in order
+		uint bits = qlist[start + count + w];
+		if (((bits >> lane) & 1u) != 0u) {
+			queue[sid][queued + bitCount(bits & ((1u << lane) - 1u))] = first + (w << 5u) + lane;
+		}
+		queued += bitCount(bits);
+		// 32 at a time (all lanes busy), the rest at the end
+		while (queued >= 32u || w == words - 1u && queued > 0u) {
+			subgroupBarrier();
+			uint take = min(queued, 32u);
+			uint qi = lane < take ? queue[sid][lane] : 0u;
+			uint carry = lane + 32u < queued ? queue[sid][lane + 32u] : 0u;
+			bool show = lane < take && eh_quadTest(quads[qi], org, vox, water, jit, true, inside) == 1;
+			uvec4 sb = subgroupBallot(show);
+			if (show && uStatsOnly == 0) {
+				// after the kept ones: never reaches the bits (kept + back <= count)
+				qlist[start + kept + back + subgroupBallotExclusiveBitCount(sb)] = qi;
+			}
+			back += subgroupBallotBitCount(sb);
+			queued -= take;
+			subgroupBarrier();
+			if (lane < queued) {
+				queue[sid][lane] = carry;
+			}
+		}
+	}
+	if (back > 0u && subgroupElect()) {
+		if (uStats != 0) {
+			atomicAdd(counters[53], back);
+		}
+		if (uStatsOnly == 0) {
+			uint c = atomicAdd(counters[128u + uRegion], 1u);
+			if (c < uCap2) {
+				uint o2 = (uRegion * uCap2 + c) * 5u;
+				cmds2[o2] = back * 6u;
+				cmds2[o2 + 1u] = 1u;
+				cmds2[o2 + 2u] = 0u;
+				cmds2[o2 + 3u] = (start + kept) * 4u;
+				cmds2[o2 + 4u] = slot + uMaxSlots;
+			} else {
+				atomicAdd(counters[120], back); // no room: missing this frame (counted)
+			}
+		}
+	}
+}

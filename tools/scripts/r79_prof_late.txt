@@ -1,0 +1,20 @@
+# R79: where a cold nether build spends its time after the first 2 minutes
+open eh-view
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 69679 830 47055 292 4
+wait 120
+status t120
+jfr start
+wait 100
+status t220
+jfr stop late
+quit

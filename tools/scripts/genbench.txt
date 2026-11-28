@@ -1,0 +1,7 @@
+world eh-test 8675309
+waitworld 90
+cmd gamemode spectator
+tp 0 140 0 0 10
+wait 3
+genbench 16
+quit

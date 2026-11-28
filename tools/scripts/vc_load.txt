@@ -1,0 +1,10 @@
+# does the pack load, and what do the fields say
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+hud off
+dfat 0 0 0 vastcaverns:strength vastcaverns:b1_v vastcaverns:b1_d vastcaverns:b1_e vastcaverns:b1_p vastcaverns:h_v vastcaverns:h_d vastcaverns:caverns
+cavegrid on_a 0 0 1024 2 vastcaverns:strength vastcaverns:b1_p vastcaverns:b2_p vastcaverns:h_p vastcaverns:rise
+quit

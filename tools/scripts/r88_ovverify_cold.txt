@@ -1,0 +1,27 @@
+# R88: overlay old way vs new way while a fresh area generates (chunks stored by the hundred while nodes build over them)
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+overlayverify on
+cmd execute in minecraft:overworld run tp @s 45000 260 45000 0 10
+wait 45
+overlayverify report
+flybg 1 0 40 40
+wait 42
+overlayverify report
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 25
+overlayverify report
+overlayverify off
+quit

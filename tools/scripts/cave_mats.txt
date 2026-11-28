@@ -1,0 +1,16 @@
+# which LOD materials glow in the deep cavern (Bliss): matdump after the LODs there are built
+set ingestChunks=false
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd effect give @s minecraft:night_vision infinite 0 true
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp -5850.5 -700 -7250 270 -10
+wait 10
+waitlod 70
+matdump
+shot mats_bliss
+quit

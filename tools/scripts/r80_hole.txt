@@ -1,0 +1,30 @@
+# R80: the hole over the lava sea - coverage on vs off, same view (copy of the test world)
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set lodDistanceRoofChunks=4096
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 918.0 136.6 644.8 32.43 27.88
+wait 60
+shot cov_on
+set debugNoCoverage=true
+wait 3
+shot cov_off
+set debugNoCoverage=false
+set enabled=false
+wait 3
+shot lods_off
+set enabled=true
+wait 5
+magenta on
+wait 2
+shot magenta
+magenta off
+quit

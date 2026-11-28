@@ -1,0 +1,27 @@
+# seam A/B: per viewpoint real chunks (large render distance) vs LODs (small), plus the LOD-level tint
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+cmd gamerule mob_spawning false
+cmd kill @e[type=!player]
+hud off
+shaders off
+fps 60
+rd 20
+tpground -9616 -6832 50 180 18
+wait 3
+waitreal 170 real_lake 5
+wait 15
+shot lake_real
+rd 5
+wait 8
+shot lake_lod
+set debugLevels=true
+wait 2
+shot lake_levels
+set debugLevels=false
+wait 1
+quit

@@ -1,0 +1,40 @@
+# R71: Bliss' shadow distance 128 (the reference) / 256 / 512 with LODs drawn into the shadow map: the forest from elytra
+# height (shots) and the GPU cost (forest view perf), 1440p
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+cmd time set 2500
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 190 -2331 10 30
+wait 5
+waitlod 60 above
+waitreal 60 abovereal 3
+wait 4
+shot d128
+perf 4 p128
+packopt Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip shadowDistance 256.0
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 6
+shot d256
+perf 4 p256
+packopt Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip shadowDistance 512.0
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 6
+shot d512
+perf 4 p512
+packopt Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip shadowDistance default
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 3
+quit

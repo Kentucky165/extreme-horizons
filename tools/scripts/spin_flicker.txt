@@ -1,0 +1,44 @@
+# R73: flicker while the camera turns (no movement: no streaming, no level swaps) - pure aliasing / TAA; detail 64,
+# 48, 32 and no shaders; the snowy mountains seen from high above (test world, reference Bliss settings)
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2000 300 -740 10 15
+wait 5
+waitlod 90 view
+wait 3
+spin 0.3 8
+burst 16 q64
+look 10 15
+set quality=48
+wait 3
+waitlod 40 q48
+wait 2
+spin 0.3 8
+burst 16 q48
+look 10 15
+set quality=32
+wait 3
+waitlod 40 q32
+wait 2
+spin 0.3 8
+burst 16 q32
+look 10 15
+set quality=64
+wait 3
+waitlod 40 q64b
+shaders off
+wait 4
+spin 0.3 8
+burst 16 q64_noshader
+quit

@@ -1,0 +1,27 @@
+# R78 regression: the overworld of the test world copy (no shaders: farcheck 2D L3-5, a view) and the nether with
+# the reference Bliss pack (it compiles, the LODs draw, a view)
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set threads=16
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 300 200 300 0 20
+wait 5
+tpground 300 300 60 0 20
+waitlod 90 surface
+shot ow
+farcheck 1500 6 3,4,5
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+shaders Bliss Extreme Horizons Support.zip
+wait 40
+shot nether_bliss
+look -10 10
+wait 3
+shot nether_bliss_b
+quit

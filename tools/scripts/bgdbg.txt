@@ -1,0 +1,15 @@
+# Big Globe: segments vs voxels of columns around the player and far away, at several LOD levels
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 8
+cmd gamemode spectator
+hud off
+wait 10
+bgcol ~ ~ 0
+bgcol ~ ~ 2
+bgcol ~ ~ 4
+bgcol ~2000 ~ 3
+bgcol ~2000 ~ 5
+bgcol ~-3000 ~1000 4
+bgcol ~5000 ~5000 6
+quit

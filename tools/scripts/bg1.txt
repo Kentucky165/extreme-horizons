@@ -1,0 +1,31 @@
+# Big Globe world: LODs from Big Globe's own columns (no noise router), its built-in LOD renderer off
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+cmd tp @s ~ ~150 ~ 0 20
+waitlod 150 boot
+quadkinds
+look 0 15
+wait 1
+shot s
+look 90 15
+wait 1
+shot w
+look 180 15
+wait 1
+shot n
+look 270 15
+wait 1
+shot e
+look 0 50
+wait 1
+shot down
+perf 10 bg_still
+quit

@@ -1,0 +1,23 @@
+# snowy Terralith biome: seed-generated LODs (exact generation off) vs the real chunks of the same view
+set exactGeneration=false
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders off
+tpbiome alpine 70 0 35
+wait 3
+waitlod 120 lod
+wait 2
+shot snow_lod
+rd 12
+wait 40
+waitlod 60 real
+wait 3
+shot snow_real
+quit

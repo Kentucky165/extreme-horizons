@@ -1,0 +1,228 @@
+#version 450 core
+// GPU culling: one thread per candidate section. Frustum test, vanilla-coverage flags, then one indirect draw
+// per run of camera-facing face groups (a section's quads are sorted by face direction, so e.g. all +X faces are
+// skipped when the camera is on the -X side of the whole section).
+layout(local_size_x = 64) in;
+
+#include common.glsl
+
+layout(std430, binding = 21) readonly buffer EhDrawList { uint drawList[]; };
+layout(std430, binding = 22) writeonly buffer EhCommands { uint cmds[]; };
+// regions: level * 3 + (0 opaque, 1 opaque with coverage mask, 2 water) for 16 levels (R135), 48 plants; counter 49 =
+// quads drawn, 50 = sections occluded, 64 + region = quads drawn there (LodRenderer has the same numbers).
+// One region per level lets the draw go nearest level first (early-z rejects what nearer LODs hide).
+layout(std430, binding = 23) buffer EhCounters { uint counters[]; };
+
+uniform uint uDrawCount;
+uniform uint uCap;
+uniform ivec3 uCamBlock;
+uniform vec3 uCamFrac;
+// R135: floating islands are drawn flattened to this height (camera-relative; 1e30 = none): the boxes tested here too,
+// or the culls left out faces they thought were up in the sky (a level's islands a quarter as dense as the next one's)
+uniform float uYTopRel;
+uniform vec4 uPlanes[6];
+// 0: faces turned towards the camera; 1: faces turned towards uFaceDir (shadow pass: the direction to the sun); 2: all
+// (shadow pass in a cave: a cave's ceiling faces away from the sun and must still block it)
+uniform int uFaceMode;
+uniform vec3 uFaceDir;
+
+uniform uint uMaxQuadsPerDraw;
+// harness: sections of coarser levels are left out (what each level costs)
+uniform uint uMaxLevel;
+// 0 = outside: always-drawn meshes and caps (extra.y 0, 2); 1 = in a cave: always-drawn and cave meshes (0, 1); 2 = deep
+// underground: cave meshes only (1) - nothing of the outside world can be seen from there
+uniform int uCaveMode;
+// visibility feedback (zoom refinement): one bit per section slot that passed frustum + occlusion this frame
+layout(std430, binding = 27) buffer EhVisible { uint visibleBits[]; };
+uniform int uVisOn;
+
+// occlusion: last frame's nearest-surface distance pyramid, seen through last frame's camera
+layout(binding = 15) uniform sampler2D uHiZTex;
+uniform int uHiZ;
+uniform mat4 uPrevProjView;
+uniform vec3 uPrevCamDelta;   // previous camera - current camera
+uniform ivec2 uHiZSrc;        // size of the depth the pyramid was built from (level 0 is half of it)
+uniform ivec2 uHiZSize;       // level 0 size
+uniform int uHiZLevels;
+
+// Level l of the pyramid has max(1, size >> l) texels per axis and its last texel also holds the odd remainder of
+// the level below, so level-0 texel t lives in level-l texel min(t >> l, size_l - 1). Integer texel math, not uv:
+// with non power of two sizes a uv lookup drifts up to half a texel off the texels a value was built from.
+float hizAt(ivec2 t, int l) {
+	ivec2 sz = max(uHiZSize >> l, ivec2(1));
+	return texelFetch(uHiZTex, min(t >> l, sz - 1), l).r;
+}
+
+// harness: 0 = test the whole section's box (as before R128's tight boxes)
+uniform int uTightBox;
+// harness statistics (counters 49, 50, 64 + region): same-address atomics per command, off unless recorded
+uniform int uStats;
+
+bool occluded(vec3 mn, vec3 mx, float vox) {
+	if (uHiZ == 0) {
+		return false;
+	}
+	vec3 a = mn - uPrevCamDelta, b = mx - uPrevCamDelta;
+	float nearD = length(clamp(vec3(0.0), a, b));
+	if (nearD < 48.0) {
+		return false;
+	}
+	vec2 lo = vec2(1e9), hi = vec2(-1e9);
+	for (int i = 0; i < 8; i++) {
+		vec3 p = vec3((i & 1) != 0 ? b.x : a.x, (i & 2) != 0 ? b.y : a.y, (i & 4) != 0 ? b.z : a.z);
+		vec4 cp = uPrevProjView * vec4(p, 1.0);
+		if (cp.w <= 0.05) {
+			return false;
+		}
+		vec2 ndc = cp.xy / cp.w;
+		lo = min(lo, ndc);
+		hi = max(hi, ndc);
+	}
+	// anything not fully inside last frame's view is unknown: keep it
+	if (lo.x < -1.0 || lo.y < -1.0 || hi.x > 1.0 || hi.y > 1.0) {
+		return false;
+	}
+	// footprint in level-0 texels (one level-0 texel = 2x2 source pixels)
+	ivec2 t0 = clamp(ivec2(floor((lo * 0.5 + 0.5) * vec2(uHiZSrc))) >> 1, ivec2(0), uHiZSize - 1);
+	ivec2 t1 = clamp(ivec2(floor((hi * 0.5 + 0.5) * vec2(uHiZSrc))) >> 1, ivec2(0), uHiZSize - 1);
+	// coarsest needed level: the footprint spans at most 2x2 texels there
+	int l = 0;
+	while (l < uHiZLevels - 1 && (((t1.x >> l) - (t0.x >> l)) > 1 || ((t1.y >> l) - (t0.y >> l)) > 1)) {
+		l++;
+	}
+	float occ = max(max(hizAt(t0, l), hizAt(ivec2(t1.x, t0.y), l)), max(hizAt(ivec2(t0.x, t1.y), l), hizAt(t1, l)));
+	return nearD > occ * 1.01 + vox * 2.0;
+}
+
+void emitOne(uint region, uint slot, uint first, uint count) {
+	uint i = atomicAdd(counters[region], 1u);
+	if (i >= uCap) {
+		return;
+	}
+	uint o = (region * uCap + i) * 5u;
+	cmds[o + 0u] = count * 6u;          // index count
+	cmds[o + 1u] = 1u;                  // instances
+	cmds[o + 2u] = 0u;                  // first index
+	cmds[o + 3u] = first * 4u;          // base vertex = quad * 4
+	cmds[o + 4u] = slot;                // base instance = section slot
+	if (uStats != 0) {
+		atomicAdd(counters[49], count);
+		atomicAdd(counters[64u + region], count);
+	}
+}
+
+void emit(uint region, uint slot, uint first, uint count) {
+	while (count > uMaxQuadsPerDraw) {
+		emitOne(region, slot, first, uMaxQuadsPerDraw);
+		first += uMaxQuadsPerDraw;
+		count -= uMaxQuadsPerDraw;
+	}
+	emitOne(region, slot, first, count);
+}
+
+void main() {
+	uint id = gl_GlobalInvocationID.x;
+	if (id >= uDrawCount) {
+		return;
+	}
+	uint slot = drawList[id];
+	Section s = sections[slot];
+	uint kind = s.extra.y & 3u;
+	if (uCaveMode == 0 ? kind == 1u : uCaveMode == 1 ? kind == 2u : kind != 1u) {
+		return;
+	}
+	uint level = uint(s.origin.w) & 15u;
+	uint flags = uint(s.origin.w) >> 8;
+	if (level > uMaxLevel || (flags & SECTION_FLAG_COVERED) != 0u) {
+		return;
+	}
+	float vox = float(1u << level);
+	float size = vox * 32.0;
+	vec3 org = vec3(s.origin.xyz - uCamBlock) - uCamFrac;
+	vec3 mn = org;
+	vec3 mx = mn + vec3(size);
+	// R128: the box its quads lie in (SectionMesh.bounds; 0 = the whole section) - a far section's terrain is a thin
+	// layer, the whole box reached into the sky and was hidden behind nearer land almost never
+	uint bb = s.extra.y >> 2u;
+	if (bb != 0u && uTightBox != 0) {
+		vec3 lo = vec3(float(bb & 31u), float((bb >> 10u) & 31u), float((bb >> 20u) & 31u));
+		vec3 hi = vec3(32.0) - vec3(float((bb >> 5u) & 31u), float((bb >> 15u) & 31u), float((bb >> 25u) & 31u));
+		mn = org + lo * vox;
+		mx = org + hi * vox;
+		// lava tops end 1/9 block under their voxel (lod.vsh); water surfaces and steps sit anywhere in theirs
+		mn.y -= s.extra.x > 0u ? vox : 0.125 * vox;
+		mx.y += s.extra.x > 0u ? vox : 0.0;
+	}
+	float yTopRel = vox >= 128.0 ? uYTopRel : 1e30;
+	mn.y = min(mn.y, yTopRel);
+	mx.y = min(mx.y, yTopRel);
+	for (int p = 0; p < 6; p++) {
+		vec4 pl = uPlanes[p];
+		vec3 v = vec3(pl.x >= 0.0 ? mx.x : mn.x, pl.y >= 0.0 ? mx.y : mn.y, pl.z >= 0.0 ? mx.z : mn.z);
+		if (dot(pl.xyz, v) + pl.w < 0.0) {
+			return;
+		}
+	}
+	// (the occlusion test keeps the whole section's box: it uses LAST frame's pyramid and nothing tests a section it
+	// leaves out again this frame - unlike the per-quad cull's second pass. The tight box hid 2-4x more sections, each a
+	// frame late where the camera's move reveals it; the frustum test above is this frame's and exact with it)
+	vec3 omn = org, omx = org + vec3(size);
+	omn.y = min(omn.y, yTopRel);
+	omx.y = min(omx.y, yTopRel);
+	if (occluded(omn, omx, vox)) {
+		if (uStats != 0) {
+			atomicAdd(counters[50], 1u);
+		}
+		return;
+	}
+	if (uVisOn != 0) {
+		atomicOr(visibleBits[slot >> 5u], 1u << (slot & 31u));
+	}
+	uint c[6];
+	c[0] = s.counts.y & 0xFFFFu; c[1] = s.counts.y >> 16;
+	c[2] = s.counts.z & 0xFFFFu; c[3] = s.counts.z >> 16;
+	c[4] = s.counts.w & 0xFFFFu; c[5] = s.counts.w >> 16;
+	bool vis[6];
+	vis[0] = org.x + 31.0 * vox > -0.01; vis[1] = org.x + vox < 0.01;
+	vis[2] = org.y + 31.0 * vox > -0.01; vis[3] = org.y + vox < 0.01;
+	vis[4] = org.z + 31.0 * vox > -0.01; vis[5] = org.z + vox < 0.01;
+	if (uFaceMode == 2) {
+		vis[0] = true; vis[1] = true; vis[2] = true; vis[3] = true; vis[4] = true; vis[5] = true;
+	} else if (uFaceMode == 1) {
+		vis[0] = uFaceDir.x > -1e-3; vis[1] = uFaceDir.x < 1e-3;
+		vis[2] = uFaceDir.y > -1e-3; vis[3] = uFaceDir.y < 1e-3;
+		vis[4] = uFaceDir.z > -1e-3; vis[5] = uFaceDir.z < 1e-3;
+	}
+	// (every level its own regions since R124: sharing level 7's, the far levels' draws overflowed it)
+	// fading sections (level cross-fade) are drawn by the masked programs: they discard, the others keep early-z
+	uint region = min(level, 15u) * 3u + ((flags & SECTION_FLAG_PARTIAL) != 0u || (s.extra.w & 3u) != 0u ? 1u : 0u);
+	uint base = s.counts.x;
+	uint offset = 0u;
+	uint runStart = 0u, runCount = 0u;
+	bool inRun = false;
+	for (int f = 0; f < 6; f++) {
+		if (vis[f] && c[f] > 0u) {
+			if (!inRun) {
+				inRun = true;
+				runStart = offset;
+				runCount = 0u;
+			}
+			runCount += c[f];
+		} else if (inRun) {
+			emit(region, slot, base + runStart, runCount);
+			inRun = false;
+		}
+		offset += c[f];
+	}
+	if (inRun) {
+		emit(region, slot, base + runStart, runCount);
+	}
+	uint water = s.extra.x;
+	if (water > 0u) {
+		emit(min(level, 15u) * 3u + 2u, slot, base + offset, water);
+	}
+	uint plants = s.extra.z;
+	if (plants > 0u) {
+		emit(48u, slot, base + offset + water, plants);
+	}
+}

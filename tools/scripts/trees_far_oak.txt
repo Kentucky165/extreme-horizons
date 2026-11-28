@@ -1,0 +1,43 @@
+# Big Globe tree look (far canopy: oak). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2599 7976 60 180 20
+wait 40
+bgstats
+zoom 4
+set quality=8
+bgoldcanopy on
+tpground 2599 8676 200 180 15
+wait 35
+shot oak_canopyold
+bgoldcanopy off
+set trees=true
+wait 30
+shot oak_canopy
+set debugLevels=true
+wait 2
+shot oak_canopylevels
+set debugLevels=false
+set quality=32
+wait 30
+bgstats
+shot oak_exactfar
+set debugLevels=true
+wait 2
+shot oak_exactfarlevels
+set debugLevels=false
+quit

@@ -1,0 +1,12 @@
+# find LOD pillars (columns reaching the build limit) after boot
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+tp 0 150 0 -30 6
+waitlod 120 boot
+pillarscan
+shot pillars
+quit

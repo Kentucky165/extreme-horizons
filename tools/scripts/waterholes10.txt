@@ -1,0 +1,22 @@
+# close look at the deep area: from 8 and 30 blocks above the water, LOD off
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+set enabled=false
+tp -75 70 140 0 90
+wait 25
+shot close8
+tp -75 92 140 0 90
+wait 8
+shot close30
+tp -75 130 140 0 90
+wait 8
+shot close68
+quit

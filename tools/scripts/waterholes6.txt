@@ -1,0 +1,23 @@
+# what is under the light band: look straight down at it, LOD on and off
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp -60 90 140 0 90
+waitlod 90 boot
+wait 5
+shot down_on
+set enabled=false
+wait 3
+shot down_off
+set enabled=true
+tp -60 90 140 0 35
+wait 5
+shot fwd_on
+quit

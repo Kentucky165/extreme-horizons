@@ -1,0 +1,12 @@
+# seed generation speed per level, cell blending off vs on
+set exactGeneration=false
+world eh-test 8675309
+waitworld 90
+cmd gamemode spectator
+tp 0 140 0 0 10
+wait 3
+blend off
+genbench 16
+blend on
+genbench 16
+quit

@@ -1,0 +1,28 @@
+# pregen band: throughput standing still and flying, frame delivery and server ticks (no shaders, 60 fps, rd 12)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 200 0 90 15
+set pregenStill=16
+set pregenMoving=8
+waitlod 90 boot
+pregen
+wait 20
+pregen
+perf 20 still_p16
+pregen
+flybg 1 0 30 31
+perf 30 fly30_p8
+pregen
+set pregen=false
+flybg 0 1 30 31
+perf 30 fly30_nopregen
+pregen
+quit

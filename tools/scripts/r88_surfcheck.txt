@@ -1,0 +1,24 @@
+# R88: the seed sampler's surface against the real chunks around three spots; flat caches per block / per quart
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+set pregen=false
+set exactGeneration=false
+open eh-user-33
+waitworld 200
+rd 10
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 200 29900 0 10
+wait 12
+waitreal 40 r1 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s 29120 200 29360 0 10
+wait 10
+waitreal 40 r2 2
+surfcheck 9
+cmd execute in minecraft:overworld run tp @s 45000 260 45000 0 10
+wait 10
+waitreal 60 r3 2
+surfcheck 9
+dfdump 60
+quit

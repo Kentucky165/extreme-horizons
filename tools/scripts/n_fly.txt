@@ -1,0 +1,34 @@
+# R128: flight stutter without the harness' own terrain lookups (flybg at y 230, 40 b/s), the reference setup at the
+# 60 cap; render-thread stacks in frames > 22 ms; no pack, then Bliss
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 48
+wait 2
+hitch start 22
+perf 40 vfly
+hitch stop hitches_v
+shaders Bliss Extreme Horizons Support.zip
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+wait 10
+flybg -0.454 -0.891 40 48
+wait 2
+hitch start 22
+perf 40 bfly
+hitch stop hitches_b
+quit

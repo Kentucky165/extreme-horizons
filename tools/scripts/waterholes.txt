@@ -1,0 +1,29 @@
+# holes in water while flying (no shaders, 60 fps, rd 12): frame sequence over an ocean
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tpbiome ocean 40 0 30
+waitlod 90 boot
+wait 3
+shot s0
+flybg 0 1 40 12
+wait 1.5
+shot f1
+wait 1.5
+shot f2
+wait 1.5
+shot f3
+wait 1.5
+shot f4
+wait 1.5
+shot f5
+wait 5
+shot s1
+quit

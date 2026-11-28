@@ -1,0 +1,15 @@
+# flying stutter baseline: the same flight with Extreme Horizons off
+set enabled=false
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+tp 0 200 0 90 15
+wait 25
+flybg 1 0 60 22
+perf 20 fly60_nolod
+quit

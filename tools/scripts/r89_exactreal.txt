@@ -1,0 +1,15 @@
+# R89: exact tiles against really generated chunks, stored as before and as now: the End, then the nether
+set pregen=false
+open eh-user-34
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 2600 120 2600 0 0
+wait 6
+exactreal 3 3 old
+exactreal 3 3
+cmd execute in minecraft:the_nether run tp @s 2600 80 2600 0 0
+wait 6
+exactreal 2 3 old
+exactreal 2 3
+quit

@@ -1,0 +1,37 @@
+# LOD fidelity: the same view as seed-generated LOD, as exact-generated LOD, and as real chunks
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+set exactGeneration=false
+tp 0 75 0 0 2
+waitlod 120 boot
+wait 2
+shot a_seed
+tp 0 140 0 -30 25
+wait 2
+waitlod 30 hi
+shot a_seed_hi
+set exactGeneration=true
+tp 0 75 0 0 2
+wait 1
+waitexact 150 exact
+shot b_exact
+tp 0 140 0 -30 25
+wait 2
+waitexact 30 exact_hi
+shot b_exact_hi
+rd 16
+tp 0 75 0 0 2
+wait 25
+waitlod 30 real
+shot c_real
+tp 0 140 0 -30 25
+wait 6
+shot c_real_hi
+quit

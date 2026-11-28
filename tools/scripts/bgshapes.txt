@@ -1,0 +1,12 @@
+# exact Big Globe tree shapes: trees grown for real (markers ticking around the player) vs grown by the LOD predictor
+set pregen=false
+set exactGeneration=false
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+wait 10
+bgshapes -1500 10
+quit

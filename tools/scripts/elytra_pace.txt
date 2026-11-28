@@ -1,0 +1,30 @@
+# ticket pacing at elytra speed (40 b/s, 45 s) and 100 b/s (30 s): how often it holds the ticket, real chunks near the player
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2000 160 -740 20 10
+wait 5
+waitlod 60 view
+waitreal 60 start 4
+ticketpace
+chunkwatch start
+flybg -0.34 0.94 40 45
+perf 45 fly40
+chunkwatch stop fly40
+ticketpace
+chunkwatch start
+flybg -0.34 0.94 100 30
+perf 30 fly100
+chunkwatch stop fly100
+ticketpace
+quit

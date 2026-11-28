@@ -1,0 +1,25 @@
+# R116 check: water under the open sky must look the same with the fixed pack - the far LOD sea from above, and
+# real water close by seen from just over it (its inside fog)
+world eh-vc2 8675309
+waitworld 120
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders Bliss Extreme Horizons Support.zip
+tp 3500 110 -1500 200 12
+wait 55
+shot far_before
+tp 3500 66 -1500 200 25
+wait 12
+shot near_before
+shaders Bliss EH R116.zip
+wait 14
+shot near_after
+tp 3500 110 -1500 200 12
+wait 8
+shot far_after
+quit

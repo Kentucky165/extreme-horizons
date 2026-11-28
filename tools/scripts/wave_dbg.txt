@@ -1,0 +1,20 @@
+# waves: the node chain at the camera after a teleport
+set lodWaves=true
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 15
+tpbiome forest 110 90 20 0 30000 0
+wait 3
+nodesat
+shot d3
+wait 6
+nodesat
+shot d9
+quit

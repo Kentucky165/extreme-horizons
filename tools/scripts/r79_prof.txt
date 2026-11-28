@@ -1,0 +1,19 @@
+# R79: where a cold nether LOD build spends its time (the reference settings, a fresh area): 60 s of JFR from the start
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 30000 700 -12000 90 6
+wait 8
+jfr start
+wait 60
+status p60
+jfr stop nether
+quit

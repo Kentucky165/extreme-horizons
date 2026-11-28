@@ -1,0 +1,11 @@
+# which terrain generator runs with the reference mod set (Tectonic + Lithosphere), and what its caves are
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+hud off
+router
+dfat 0 0 0 tectonic:caves lithosphere:caves/caves_final lithosphere:density/final_density minecraft:overworld/noise_router/final_density
+dfat 300 -20 300 tectonic:caves lithosphere:caves/caves_final lithosphere:density/final_density minecraft:overworld/noise_router/final_density
+quit

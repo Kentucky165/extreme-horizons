@@ -1,0 +1,13 @@
+# m1 smoke: create a world, look around, screenshot, quit
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd weather clear
+cmd gamerule advance_time false
+tp 0 140 0 0 10
+wait 8
+shot smoke
+perf 5 idle
+quit

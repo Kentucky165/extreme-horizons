@@ -1,0 +1,26 @@
+# R82 final: End (void clouds), nether, overworld - quad kinds and a view each
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 10
+tpground 1000 1000 2 90 -30
+wait 35
+quadkinds
+shot end_w
+cmd execute in minecraft:the_nether run tp @s 100 100 100 0 10
+wait 40
+quadkinds
+shot nether
+cmd execute in minecraft:overworld run tp @s 20000 600 20000 0 20
+wait 40
+quadkinds
+shot ow
+quit

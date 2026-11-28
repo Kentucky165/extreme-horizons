@@ -1,0 +1,23 @@
+# R128: faces merged across biomes with the same colours - drawn the same? (mergecheck: unit faces with their look,
+# canon off vs on, every node within 2 of the player at levels 0-10) at the reference spot, over an ocean, over plains
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 1280 720
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 10
+mergecheck 0,2,4,6,8,10,11 2
+tpbiome deep_ocean 60
+wait 5
+mergecheck 0,2,4,6,8,10,11 2
+tpbiome plains 60
+wait 5
+mergecheck 0,2,4,6,8,10,11 2
+quit

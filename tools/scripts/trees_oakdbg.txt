@@ -1,0 +1,33 @@
+# oak site: LOD canopy colours (bgcol) + exact forest vs real, structure terrain off (its search is slow now)
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2599 8066 30 180 14
+bgcol 2599 8030 3
+bgcol 2620 8000 3
+bgcol 2560 8010 3
+wait 40
+bgstats
+shot oak_lod
+set debugLevels=true
+wait 2
+shot oak_levels
+set debugLevels=false
+rd 12
+wait 75
+bgstats
+shot oak_real
+quit

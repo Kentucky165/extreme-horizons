@@ -1,0 +1,52 @@
+# water tint while flying: real water surface drawn before the sections under it are built = LOD water stacked on it
+# (whiter chunk patches for a few frames). Low flight over the lake at 40 b/s; bursts of every frame; the counter of
+# columns where only the LOD water stepped aside ("water still building" in the LOD stats)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 4500
+cmd gamerule advance_time false
+cmd weather clear
+fps 60
+shaders Bliss Extreme Horizons Support.zip
+tp 2571 120 -2100 0 10
+wait 5
+waitlod 60 v1
+waitreal 60 v1real 3
+tpground 2571 -2100 14 0 12
+wait 4
+shot still
+flybg 0 1 40 20
+wait 6
+burst 20 fa
+wait 5
+burst 20 fb
+wait 7
+waitlod 0.1 after
+tp 2571 120 -2100 180 10
+wait 6
+tpground 2571 -2100 2 180 2
+wait 6
+shot seam_a
+wait 1
+shot seam_b
+look 140 2
+wait 4
+shot seam_c
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 8
+look 180 2
+wait 4
+shot seamo_a
+look 140 2
+wait 4
+shot seamo_c
+quit

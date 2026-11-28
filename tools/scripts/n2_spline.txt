@@ -1,0 +1,152 @@
+# night 2: splines through SplineNode (vanilla Multipoint.apply written out) - seedhash spline exactness + time
+set enabled=true
+set lodDistanceChunks=4194304
+set lodDistanceRoofChunks=16384
+set quality=64
+set threads=16
+set compute=100
+set seedGeneration=true
+set exactGeneration=true
+set exactRadiusChunks=0
+set exactThreads=8
+set cpuThreads=0
+set framePacing=1
+set gpuPacedClock=true
+set parallelChunkCompression=true
+set debugChunkPackCheck=false
+set pregen=true
+set pregenRadiusChunks=32
+set pregenBigGlobe=false
+set sodiumFenceFix=true
+set vanillaFenceFix=true
+set threadPriorities=true
+set nvidiaSyncSubmission=true
+set lightSnapshots=true
+set frameWorkBudgetMs=5.0
+set lightOffThread=true
+set lightWorkerBudgetMs=8.0
+set shaderSinglePass=true
+set batchedUploads=true
+set shaderWaterPrepass=true
+set shaderFadeTemporal=true
+set capDetailByScreen=true
+set ticketPace=true
+set packetBudgetMs=3.0
+set tickPacketBudgetMs=0.0
+set lightTaskBudgetMs=2.0
+set lightCheckBudgetMs=1.5
+set bigGlobeThreads=-1
+set chunkLoadingThrottle=4
+set lodMovingThreads=-1
+set lodReserveThreads=-1
+set lodNearBlocks=1536
+set forestThreads=-1
+set genOrder=true
+set parallelSteps=true
+set lodShadows=true
+set lodShadowFallback=true
+set shadowBuilds=true
+set lodFade=true
+set lodBand=true
+set lodWaves=true
+set incrementalDraw=true
+set fastMesh=true
+set lodBandParams=true
+set lodRealOnly=true
+set debugStructureCacheCheck=false
+set forestResort=true
+set nearLakesFlying=true
+set debugDrawCheck=false
+set bigGlobeTints=true
+set bigGlobeExactTrees=true
+set growthBudgetMs=4.0
+set tintStep=16
+set canopyDither=false
+set pregenStill=8
+set pregenMoving=4
+set pregenLoading=1
+set cpuAdaptive=true
+set pregenHoldTickets=true
+set exactSkipBand=true
+set fastVanillaNoise=true
+set overlayCoarseColumns=true
+set overlaySkyRows=true
+set fastVanillaColumns=true
+set exactBiomeCache=true
+set preciseFrameLimiter=true
+set shaderPackFixes=true
+set menusAtFpsLimit=true
+set clipAtWorldBorder=true
+set heightLimitedDistance=true
+set saveLods=true
+set coverageFallbackMs=1500
+set debugNoCoverage=false
+set debugNoUnderwaterKeep=false
+set structureRadiusChunks=192
+set structureLayer=true
+set structureMaxLevel=5
+set ingestChunks=true
+set trees=true
+set exactTrees=true
+set exactTreeChunks=64
+set raggedRings=true
+set plants=true
+set bigGlobeCaveLevels=3
+set bigGlobeStructureTerrain=true
+set bigGlobeRockLayers=true
+set bigGlobeNetherDecoration=true
+set bigGlobeNetherFarDecoration=true
+set bigGlobeNetherExactL1=true
+set bigGlobeLazyExactL1=true
+set bigGlobeLazyDecorL0=true
+set bigGlobeLazyDecorL0Blocks=256
+set bigGlobeExactForestBlocks=768
+set bigGlobeDirectDeps=true
+set lodBlockLight=true
+set lodAo=true
+set bigGlobeEarlyTrees=true
+set caveBackstop=true
+set fallbackLevel=3
+set textures=true
+set fog=true
+set caveDarkness=false
+set fogStart=0.55
+set uploadKiBPerFrame=1024
+set disableChunkFade=true
+set handoverFadeMs=750
+set shaderIntegration=true
+set shaderDepthPrepass=true
+set shaderCoverage=0.4
+set occlusionCulling=true
+set zoomDetail=true
+set quadCulling=true
+set deferDrawSet=true
+set deferUploads=false
+set renderPriority=7
+set flushGapUs=300
+set flushPoints=32
+set debugLevels=false
+set debugCompareIngest=false
+set debugFreeze=false
+winsize 1904 1000
+shaders off
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+fps 60
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+waitlod 30 idle
+seedhash 70000 20000 3 11 3 spline
+seedhash -40000 90000 3 11 2 spline
+seedhash 300000 -250000 3 11 2 spline
+cmd execute in minecraft:the_nether run tp @s 0 100 0 0 10
+wait 12
+seedhash 3000 -2000 3 9 2 spline
+cmd execute in minecraft:the_end run tp @s 2000 300 2000 0 10
+wait 12
+seedhash 2000 2000 3 9 2 spline
+quit

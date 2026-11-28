@@ -1,0 +1,38 @@
+# R124 cost: 16384 against 128000 chunks, on the ground (the usual view) and from y 100,000; no shaderpack, then Bliss
+# on the ground. Test world eh-user-46, the reference window size and detail
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+fps 260
+tp 4093 150 6408 153 12
+waitlod 60 g16
+perf 5 ground_16k
+tp 4093 100000 6408 153 55
+wait 6
+perf 5 high_16k
+set lodDistanceChunks=128000
+waitlod 60 h128
+perf 5 high_128k
+tp 4093 150 6408 153 12
+wait 8
+perf 5 ground_128k
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+perf 5 ground_128k_bliss
+set lodDistanceChunks=16384
+wait 12
+perf 5 ground_16k_bliss
+quit

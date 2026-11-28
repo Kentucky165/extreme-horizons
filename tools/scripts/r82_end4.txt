@@ -1,0 +1,28 @@
+# R82: void clouds - Big Globe columns at level 0 / 3 / 6 vs the real blocks
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 90 -30
+wait 10
+bgcol 700 1100 0
+bgcol 700 1100 3
+bgcol 700 1100 6
+bgcol 800 1000 0
+bgcol 800 1000 3
+bgcol 800 1000 6
+bgcol 760 1240 0
+bgcol 760 1240 6
+probecol 760 1240 -512 520
+bgcol 640 900 0
+bgcol 640 900 6
+probecol 640 900 -512 520
+quit

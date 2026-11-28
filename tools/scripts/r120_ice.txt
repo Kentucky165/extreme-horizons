@@ -1,0 +1,25 @@
+# R120 the grid on ice without a shaderpack, R119 the clouds flickering from above: test world eh-user-46
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds on
+tp 4093.18 146.78 6408.47 153 43
+wait 25
+shot ice_a
+set debugNoUnderwaterKeep=true
+wait 4
+shot ice_b_nokeep
+set debugNoUnderwaterKeep=false
+tp 4093 330 6408 153 70
+wait 12
+burst 8 cl330
+tp 4093 600 6408 153 80
+wait 8
+burst 8 cl600
+quit

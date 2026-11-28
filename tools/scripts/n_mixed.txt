@@ -1,0 +1,161 @@
+# R128: a reference extremehorizons.properties (every key set), Bliss: flight at the 60 cap on a fresh world, standing uncapped, errors
+set enabled=true
+set lodDistanceChunks=8192
+set lodDistanceRoofChunks=16384
+set quality=64
+set threads=16
+set seedGeneration=true
+set exactGeneration=true
+set exactRadiusChunks=0
+set exactThreads=8
+set cpuThreads=0
+set framePacing=1
+set gpuPacedClock=true
+set parallelChunkCompression=true
+set debugChunkPackCheck=false
+set pregen=true
+set pregenRadiusChunks=32
+set pregenBigGlobe=false
+set sodiumFenceFix=true
+set vanillaFenceFix=true
+set threadPriorities=true
+set nvidiaSyncSubmission=true
+set lightSnapshots=true
+set frameWorkBudgetMs=5.0
+set lightOffThread=true
+set lightWorkerBudgetMs=8.0
+set shaderSinglePass=true
+set batchedUploads=true
+set shaderWaterPrepass=true
+set shaderFadeTemporal=true
+set capDetailByScreen=true
+set ticketPace=true
+set packetBudgetMs=3.0
+set lightTaskBudgetMs=2.0
+set lightCheckBudgetMs=1.5
+set bigGlobeThreads=-1
+set chunkLoadingThrottle=4
+set lodMovingThreads=-1
+set lodReserveThreads=-1
+set lodNearBlocks=1536
+set forestThreads=-1
+set genOrder=true
+set parallelSteps=true
+set lodShadows=true
+set lodShadowFallback=true
+set shadowBuilds=true
+set lodFade=true
+set lodBand=true
+set lodWaves=true
+set incrementalDraw=true
+set fastMesh=true
+set lodBandParams=true
+set lodRealOnly=true
+set debugStructureCacheCheck=false
+set forestResort=true
+set nearLakesFlying=true
+set debugDrawCheck=false
+set bigGlobeTints=true
+set bigGlobeExactTrees=true
+set growthBudgetMs=4.0
+set tintStep=16
+set canopyDither=false
+set pregenStill=8
+set pregenMoving=4
+set pregenLoading=1
+set cpuAdaptive=true
+set pregenHoldTickets=true
+set exactSkipBand=true
+set fastVanillaNoise=true
+set overlayCoarseColumns=true
+set overlaySkyRows=true
+set fastVanillaColumns=true
+set exactBiomeCache=true
+set preciseFrameLimiter=true
+set saveLods=true
+set coverageFallbackMs=1500
+set debugNoCoverage=false
+set debugNoUnderwaterKeep=false
+set structureRadiusChunks=192
+set structureLayer=true
+set structureMaxLevel=5
+set ingestChunks=true
+set trees=true
+set exactTrees=true
+set exactTreeChunks=64
+set raggedRings=true
+set plants=true
+set bigGlobeCaveLevels=3
+set bigGlobeStructureTerrain=true
+set bigGlobeRockLayers=true
+set bigGlobeNetherDecoration=true
+set bigGlobeNetherFarDecoration=true
+set bigGlobeNetherExactL1=true
+set bigGlobeLazyExactL1=true
+set bigGlobeLazyDecorL0=true
+set bigGlobeLazyDecorL0Blocks=256
+set bigGlobeExactForestBlocks=768
+set bigGlobeDirectDeps=true
+set lodBlockLight=true
+set lodAo=true
+set bigGlobeEarlyTrees=true
+set caveBackstop=true
+set fallbackLevel=3
+set textures=true
+set fog=true
+set caveDarkness=false
+set fogStart=0.55
+set uploadKiBPerFrame=1024
+set disableChunkFade=true
+set handoverFadeMs=750
+set shaderIntegration=true
+set shaderDepthPrepass=true
+set shaderCoverage=0.4
+set occlusionCulling=true
+set zoomDetail=true
+set debugLevels=false
+set debugCompareIngest=false
+set debugFreeze=false
+winsize 2560 1440
+shaders Bliss Extreme Horizons Support.zip
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+hud off
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 60
+waitlod 40 warm
+perf 8 stand
+spin 90 8
+perf 8 spin
+zoom 6
+wait 4
+perf 5 zoom
+zoom 1
+rd 8
+wait 4
+perf 5 rd8
+rd 16
+wait 6
+perf 5 rd16
+rd 12
+flybg -0.454 -0.891 40 20
+perf 18 fly
+cmd execute in minecraft:the_nether run tp @s 0 100 0 0 10
+wait 10
+perf 6 nether
+cmd execute in minecraft:the_end run tp @s 0 120 30 0 15
+wait 10
+perf 6 end
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 10
+set lodDistanceChunks=2048
+wait 6
+perf 5 d2048
+set lodDistanceChunks=8192
+wait 8
+perf 6 back
+jitter read
+quit

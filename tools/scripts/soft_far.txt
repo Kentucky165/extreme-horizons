@@ -1,0 +1,39 @@
+# R73: soft far detail (lodSoftFar) off / 0.6 / 1: still shots of the same view, then a slow turn (shimmer) each
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2000 300 -740 10 15
+wait 5
+waitlod 90 view
+wait 3
+set lodSoftFar=0
+wait 3
+shot off_still
+set lodSoftFar=0.6
+wait 3
+shot on_still
+set lodSoftFar=1
+wait 3
+shot full_still
+set lodSoftFar=0
+spin 0.3 8
+burst 16 off
+look 10 15
+set lodSoftFar=0.6
+spin 0.3 8
+burst 16 on
+look 10 15
+set lodSoftFar=1
+spin 0.3 8
+burst 16 full
+quit

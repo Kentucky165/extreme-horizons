@@ -1,0 +1,33 @@
+# R78e: the teal strip at the horizon in the reported soul lava sea view: what is there (pick), LOD magenta vs normal
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+waitlod 200 n
+wait 5
+look 200 5
+wait 5
+shot n
+magenta on
+wait 2
+shot m
+magenta off
+set debugLevels=true
+wait 2
+shot lv
+set debugLevels=false
+pick 0.5 0.36 sec
+pick 0.5 0.39 sec
+pick 0.5 0.42 sec
+pick 0.3 0.40 sec
+pick 0.7 0.40 sec
+log fog
+quit

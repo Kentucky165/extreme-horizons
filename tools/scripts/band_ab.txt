@@ -1,0 +1,18 @@
+# band volume speed (fresh Big Globe world, surface): the same kind of nodes with lodBand off / on / off
+set lodDistanceChunks=32
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd tp @s ~ ~60 ~
+hud off
+fps 30
+waitlod 30 idle
+set lodBand=false
+nodebench 96 0,1,3 16 12000
+set lodBand=true
+nodebench 96 0,1,3 16 15000
+set lodBand=false
+nodebench 96 0,1,3 16 15000
+set lodBand=true
+bandcheck 16 0,1,2,3,5 18000
+quit

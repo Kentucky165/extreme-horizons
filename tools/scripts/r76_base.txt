@@ -1,0 +1,31 @@
+# R76 baseline: the reference effective settings (detail 44, Bliss with the reference options, rd 12); uncapped views + a 70 fps
+# capped forest flight; GPU phase marks
+open eh-user-23
+waitworld 200
+set quality=44
+set capDetailByScreen=false
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2000 300 -740 20 15
+wait 5
+waitlod 90 high
+wait 3
+perf 8 high_view
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+perf 8 forest_view
+fps 70
+flybg 0 1 40 35
+perf 30 forest_fly70
+quit

@@ -1,0 +1,30 @@
+# R76: LOD shadows and plants, what they cost on the GPU at 1440p (forest view)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+perf 4 base
+set lodShadows=false
+wait 1
+perf 4 noshadow
+set lodShadows=true
+wait 1
+perf 4 base2
+quit

@@ -1,0 +1,30 @@
+# A/B LOD water pre-pass in a Big Globe world with Bliss, ocean in view (GPU marks), screenshots for the visual check
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers on
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~ 190 ~ 180 10
+wait 70
+set shaderWaterPrepass=true
+wait 1
+perf 8 wp1
+shot wp1
+set shaderWaterPrepass=false
+wait 1
+perf 8 wn1
+shot wn1
+set shaderWaterPrepass=true
+wait 1
+perf 8 wp2
+shot wp2
+set shaderWaterPrepass=false
+wait 1
+perf 8 wn2
+quit

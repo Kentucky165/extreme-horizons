@@ -1,0 +1,35 @@
+# R125: the world's own trees in the finest ring (TreeLayer) against the hashed ones, compared with real chunks
+# (farcheck level 0: top height / top kind per column) in patches next to forests of three kinds
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 1280 720
+rd 8
+cmd gamemode spectator
+hud off
+fps 260
+cmd execute in minecraft:overworld run tp @s 4093 160 6408
+wait 8
+tpbiome dark_forest 40
+wait 3
+hashedtrees on
+farcheck 48 6 0
+hashedtrees off
+farcheck 48 6 0
+tpbiome birch_forest 40
+wait 3
+hashedtrees on
+farcheck 48 6 0
+hashedtrees off
+farcheck 48 6 0
+tpbiome taiga 40
+wait 3
+hashedtrees on
+farcheck 48 6 0
+hashedtrees off
+farcheck 48 6 0
+treestats
+quit

@@ -1,0 +1,32 @@
+# leaving a cave: the levels 0-3 around the player after coming up from the y -700 cavern (test world copy, Bliss)
+open eh-user-bg
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tpground -5850 -7250 60 0 20
+wait 2
+waitlod 60 surface
+tp -5850.5 -700 -7250 270 -10
+wait 10
+waitlod 50 cave
+cavestate
+tpground -5850 -7250 60 0 20
+detailwatch start
+wait 2
+waitlod 0.1 up2
+wait 3
+waitlod 0.1 up5
+wait 5
+waitlod 0.1 up10
+wait 10
+waitlod 0.1 up20
+detailwatch stop up
+shot up20
+quit

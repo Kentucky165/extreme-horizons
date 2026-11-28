@@ -1,0 +1,31 @@
+set lightTrustServer=false
+set lightCheckBudgetMs=0
+set lightTaskBudgetMs=0
+set packetBudgetMs=0
+set lightTrustServer=false
+# long session: fresh Big Globe world, Bliss, 60 cap, rd 12, flying 20 b/s for 4 minutes in a square (late frames per minute)
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 3
+flybg 1 0 20 61
+perf 30 m1a
+perf 30 m1b
+flybg 0 1 20 61
+perf 30 m2a
+perf 30 m2b
+blockstats stop
+wait 8
+lightcmp after8s
+wait 30
+lightcmp after38s
+lightverify report
+quit

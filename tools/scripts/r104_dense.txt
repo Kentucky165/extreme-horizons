@@ -1,0 +1,327 @@
+# R104: sunlight on held items / in the tunnel while mining under Bliss, the build as installed (LODs on, fix on): a frame every ~0.4 s for a minute of mining
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+rd 12
+fps 60
+cmd gamemode creative
+wait 2
+closescreen
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 6000
+tpcave 80
+wait 4
+closescreen
+cmd item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe
+cmd item replace entity @s weapon.offhand with minecraft:shield
+shaders Bliss EH test.zip
+wait 16
+look -90 10
+minelight 70 dense 2 bg
+wait 0.3
+burst 1 d000
+wait 0.3
+burst 1 d001
+wait 0.3
+burst 1 d002
+wait 0.3
+burst 1 d003
+wait 0.3
+burst 1 d004
+wait 0.3
+burst 1 d005
+wait 0.3
+burst 1 d006
+wait 0.3
+burst 1 d007
+wait 0.3
+burst 1 d008
+wait 0.3
+burst 1 d009
+wait 0.3
+burst 1 d010
+wait 0.3
+burst 1 d011
+wait 0.3
+burst 1 d012
+wait 0.3
+burst 1 d013
+wait 0.3
+burst 1 d014
+wait 0.3
+burst 1 d015
+wait 0.3
+burst 1 d016
+wait 0.3
+burst 1 d017
+wait 0.3
+burst 1 d018
+wait 0.3
+burst 1 d019
+wait 0.3
+burst 1 d020
+wait 0.3
+burst 1 d021
+wait 0.3
+burst 1 d022
+wait 0.3
+burst 1 d023
+wait 0.3
+burst 1 d024
+wait 0.3
+burst 1 d025
+wait 0.3
+burst 1 d026
+wait 0.3
+burst 1 d027
+wait 0.3
+burst 1 d028
+wait 0.3
+burst 1 d029
+wait 0.3
+burst 1 d030
+wait 0.3
+burst 1 d031
+wait 0.3
+burst 1 d032
+wait 0.3
+burst 1 d033
+wait 0.3
+burst 1 d034
+wait 0.3
+burst 1 d035
+wait 0.3
+burst 1 d036
+wait 0.3
+burst 1 d037
+wait 0.3
+burst 1 d038
+wait 0.3
+burst 1 d039
+wait 0.3
+burst 1 d040
+wait 0.3
+burst 1 d041
+wait 0.3
+burst 1 d042
+wait 0.3
+burst 1 d043
+wait 0.3
+burst 1 d044
+wait 0.3
+burst 1 d045
+wait 0.3
+burst 1 d046
+wait 0.3
+burst 1 d047
+wait 0.3
+burst 1 d048
+wait 0.3
+burst 1 d049
+wait 0.3
+burst 1 d050
+wait 0.3
+burst 1 d051
+wait 0.3
+burst 1 d052
+wait 0.3
+burst 1 d053
+wait 0.3
+burst 1 d054
+wait 0.3
+burst 1 d055
+wait 0.3
+burst 1 d056
+wait 0.3
+burst 1 d057
+wait 0.3
+burst 1 d058
+wait 0.3
+burst 1 d059
+wait 0.3
+burst 1 d060
+wait 0.3
+burst 1 d061
+wait 0.3
+burst 1 d062
+wait 0.3
+burst 1 d063
+wait 0.3
+burst 1 d064
+wait 0.3
+burst 1 d065
+wait 0.3
+burst 1 d066
+wait 0.3
+burst 1 d067
+wait 0.3
+burst 1 d068
+wait 0.3
+burst 1 d069
+wait 0.3
+burst 1 d070
+wait 0.3
+burst 1 d071
+wait 0.3
+burst 1 d072
+wait 0.3
+burst 1 d073
+wait 0.3
+burst 1 d074
+wait 0.3
+burst 1 d075
+wait 0.3
+burst 1 d076
+wait 0.3
+burst 1 d077
+wait 0.3
+burst 1 d078
+wait 0.3
+burst 1 d079
+wait 0.3
+burst 1 d080
+wait 0.3
+burst 1 d081
+wait 0.3
+burst 1 d082
+wait 0.3
+burst 1 d083
+wait 0.3
+burst 1 d084
+wait 0.3
+burst 1 d085
+wait 0.3
+burst 1 d086
+wait 0.3
+burst 1 d087
+wait 0.3
+burst 1 d088
+wait 0.3
+burst 1 d089
+wait 0.3
+burst 1 d090
+wait 0.3
+burst 1 d091
+wait 0.3
+burst 1 d092
+wait 0.3
+burst 1 d093
+wait 0.3
+burst 1 d094
+wait 0.3
+burst 1 d095
+wait 0.3
+burst 1 d096
+wait 0.3
+burst 1 d097
+wait 0.3
+burst 1 d098
+wait 0.3
+burst 1 d099
+wait 0.3
+burst 1 d100
+wait 0.3
+burst 1 d101
+wait 0.3
+burst 1 d102
+wait 0.3
+burst 1 d103
+wait 0.3
+burst 1 d104
+wait 0.3
+burst 1 d105
+wait 0.3
+burst 1 d106
+wait 0.3
+burst 1 d107
+wait 0.3
+burst 1 d108
+wait 0.3
+burst 1 d109
+wait 0.3
+burst 1 d110
+wait 0.3
+burst 1 d111
+wait 0.3
+burst 1 d112
+wait 0.3
+burst 1 d113
+wait 0.3
+burst 1 d114
+wait 0.3
+burst 1 d115
+wait 0.3
+burst 1 d116
+wait 0.3
+burst 1 d117
+wait 0.3
+burst 1 d118
+wait 0.3
+burst 1 d119
+wait 0.3
+burst 1 d120
+wait 0.3
+burst 1 d121
+wait 0.3
+burst 1 d122
+wait 0.3
+burst 1 d123
+wait 0.3
+burst 1 d124
+wait 0.3
+burst 1 d125
+wait 0.3
+burst 1 d126
+wait 0.3
+burst 1 d127
+wait 0.3
+burst 1 d128
+wait 0.3
+burst 1 d129
+wait 0.3
+burst 1 d130
+wait 0.3
+burst 1 d131
+wait 0.3
+burst 1 d132
+wait 0.3
+burst 1 d133
+wait 0.3
+burst 1 d134
+wait 0.3
+burst 1 d135
+wait 0.3
+burst 1 d136
+wait 0.3
+burst 1 d137
+wait 0.3
+burst 1 d138
+wait 0.3
+burst 1 d139
+wait 0.3
+burst 1 d140
+wait 0.3
+burst 1 d141
+wait 0.3
+burst 1 d142
+wait 0.3
+burst 1 d143
+wait 0.3
+burst 1 d144
+wait 0.3
+burst 1 d145
+wait 0.3
+burst 1 d146
+wait 0.3
+burst 1 d147
+wait 0.3
+burst 1 d148
+wait 0.3
+burst 1 d149
+wait 4
+shaders off
+quit

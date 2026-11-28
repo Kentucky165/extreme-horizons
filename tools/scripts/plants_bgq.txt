@@ -1,0 +1,32 @@
+# Big Globe plants, quick: the foliage cost per dispatcher and a near-LOD view with and without plants
+set pregen=false
+set exactGeneration=false
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+fps 60
+tp 1450 270 7330 -90 10
+wait 90
+bgstats
+zoom 4
+wait 6
+shot pred
+set plants=false
+wait 2
+shot pred_off
+set plants=true
+zoom 1
+tp 1450 200 7330 180 25
+wait 20
+shot down
+set plants=false
+wait 2
+shot down_off
+set plants=true
+bgstats
+quit

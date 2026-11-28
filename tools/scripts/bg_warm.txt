@@ -1,0 +1,16 @@
+# Big Globe: reopen the world from bg_trees; saved LODs (with colour entries) must be read, not rebuilt
+open eh-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+clouds off
+waitlod 60 warm
+look 0 15
+wait 1
+shot warm_s
+look 90 15
+wait 1
+shot warm_w
+quit

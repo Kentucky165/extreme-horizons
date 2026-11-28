@@ -1,0 +1,35 @@
+# R88 flight: where the LOD threads' time goes while flying 60 b/s (and 20 b/s: elytra cruising / walking speeds)
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 -90 15
+wait 5
+waitlod 60 start
+status before
+buildphases reset
+flybg 1 0 60 42
+perf 40 fly60
+status after60
+buildphases
+pregenstat after60
+buildphases reset
+flybg 0 1 20 42
+perf 40 fly20
+status after20
+buildphases
+pregenstat after20
+quit

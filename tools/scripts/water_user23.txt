@@ -1,0 +1,45 @@
+# water shade step (from a bug-report screenshot): the test world copy at the reported spot, Bliss, the reference settings.
+# as_is = what was reported; nowater = LOD water hidden (what changes is LOD water); lodonly = rd 2 (all water LOD)
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+wait 3
+waitlod 90 join
+wait 15
+shot as_is
+nodesat
+pick 0.5 0.5
+pick 0.5 0.6
+pick 0.5 0.7
+pick 0.5 0.8
+nowater on
+wait 3
+shot nowater
+nowater off
+set shaderWaterPrepass=false
+wait 3
+shot noprepass
+set shaderWaterPrepass=true
+set enabled=false
+wait 4
+shot lodoff
+set enabled=true
+wait 3
+waitlod 30 back
+dhdebug 2
+wait 3
+shot lodstone
+dhdebug 0
+wait 3
+rd 2
+wait 5
+waitlod 60 lodonly
+wait 8
+shot lodonly
+quit

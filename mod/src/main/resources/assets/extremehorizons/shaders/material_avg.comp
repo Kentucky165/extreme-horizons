@@ -1,0 +1,35 @@
+#version 450 core
+// Average colour of each material's face sprites: the atlas' coarsest useful mip is one texel per 16x16 sprite.
+layout(local_size_x = 64) in;
+
+struct Material {
+	vec4 top;
+	vec4 side;
+	vec4 bottom;
+	vec4 overlay;
+	uvec4 info;
+	uvec4 avg;
+};
+layout(std430, binding = 25) buffer EhMaterials { Material materials[]; };
+layout(binding = 12) uniform sampler2D uAtlas;
+uniform uint uCount;
+uniform uint uFirst;
+
+uint avgOf(vec4 rect) {
+	if (rect.z <= rect.x) {
+		return 0xFF808080u;
+	}
+	vec4 c = textureLod(uAtlas, (rect.xy + rect.zw) * 0.5, 8.0);
+	uvec4 u = uvec4(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
+	return u.r | (u.g << 8) | (u.b << 16) | (u.a << 24);
+}
+
+void main() {
+	uint i = uFirst + gl_GlobalInvocationID.x;
+	if (i >= uCount) {
+		return;
+	}
+	Material m = materials[i];
+	materials[i].avg = uvec4(avgOf(m.top), avgOf(m.side), avgOf(m.bottom),
+		m.overlay.z > m.overlay.x ? avgOf(m.overlay) : 0u);
+}

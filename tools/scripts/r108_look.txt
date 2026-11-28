@@ -1,0 +1,37 @@
+# R108: what are the black strips beside the farm - seen from above
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-rs4-new
+waitworld 120
+winsize 2560 1440
+wait 3
+rd 4
+hud off
+fps 60
+cmd gamemode spectator
+cmd tp @s 14 -45 -30 0 0
+wait 8
+waitlod 60 a
+zoom 6
+waitzoom 30 z
+wait 2
+shot side
+cmd tp @s 14 0 -30 0 20
+wait 4
+waitzoom 30 z2
+wait 2
+shot above
+set debugLevels=true
+wait 2
+shot above_levels
+set debugLevels=false
+debuglight on
+wait 2
+shot above_light
+debuglight off
+zoom 1
+wait 4
+shot above_nozoom
+quit

@@ -1,0 +1,14 @@
+# R79a: farcheck3d at levels 1 and 2 on the settled fresh crimson patch (LODs off: Big Globe's source straight) - the
+# coarse model's decoration (trees, glowstone, magma crust, spires) against the real chunks reduced to those levels
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_nether run tp @s 17270 200 25943 0 0
+wait 5
+farcheck3d 0 8 0,1
+decorstats
+quit

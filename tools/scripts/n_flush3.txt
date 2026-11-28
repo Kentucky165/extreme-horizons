@@ -1,0 +1,74 @@
+# R128: glFlush at every mark (a 0, b 31, c 63, d 32), interleaved 4 s windows in flight
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 230 6408 153 15
+fps 60
+waitlod 60 warm
+flybg -0.454 -0.891 40 40
+wait 2
+set flushPoints=0
+perf 4 a1
+set flushPoints=31
+perf 4 b1
+set flushPoints=63
+perf 4 c1
+set flushPoints=32
+perf 4 d1
+set flushPoints=0
+perf 4 a2
+set flushPoints=31
+perf 4 b2
+set flushPoints=63
+perf 4 c2
+set flushPoints=32
+perf 4 d2
+set flushPoints=0
+perf 4 a3
+set flushPoints=31
+perf 4 b3
+set flushPoints=63
+perf 4 c3
+set flushPoints=32
+perf 4 d3
+cmd execute in minecraft:overworld run tp @s 2593 165 4408 153 10
+wait 6
+flybg 0.891 -0.454 40 40
+wait 2
+set flushPoints=32
+perf 4 d4
+set flushPoints=63
+perf 4 c4
+set flushPoints=31
+perf 4 b4
+set flushPoints=0
+perf 4 a4
+set flushPoints=32
+perf 4 d5
+set flushPoints=63
+perf 4 c5
+set flushPoints=31
+perf 4 b5
+set flushPoints=0
+perf 4 a5
+set flushPoints=32
+perf 4 d6
+set flushPoints=63
+perf 4 c6
+set flushPoints=31
+perf 4 b6
+set flushPoints=0
+perf 4 a6
+quit

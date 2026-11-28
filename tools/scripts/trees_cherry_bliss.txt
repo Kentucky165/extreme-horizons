@@ -1,0 +1,33 @@
+# cherry LOD under Bliss (reported as pink walls with dark blotches): LOD at render distance 2, then the real chunks
+# at 12, same camera; one vanilla LOD shot; bgcol through a crown
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+set quality=64
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+zoom 2
+rd 2
+tpground 2215 7234 60 180 22
+wait 45
+bgstats
+shot cherry_bliss_lod
+set debugLevels=true
+wait 3
+shot cherry_bliss_levels
+set debugLevels=false
+bgcol 2215 7144 0
+bgcol 2225 7150 0
+rd 12
+wait 60
+shot cherry_bliss_real
+quit

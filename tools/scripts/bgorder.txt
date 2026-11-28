@@ -1,0 +1,13 @@
+# Big Globe trees grown in a fixed order (BigGlobeGrowthOrder): the real trees of a patch, for comparing two runs
+set pregen=false
+set exactGeneration=false
+set growthBudgetMs=25
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 16
+cmd gamemode spectator
+hud off
+fps 60
+wait 10
+bgshapes -1500 10
+quit

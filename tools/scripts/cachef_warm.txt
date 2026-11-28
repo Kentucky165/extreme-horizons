@@ -1,0 +1,16 @@
+# saved LODs with every default on: warm start
+open eh-cachef
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+shaders off
+fps 60
+tp 300 150 300 0 10
+waitlod 150 warm
+shot warm
+log saved
+stats
+quit

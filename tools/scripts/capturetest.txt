@@ -1,0 +1,15 @@
+# J capture: Bliss on in a deep cave, capture (shaders off + fullbright burst), then the pack must be back on
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+hud off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -5850.5 -700 -7250 90 0
+wait 25
+bugcapture
+wait 6
+log after capture
+shot after
+quit

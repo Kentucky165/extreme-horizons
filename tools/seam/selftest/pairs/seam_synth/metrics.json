@@ -1,0 +1,395 @@
+{
+  "name": "synth",
+  "inputs": {
+    "real": "tools\\seam\\selftest\\pairs\\synth_real.png",
+    "lod": "tools\\seam\\selftest\\pairs\\synth_lod.png",
+    "levels": "tools\\seam\\selftest\\pairs\\synth_levels.png"
+  },
+  "input_sizes": {
+    "real": [
+      2560,
+      1421
+    ],
+    "lod": [
+      2560,
+      1421
+    ],
+    "levels": [
+      2560,
+      1421
+    ]
+  },
+  "size": [
+    2560,
+    1421
+  ],
+  "alignment": {
+    "shift_px": {
+      "dx": 0,
+      "dy": 0
+    },
+    "phase_peak": 0.989987,
+    "applied": false
+  },
+  "mask": {
+    "candidate_px": 578129,
+    "tint_fit_share": 0.995376,
+    "tint_fit_err_median": 0.00219344,
+    "method": "tint_fit",
+    "rejected_candidates_px": 3066,
+    "rejected_low_local_fit_px": 393,
+    "raw_px": 575063,
+    "removed_small_px": 0,
+    "filled_holes_px": 20,
+    "level_agrees_with_raw": 1.0,
+    "level_px": {
+      "L0": 575083,
+      "L1": 0,
+      "L2": 0,
+      "L3": 0
+    },
+    "level_frac_of_mask": {
+      "L0": 1.0,
+      "L1": 0.0,
+      "L2": 0.0,
+      "L3": 0.0
+    },
+    "lod_px": 575083,
+    "lod_frac": 0.158087
+  },
+  "sky": {
+    "method": "smooth + blue-ish + top-connected, outside LOD mask (see docstring)",
+    "sky_lod_frac": 0.109449,
+    "sky_real_frac": 0.109449,
+    "sky_identical_frac": 1.0,
+    "sky_lod_mean_dE76": 0.0
+  },
+  "silhouette": {
+    "lod_terrain_where_real_sky_px": 0,
+    "lod_terrain_where_real_sky_frac_of_mask": 0.0,
+    "lod_sky_where_real_terrain_px": 0,
+    "lod_sky_where_real_terrain_frac_of_image": 0.0
+  },
+  "regions": {
+    "lod": {
+      "px": 575083,
+      "frac_of_image": 0.158087,
+      "brightness": {
+        "luma_real_mean": 99.5421,
+        "luma_lod_mean": 77.3374,
+        "diff_mean": -22.2047,
+        "diff_median": -20.2844,
+        "diff_p05": -51.8476,
+        "diff_p95": 2.0722,
+        "ratio": 0.776932
+      },
+      "colour": {
+        "dL_mean": -9.34341,
+        "da_mean": 2.9852,
+        "db_mean": -5.30733,
+        "dC_mean": -6.62133,
+        "dE76_mean": 13.3325,
+        "dE76_median": 12.5821,
+        "dE76_p95": 25.4699
+      },
+      "detail": {
+        "hf_fine_energy_real": 128.375,
+        "hf_fine_energy_lod": 1.76803,
+        "hf_fine_ratio": 0.0137724,
+        "hf_med_energy_real": 105.672,
+        "hf_med_energy_lod": 24.0173,
+        "hf_med_ratio": 0.227281
+      },
+      "edges": {
+        "px": 564779,
+        "strong_edge_frac_real": 0.233385,
+        "strong_edge_frac_lod": 0.050016,
+        "strong_edge_ratio": 0.214307,
+        "thin_vert_frac_real": 0.0130122,
+        "thin_vert_frac_lod": 1.06236e-05,
+        "thin_vert_ratio": 0.000816438
+      },
+      "tiles": {
+        "n": 2215,
+        "n_textured": 2197,
+        "corr_mean": 0.757988,
+        "corr_median": 0.786241,
+        "corr_below_0_5_frac": 0.0550751,
+        "flat_in_lod_frac": 0.00812641,
+        "hf_fine_log2_ratio_median": -6.20064,
+        "hf_fine_lost_frac": 1.0,
+        "tile_mean_corr": 0.999023
+      },
+      "ssim_mean": 0.55475
+    },
+    "L0": {
+      "px": 575083,
+      "frac_of_image": 0.158087,
+      "brightness": {
+        "luma_real_mean": 99.5421,
+        "luma_lod_mean": 77.3374,
+        "diff_mean": -22.2047,
+        "diff_median": -20.2844,
+        "diff_p05": -51.8476,
+        "diff_p95": 2.0722,
+        "ratio": 0.776932
+      },
+      "colour": {
+        "dL_mean": -9.34341,
+        "da_mean": 2.9852,
+        "db_mean": -5.30733,
+        "dC_mean": -6.62133,
+        "dE76_mean": 13.3325,
+        "dE76_median": 12.5821,
+        "dE76_p95": 25.4699
+      },
+      "detail": {
+        "hf_fine_energy_real": 128.375,
+        "hf_fine_energy_lod": 1.76803,
+        "hf_fine_ratio": 0.0137724,
+        "hf_med_energy_real": 105.672,
+        "hf_med_energy_lod": 24.0173,
+        "hf_med_ratio": 0.227281
+      },
+      "edges": {
+        "px": 564779,
+        "strong_edge_frac_real": 0.233385,
+        "strong_edge_frac_lod": 0.050016,
+        "strong_edge_ratio": 0.214307,
+        "thin_vert_frac_real": 0.0130122,
+        "thin_vert_frac_lod": 1.06236e-05,
+        "thin_vert_ratio": 0.000816438
+      },
+      "tiles": {
+        "n": 2215,
+        "n_textured": 2197,
+        "corr_mean": 0.757988,
+        "corr_median": 0.786241,
+        "corr_below_0_5_frac": 0.0550751,
+        "flat_in_lod_frac": 0.00812641,
+        "hf_fine_log2_ratio_median": -6.20064,
+        "hf_fine_lost_frac": 1.0,
+        "tile_mean_corr": 0.999023
+      },
+      "ssim_mean": 0.55475
+    },
+    "control_ring": {
+      "px": 22223,
+      "frac_of_image": 0.00610898,
+      "brightness": {
+        "luma_real_mean": 95.5696,
+        "luma_lod_mean": 95.5696,
+        "diff_mean": 0.0,
+        "diff_median": 0.0,
+        "diff_p05": 0.0,
+        "diff_p95": 0.0,
+        "ratio": 1.0
+      },
+      "colour": {
+        "dL_mean": 0.0,
+        "da_mean": 0.0,
+        "db_mean": 0.0,
+        "dC_mean": 0.0,
+        "dE76_mean": 0.0,
+        "dE76_median": 0.0,
+        "dE76_p95": 0.0
+      },
+      "detail": {
+        "hf_fine_energy_real": 94.1445,
+        "hf_fine_energy_lod": 94.1445,
+        "hf_fine_ratio": 1.0,
+        "hf_med_energy_real": 65.8648,
+        "hf_med_energy_lod": 65.8648,
+        "hf_med_ratio": 1.0
+      },
+      "edges": {
+        "px": 22223,
+        "strong_edge_frac_real": 0.220177,
+        "strong_edge_frac_lod": 0.220177,
+        "strong_edge_ratio": 1.0,
+        "thin_vert_frac_real": 0.0184494,
+        "thin_vert_frac_lod": 0.0184494,
+        "thin_vert_ratio": 1.0
+      },
+      "tiles": {
+        "n": 131,
+        "n_textured": 131,
+        "corr_mean": 1.0,
+        "corr_median": 1.0,
+        "corr_below_0_5_frac": 0.0,
+        "flat_in_lod_frac": 0.0,
+        "hf_fine_log2_ratio_median": 2.30455e-05,
+        "hf_fine_lost_frac": 0.0,
+        "tile_mean_corr": 1.0
+      },
+      "ssim_mean": 1.0
+    }
+  },
+  "top_regions": [
+    {
+      "x": 64,
+      "y": 1152,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 15.267,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 0,
+      "y": 992,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.8966,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 480,
+      "y": 976,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.7543,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 256,
+      "y": 1168,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.7286,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 304,
+      "y": 928,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.6795,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 512,
+      "y": 1232,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.4515,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 784,
+      "y": 1072,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.1967,
+      "mask_frac": 1.0
+    },
+    {
+      "x": 176,
+      "y": 912,
+      "w": 128,
+      "h": 128,
+      "mean_dE76": 14.111,
+      "mask_frac": 1.0
+    }
+  ],
+  "warnings": [],
+  "outputs": {
+    "metrics.json": "tools\\seam\\selftest\\pairs\\seam_synth\\metrics.json",
+    "diff_heat.png": "tools\\seam\\selftest\\pairs\\seam_synth\\diff_heat.png",
+    "side_by_side.png": "tools\\seam\\selftest\\pairs\\seam_synth\\side_by_side.png",
+    "flicker.gif": "tools\\seam\\selftest\\pairs\\seam_synth\\flicker.gif",
+    "crops.png": "tools\\seam\\selftest\\pairs\\seam_synth\\crops.png",
+    "mask_levels.png": "tools\\seam\\selftest\\pairs\\seam_synth\\mask_levels.png"
+  },
+  "constants": {
+    "LOD_DIFF_THRESH": 6,
+    "LOD_DIFF_THRESH_FALLBACK": 16,
+    "TINT_MIX": 0.6,
+    "TINT_S_RANGE": [
+      0.3,
+      1.05
+    ],
+    "TINT_FIT_TOL": 0.06,
+    "TINT_FIT_MIN_SHARE": 0.5,
+    "TINT_LOCAL_WIN": 15,
+    "TINT_LOCAL_MIN_SHARE": 0.5,
+    "LOD_MIN_BLOB_PX": 12,
+    "LOD_MAX_HOLE_PX": 4,
+    "LEVEL_SMOOTH_PX": 5,
+    "LV": [
+      [
+        1.0,
+        0.3,
+        0.3
+      ],
+      [
+        1.0,
+        0.7,
+        0.2
+      ],
+      [
+        1.0,
+        1.0,
+        0.3
+      ],
+      [
+        0.4,
+        1.0,
+        0.4
+      ]
+    ],
+    "SKY_MAX_GRAD": 3.0,
+    "SKY_WIN": 5,
+    "SKY_COLOR_GATE": true,
+    "SKY_BLUE_TOL": 12,
+    "SKY_MIN_AREA_FRAC": 0.01,
+    "SKY_MAX_HOLE_PX": 400,
+    "SKY_GROW_PX": 2,
+    "RING_GAP_PX": 4,
+    "RING_WIDTH_PX": 12,
+    "EDGE_MARGIN_PX": 4,
+    "HF_FINE_SIGMA": 1.0,
+    "HF_MED_SIGMA": 3.0,
+    "EDGE_STRONG": 12.0,
+    "THIN_SIGMA": 1.0,
+    "THIN_THRESH": 6.0,
+    "THIN_ANISO": 2.0,
+    "THIN_RIDGE_K": 0.5,
+    "TILE": 16,
+    "TILE_MIN_PX": 64,
+    "TILE_MIN_STD": 2.0,
+    "SSIM_SIGMA": 1.5,
+    "ALIGN_MAX_SHIFT": 32,
+    "PHASE_CROP": 1024,
+    "DE_HEAT_MAX": 30.0,
+    "DE_HEAT_ALPHA_FULL": 8.0,
+    "OUTSIDE_DIM": 0.4,
+    "SIDE_MAX_W": 2400,
+    "GIF_MAX_W": 1600,
+    "GIF_FRAME_MS": 1000,
+    "DEBUG_MAX_W": 1600,
+    "CROP": 128,
+    "CROP_SCALE": 2,
+    "CROP_N": 8,
+    "CROP_STRIDE": 16,
+    "CROP_MIN_MASK_FRAC": 0.25,
+    "CONTROL_WARN_DE": 2.0,
+    "CONTROL_WARN_LUMA": 2.0,
+    "FLICKER_DIFF_THRESH": 20,
+    "FLICKER_LOCAL_SHIFT": 1,
+    "FLICKER_MAX_GLOBAL_SHIFT": 64,
+    "FLICKER_REVERT_WINDOW": 4,
+    "FLICKER_MIN_BLOB_PX": 9,
+    "FLICKER_BLOB_CLOSE": 1,
+    "FLICKER_TOP_BLOBS": 6,
+    "FLICKER_CROP_MAX_FRAMES": 8,
+    "FLICKER_CROP_CELL": 160,
+    "FLICKER_TRANSITION_SHARE": 0.2,
+    "LV_HUE": [
+      0.0,
+      37.5,
+      60.0,
+      120.0
+    ]
+  },
+  "seconds": 6.60084
+}

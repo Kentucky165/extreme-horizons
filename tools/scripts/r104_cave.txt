@@ -1,0 +1,20 @@
+# R104: light getting into caves while mining: a tunnel dug underground near the reported spot, the client's sky light at
+# the eye and in the opened blocks against the server's - as installed, no shaders
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+rd 12
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+wait 6
+tpcave 80
+wait 6
+lightcmp before
+minelight 60 default 2
+lightcmp after
+minelight 40 fast 6
+quit

@@ -1,0 +1,32 @@
+# final check of the shipped jar: vanilla path views + perf, then the shaderpack integrated path
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+tp 0 110 0 0 6
+waitlod 120 boot
+wait 3
+shot v_south
+perf 5 v_south
+tp 0 220 0 -60 25
+wait 3
+shot v_high
+perf 5 v_high
+tp 0 75 0 0 2
+wait 3
+shot v_ground
+perf 5 v_ground
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 110 0 0 4
+wait 12
+perf 5 s_high
+shot s_high
+tp 0 75 0 0 2
+wait 4
+perf 5 s_ground
+shot s_ground
+quit

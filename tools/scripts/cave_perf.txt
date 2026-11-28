@@ -1,0 +1,17 @@
+# why Big Globe LOD nodes cost 15 s each in the test world copy: stats, then the same with structure terrain off
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd effect give @s minecraft:night_vision infinite 0 true
+hud off
+shaders off
+fps 60
+tp -5850.5 -700 -7250 90 0
+wait 10
+waitlod 45 a
+bgstats
+set bigGlobeStructureTerrain=false
+waitlod 45 b
+bgstats
+quit

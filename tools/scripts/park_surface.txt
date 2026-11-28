@@ -1,0 +1,9 @@
+# park the player of the test-world copy at the surface (so loads start there)
+open eh-user-bg
+waitworld 200
+cmd gamemode spectator
+tpground -5850 -7250 40 90 10
+wait 5
+cmd save-all
+wait 3
+quit

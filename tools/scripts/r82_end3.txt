@@ -1,0 +1,31 @@
+# R82: real void clouds vs their LODs, same view (real: rd 32, LODs off)
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 90 -30
+wait 35
+shot lod_w
+look 135 -20
+wait 2
+shot lod_nw
+set enabled=false
+rd 32
+look 90 -30
+wait 60
+shot real_w
+look 135 -20
+wait 3
+shot real_nw
+probecol 900 1000 -512 520
+probecol 800 1000 -512 520
+probecol 700 1100 -512 520
+quit

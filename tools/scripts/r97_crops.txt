@@ -1,0 +1,47 @@
+# R97: young crops seen along their rows under Bliss: the EH pack as installed, then the rebuilt one (terrain alpha 0.5)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+wait 1
+closescreen
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 200 0 0 0
+wait 5
+tpbiome plains 40 0 20
+wait 6
+cmd time set 6000
+cmd weather clear
+cmd fill ~-12 ~-41 ~2 ~12 ~-41 ~40 minecraft:farmland[moisture=7]
+cmd fill ~-12 ~-40 ~2 ~12 ~-30 ~40 minecraft:air
+cmd fill ~-12 ~-40 ~2 ~12 ~-40 ~40 minecraft:carrots[age=0]
+cmd fill ~-13 ~-41 ~-6 ~13 ~-41 ~1 minecraft:sand
+cmd tp @s ~0.5 ~-40 ~-3 0 4
+wait 4
+shot plain
+shaders Bliss Extreme Horizons Support.zip
+wait 14
+shot bliss_old
+zoom 4
+wait 3
+shot bliss_old_4x
+zoom 1
+shaders Bliss EH test.zip
+wait 14
+shot bliss_new
+zoom 4
+wait 3
+shot bliss_new_4x
+zoom 1
+cmd tp @s ~ ~ ~ -35 6
+wait 3
+shot bliss_new_angle
+shaders off
+quit

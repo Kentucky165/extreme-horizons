@@ -1,0 +1,41 @@
+# R89: the grey band under far End islands: level colours and light view from below
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1250 5 1010 -90 -20
+wait 6
+waitlod 60 end
+shot b_plain
+set debugLevels=true
+wait 1
+shot b_levels
+set debugLevels=false
+debuglight on
+wait 1
+shot b_light
+debuglight off
+zoom 4
+waitzoom 20 z
+wait 1
+shot b_zoom4
+zoom 1
+cmd execute in minecraft:the_end run tp @s 1250 -40 1010 -90 -30
+wait 3
+waitlod 20 low
+shot e_low
+set debugLevels=true
+wait 1
+shot e_low_levels
+set debugLevels=false
+cavestate
+quadheight
+quit

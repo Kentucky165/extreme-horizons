@@ -1,0 +1,21 @@
+# the Big Globe test world (copy): old chunks (generated before the forest) next to new ones - errors? trees placed?
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6196.5 -100 -7360.5 0 0
+wait 5
+tp -6196.5 400 -7360.5 0 30
+wait 20
+bgstats
+flybg 1 0 20 40
+wait 40
+bgstats
+perf 20 after
+bgstats
+quit

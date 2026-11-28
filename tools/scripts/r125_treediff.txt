@@ -1,0 +1,46 @@
+# R125: real trunk feet against TreeLayer's, alone vs with the earlier neighbours' trees; farcheck at level 0
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=1024
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 1280 720
+rd 6
+cmd gamemode spectator
+hud off
+fps 260
+cmd execute in minecraft:overworld run tp @s 4093 160 6408
+wait 5
+tpbiome dark_forest 40
+wait 3
+treealone on
+treediff 2
+treealone off
+treediff 2
+hashedtrees on
+farcheck 16 4 0
+hashedtrees off
+farcheck 16 4 0
+tpbiome birch_forest 40
+wait 3
+treealone on
+treediff 2
+treealone off
+treediff 2
+hashedtrees on
+farcheck 16 4 0
+hashedtrees off
+farcheck 16 4 0
+tpbiome taiga 40
+wait 3
+treealone on
+treediff 2
+treealone off
+treediff 2
+hashedtrees on
+farcheck 16 4 0
+hashedtrees off
+farcheck 16 4 0
+treestats
+quit

@@ -1,0 +1,20 @@
+# Big Globe foliage cost with the LOD workers idle (24-block overrides both times: 0 differ expected)
+set pregen=false
+set exactGeneration=false
+set plants=false
+set bigGlobeExactTrees=false
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+tp 1450 270 7330 -90 10
+waitlod 60
+foliagecheck 6 24
+foliagecheck 6 24
+tp 3000 270 5000 -90 10
+waitlod 60
+foliagecheck 6 24
+tp -2000 270 1000 -90 10
+waitlod 60
+foliagecheck 6 24
+bgstats
+quit

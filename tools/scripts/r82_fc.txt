@@ -1,0 +1,12 @@
+# R82: farcheck3d on a void cloud patch in the test world's End (copy): LOD levels vs the real chunks
+open eh-user-30
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_end run tp @s 760 300 1000 0 0
+wait 5
+farcheck3d 0 8 0,3,5
+quit

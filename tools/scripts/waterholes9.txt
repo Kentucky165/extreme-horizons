@@ -1,0 +1,23 @@
+# section state of the light columns
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp -60 90 140 0 90
+waitlod 90 boot
+wait 5
+column -40 140
+column -60 140
+column -75 140
+sections -40 140
+sections -60 140
+sections -80 140
+sections -100 140
+shot sec_down
+quit

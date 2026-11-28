@@ -1,0 +1,15 @@
+# R88: FastNoise against the game's noise (bits, time), then whole nodes with the game's noise / FastNoise
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 8
+noisecheck 20000
+seedhash 29700 29900 5 7 2 noise
+seedhash 45000 45000 5 7 1 noise
+seedhash -12000 3000 5 7 1 noise
+quit

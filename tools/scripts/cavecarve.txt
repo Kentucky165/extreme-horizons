@@ -1,0 +1,33 @@
+# deep Big Globe cavern, fullbright, no shaders: caves carved on demand; 4 views, then a slow flight with a bug capture (flicker)
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd effect give @s minecraft:night_vision infinite 0 true
+hud off
+shaders off
+fps 60
+tp -5850.5 -700 -7250 90 0
+wait 15
+waitlod 100
+quadkinds
+look 90 0
+wait 2
+shot v90
+look 0 0
+wait 2
+shot v0
+look 270 0
+wait 2
+shot v270
+look 180 0
+wait 2
+shot v180
+look 90 5
+flybg -1 0 4 10
+wait 1
+bugcapture
+wait 4
+quit

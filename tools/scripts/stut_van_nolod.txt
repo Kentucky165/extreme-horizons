@@ -1,0 +1,22 @@
+# stut_van with the LODs off (vanilla + Sodium baseline for late frames)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 200 0 90 15
+waitlod 100 boot
+set enabled=false
+wait 3
+hitch start
+flybg 1 0 20 32
+perf 30 v20
+flybg 0 1 50 32
+perf 30 v50
+hitch stop hitches
+quit

@@ -1,0 +1,65 @@
+# R100: striped sunlight on real walls under Bliss (shadow acne): diorite towers seen from the east, sun just short of
+# noon (their east faces lit at a grazing angle) - LOD shadows as they are / off / faces away from the sun
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 200 0 0 0
+wait 5
+tpbiome plains 90 0 20
+wait 6
+cmd weather clear
+cmd fill ~-6 ~-15 ~-52 ~6 ~14 ~-40 minecraft:polished_diorite
+cmd fill ~-46 ~-15 ~-112 ~-34 ~14 ~-100 minecraft:polished_diorite
+cmd tp @s ~60 ~ ~-46 90 0
+wait 14
+waitlod 60 towers
+shaders Bliss Extreme Horizons Support.zip
+wait 12
+cmd time set 5000
+wait 4
+shadowfaces toward
+set lodShadows=true
+wait 2
+shot t5000_toward
+set lodShadows=false
+wait 2
+shot t5000_off
+cmd time set 5600
+wait 4
+shadowfaces toward
+set lodShadows=true
+wait 2
+shot t5600_toward
+set lodShadows=false
+wait 2
+shot t5600_off
+cmd time set 5900
+wait 4
+shadowfaces toward
+set lodShadows=true
+wait 2
+shot t5900_toward
+set lodShadows=false
+wait 2
+shot t5900_off
+set enabled=false
+wait 4
+shot t5900_nolod
+set enabled=true
+wait 4
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+wait 12
+shot t5900_stock
+shadowfaces toward
+set lodShadows=true
+shaders off
+quit

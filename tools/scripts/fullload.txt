@@ -1,0 +1,24 @@
+# whole view from nothing (fresh Big Globe world, the reference settings): queued / built over time, standing
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 5
+waitlod 0.1 t5
+wait 5
+waitlod 0.1 t10
+wait 10
+waitlod 0.1 t20
+wait 20
+waitlod 0.1 t40
+wait 40
+waitlod 0.1 t80
+waitlod 150 idle
+quit

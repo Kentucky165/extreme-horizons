@@ -1,0 +1,43 @@
+# Big Globe tree look (far canopy: birch). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 2279 6376 60 180 20
+wait 40
+bgstats
+zoom 4
+set quality=8
+bgoldcanopy on
+tpground 2279 7076 200 180 15
+wait 35
+shot birch_canopyold
+bgoldcanopy off
+set trees=true
+wait 30
+shot birch_canopy
+set debugLevels=true
+wait 2
+shot birch_canopylevels
+set debugLevels=false
+set quality=32
+wait 30
+bgstats
+shot birch_exactfar
+set debugLevels=true
+wait 2
+shot birch_exactfarlevels
+set debugLevels=false
+quit

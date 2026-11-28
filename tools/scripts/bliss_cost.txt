@@ -1,0 +1,37 @@
+# Bliss in Big Globe, standing: LOD GPU cost per variant (gpu marks), all in one session
+world eh-bg 8675309 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+gputimers marks
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~2500 ~ ~1200
+wait 3
+cmd tp @s ~ 190 ~ 0 15
+wait 75
+fps 260
+perf 8 base
+set shaderDepthPrepass=false
+wait 2
+perf 8 noprepass
+set shaderDepthPrepass=true
+set shaderCoverage=0.7
+wait 2
+perf 8 cov07
+set shaderCoverage=0.9
+wait 2
+perf 8 cov09
+set shaderCoverage=0.4
+set quality=24
+wait 15
+perf 8 q24
+set quality=32
+set enabled=false
+wait 3
+perf 8 off
+quit

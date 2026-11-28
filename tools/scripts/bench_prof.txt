@@ -1,0 +1,13 @@
+# fast per-node build benchmark (test world copy): warm-up, then 192 nodes per level on fresh ground 3000 blocks east
+set lodDistanceChunks=32
+open eh-user-bg
+waitworld 200
+cmd gamemode spectator
+hud off
+fps 30
+waitlod 40 idle
+nodebench 96 0,3 16 9000
+jfr start
+nodebench 384 0,1,4 16 3000
+jfr stop benchprof
+quit

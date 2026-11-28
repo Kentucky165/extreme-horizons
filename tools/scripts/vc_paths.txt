@@ -1,0 +1,33 @@
+# inside two pathways: towards the cavern they lead to and back the other way. Night vision for the shape, then the
+# the reference Bliss pack (the R116 build)
+world eh-vc2 8675309
+waitworld 120
+rd 10
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp -96 -10 5280 30 5
+cmd effect give @s minecraft:night_vision infinite 0 true
+wait 50
+shot p1_to_cavern
+look 210 5
+wait 1
+shot p1_back
+tp -358 -40 4646 108 5
+wait 40
+shot p2_to_cavern
+look 288 5
+wait 1
+shot p2_back
+cmd effect clear @s
+shaders Bliss EH R116.zip
+wait 16
+shot p2_back_bliss
+look 108 5
+wait 3
+shot p2_to_cavern_bliss
+quit

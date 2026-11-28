@@ -1,0 +1,12 @@
+#version 450 core
+// R128: the per-quad cull's second pass is not dispatched (zero workgroups) when this frame's pyramid is texel for texel
+// last frame's and the camera did not move (LodRenderer.quadCullSecond checks the camera; hiz_init.comp the texels):
+// it would test the first pass's left-out quads exactly as the first pass did and find none in sight
+layout(local_size_x = 1) in;
+layout(std430, binding = 30) buffer EhDispatch { uint args[]; };
+layout(std430, binding = 37) readonly buffer EhHizChange { uint hizChanged; };
+void main() {
+	if (hizChanged == 0u) {
+		args[0] = 0u;
+	}
+}

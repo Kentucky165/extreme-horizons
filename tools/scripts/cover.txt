@@ -1,0 +1,26 @@
+# coverage check: straight down over the vanilla edge with levels tinted (vanilla terrain = untinted)
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+clouds off
+tp 0 260 0 0 90
+waitlod 120 boot
+wait 3
+set debugLevels=true
+wait 1
+shot top_levels
+set debugLevels=false
+wait 1
+shot top
+tp 150 120 0 -90 30
+wait 3
+shot edge_e
+set debugLevels=true
+wait 1
+shot edge_e_levels
+waitlod 5 stats
+quit

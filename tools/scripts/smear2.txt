@@ -1,0 +1,28 @@
+# Bliss: the same mountain slope as LOD (rd 2) and as real chunks (rd 12)
+world eh-test 8675309
+waitworld 90
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tpbiome peaks 60 0 25
+wait 3
+waitlod 100 lod
+wait 3
+shot slope_lod
+look 180 25
+wait 3
+shot slope_lod_n
+look 0 25
+rd 12
+wait 40
+waitlod 60 real
+wait 3
+shot slope_real
+look 180 25
+wait 3
+shot slope_real_n
+quit

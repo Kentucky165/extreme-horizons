@@ -1,0 +1,33 @@
+# R89: what exact tiles give in the nether (before changing how whole-height tiles are stored)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 300 70 300 0 0
+wait 6
+findcavern 160 16
+wait 4
+waitlod 60 nether
+wait 20
+waitlod 30 nether2
+shot nether_a
+look 90 0
+wait 1
+shot nether_b
+look 180 10
+wait 1
+shot nether_c
+genstats
+status n
+nodecol 400 300 0,2
+nodecol 500 360 0,2
+nodecol 300 500 0,2
+nodecol 180 420 0,3
+quit

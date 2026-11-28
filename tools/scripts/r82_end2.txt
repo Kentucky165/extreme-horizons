@@ -1,0 +1,31 @@
+# R82: cave mode in the End? cavestate, quad kinds, cavemode off A/B, columns
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 90 -30
+wait 35
+cavestate
+quadkinds
+nodesat
+shot a_auto
+cavemode off
+wait 3
+shot a_off
+quadkinds
+cavemode on
+wait 3
+shot a_on
+cavemode auto
+bgcol 1000 1000 4
+bgcol 1000 1000 6
+bgcol 600 1000 6
+quit

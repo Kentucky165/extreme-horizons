@@ -1,0 +1,29 @@
+# deep cavern: the same static view in cave mode 2 (deep), 1 (cave) and 0 (outside), fullbright, no shaders
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd effect give @s minecraft:night_vision infinite 0 true
+hud off
+shaders off
+fps 60
+tp -5850.5 -700 -7250 180 12
+wait 15
+waitlod 90
+set debugFreeze=true
+wait 2
+shot m_auto
+cavemode deep
+wait 2
+shot m_deep
+cavemode on
+wait 2
+shot m_cave
+cavemode off
+wait 2
+shot m_out
+cavemode auto
+set debugLevels=true
+wait 2
+shot m_levels
+quit

@@ -1,0 +1,103 @@
+# R128 per-quad cull: pixels off / on / off in many places (no pack: deterministic), and flight overflow counters
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+fps 260
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+waitlod 60 warm
+tpbiome deep_ocean 40 0 8
+wait 12
+set quadCulling=false
+wait 2
+shot ocean_off1
+set quadCulling=true
+wait 2
+shot ocean_on
+set quadCulling=false
+wait 2
+shot ocean_off2
+set quadCulling=true
+cmd execute in minecraft:overworld run tp @s 4093 2000 6408 153 35
+wait 15
+set quadCulling=false
+wait 2
+shot high_off1
+set quadCulling=true
+wait 2
+shot high_on
+set quadCulling=false
+wait 2
+shot high_off2
+set quadCulling=true
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 6
+zoom 6
+wait 6
+set quadCulling=false
+wait 2
+shot zoom_off1
+set quadCulling=true
+wait 2
+shot zoom_on
+set quadCulling=false
+wait 2
+shot zoom_off2
+set quadCulling=true
+zoom 1
+cmd execute in minecraft:overworld run tp @s 4100 25 6400 90 0
+wait 8
+set quadCulling=false
+wait 2
+shot cave_off1
+set quadCulling=true
+wait 2
+shot cave_on
+set quadCulling=false
+wait 2
+shot cave_off2
+set quadCulling=true
+cmd execute in minecraft:the_nether run tp @s 0 90 0 0 10
+wait 25
+set quadCulling=false
+wait 2
+shot nether_off1
+set quadCulling=true
+wait 2
+shot nether_on
+set quadCulling=false
+wait 2
+shot nether_off2
+set quadCulling=true
+cmd execute in minecraft:the_end run tp @s 0 120 30 0 15
+wait 25
+set quadCulling=false
+wait 2
+shot end_off1
+set quadCulling=true
+wait 2
+shot end_on
+set quadCulling=false
+wait 2
+shot end_off2
+set quadCulling=true
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 8
+fps 60
+flyground -0.454 -0.891 40 22 40
+wait 2
+qpass reset
+wait 18
+qpass read fly
+quit

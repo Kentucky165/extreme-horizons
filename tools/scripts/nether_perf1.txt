@@ -1,0 +1,19 @@
+# R78 perf: the reported nether spot, LODs from cold for 120 s: how far the build gets, raw chunk cache behaviour
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 60
+decorstats
+wait 60
+decorstats
+stats
+quit

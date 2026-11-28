@@ -1,0 +1,15 @@
+# seed generation: accuracy vs the real chunks and speed per level, cell blending on / off / on
+set exactGeneration=false
+world eh-test 8675309
+waitworld 90
+cmd gamemode spectator
+tp 0 140 0 0 10
+wait 8
+surfcheck 6
+blend on
+genbench 16
+blend off
+genbench 16
+blend on
+genbench 16
+quit

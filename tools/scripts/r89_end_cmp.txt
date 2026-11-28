@@ -1,0 +1,37 @@
+# R89 after the fix: big islands west and south of the reported spot, LOD (rd 2) against the real chunks (LODs off, rd 32)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 90 20
+wait 6
+waitlod 60 end
+wait 10
+waitlod 30 end2
+shot west_lod
+look 0 20
+wait 1
+shot south_lod
+cmd execute in minecraft:the_end run tp @s 880 20 1010 0 -12
+wait 3
+waitlod 30 under
+shot under_lod
+set enabled=false
+rd 32
+wait 75
+shot under_real
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 90 20
+wait 25
+shot west_real
+look 0 20
+wait 3
+shot south_real
+quit

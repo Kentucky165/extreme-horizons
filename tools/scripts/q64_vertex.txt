@@ -1,0 +1,33 @@
+# R70: LOD colour pass at detail 64, vertices vs pixels: the pass clipped to one pixel (dhdebug 4), with/without plants
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+gputimers marks
+tp 2571 70 -2331 200 8
+wait 5
+waitlod 90 q64
+wait 8
+perf 6 base
+dhdebug 4
+wait 1
+perf 6 scissor
+dhdebug 0
+set plants=false
+wait 1
+perf 6 noplants
+dhdebug 4
+wait 1
+perf 6 scissor_noplants
+dhdebug 0
+set plants=true
+quit

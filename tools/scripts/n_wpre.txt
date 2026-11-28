@@ -1,0 +1,52 @@
+# R128: LOD water depth prepass on/off (Bliss, 8192, uncapped): y 230 and the reference spot
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 90 warm
+wait 3
+gputimers on
+set shaderWaterPrepass=true
+perf 4 hon1
+set shaderWaterPrepass=false
+perf 4 hoff1
+set shaderWaterPrepass=true
+perf 4 hon2
+set shaderWaterPrepass=false
+perf 4 hoff2
+gputimers off
+set shaderWaterPrepass=true
+wait 2
+shot h_on1
+set shaderWaterPrepass=false
+wait 2
+shot h_off
+set shaderWaterPrepass=true
+wait 2
+shot h_on2
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 6
+gputimers on
+set shaderWaterPrepass=true
+perf 4 gon1
+set shaderWaterPrepass=false
+perf 4 goff1
+set shaderWaterPrepass=true
+perf 4 gon2
+set shaderWaterPrepass=false
+perf 4 goff2
+set shaderWaterPrepass=true
+quit

@@ -1,0 +1,30 @@
+# R128: camera turning at the 60 cap with Bliss (8192): spin 120 deg/s standing at the reference spot and at y 230, gaps + GPU marks
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+fps 60
+waitlod 90 warm
+wait 3
+gputimers on
+perf 6 still
+spin 120 24
+perf 20 spin
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+wait 15
+perf 6 hstill
+spin 120 24
+perf 20 hspin
+quit

@@ -1,0 +1,29 @@
+# real chunk ingestion: a build at spawn must appear in the LODs after flying away
+world eh-test 8675309
+waitworld 90
+rd 10
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 8 150 8 0 30
+waitlod 120 boot
+cmd fill 0 60 20 15 150 35 minecraft:gold_block
+cmd fill 30 60 20 45 150 35 minecraft:diamond_block
+wait 6
+shot spawn_near
+tp 700 160 28 90 8
+wait 12
+waitlod 60 after_tp
+shot look_back
+set debugLevels=true
+wait 1
+shot look_back_levels
+set debugLevels=false
+tp 1500 220 28 90 6
+wait 10
+waitlod 60 far
+shot look_back_far
+quit

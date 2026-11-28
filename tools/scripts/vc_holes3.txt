@@ -1,0 +1,23 @@
+# the same view without a shaderpack: is the real world closed behind that lake?
+world eh-vc2 8675309
+waitworld 120
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders off
+tp 480 6 568 229 0
+cmd effect give @s minecraft:night_vision infinite 0 true
+wait 75
+shot v_ehon
+cavemode off
+wait 3
+shot v_cavemode_off
+set enabled=false
+wait 5
+shot v_ehoff
+log pos
+quit

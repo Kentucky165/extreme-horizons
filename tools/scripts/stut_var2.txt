@@ -1,0 +1,26 @@
+# no shaders, 60 fps, 60 b/s: upload budget order swapped (512 KiB first), LOD off, default again
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 200 0 90 15
+waitlod 90 boot
+set uploadKiBPerFrame=512
+flybg 1 0 60 31
+perf 30 b_upload512
+set uploadKiBPerFrame=4096
+flybg 0 1 60 31
+perf 30 a_default
+set enabled=false
+flybg -1 0 60 31
+perf 30 d_nolod
+set enabled=true
+flybg 0 -1 60 31
+perf 30 a2_default
+quit

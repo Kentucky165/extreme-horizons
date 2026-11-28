@@ -1,0 +1,13 @@
+# server generation throughput with the LOD system off (nothing else on the cores)
+set enabled=false
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+hud off
+fps 60
+wait 30
+srvgen features 16 160 200
+srvgen full 16 160 230
+srvgen features 24 400 260
+quit

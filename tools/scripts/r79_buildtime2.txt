@@ -1,0 +1,30 @@
+# R79: continuing a cold build (second run on the same world: saved LODs loaded, the rest built)
+open eh-view
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 69679 830 47055 292 4
+wait 30
+status t30
+wait 30
+status t60
+wait 30
+status t90
+wait 30
+status t120
+wait 30
+status t150
+wait 30
+status t180
+wait 30
+status t210
+wait 30
+status t240
+quit

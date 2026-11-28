@@ -1,0 +1,25 @@
+#version 450 core
+// Occlusion pyramid: next level = farthest of the (up to 3x3 at odd edges) texels below it.
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(r32f, binding = 0) uniform readonly image2D uSrc;
+layout(r32f, binding = 1) uniform writeonly image2D uDst;
+uniform ivec2 uSrcSize;
+uniform ivec2 uDstSize;
+
+void main() {
+	ivec2 o = ivec2(gl_GlobalInvocationID.xy);
+	if (o.x >= uDstSize.x || o.y >= uDstSize.y) {
+		return;
+	}
+	int xe = (o.x == uDstSize.x - 1 && (uSrcSize.x & 1) == 1) ? 3 : 2;
+	int ye = (o.y == uDstSize.y - 1 && (uSrcSize.y & 1) == 1) ? 3 : 2;
+	float m = 0.0;
+	for (int y = 0; y < ye; y++) {
+		for (int x = 0; x < xe; x++) {
+			ivec2 p = min(o * 2 + ivec2(x, y), uSrcSize - 1);
+			m = max(m, imageLoad(uSrc, p).r);
+		}
+	}
+	imageStore(uDst, o, vec4(m));
+}

@@ -1,0 +1,21 @@
+# R106: a superflat world: how long until the LODs are there, and what they look like (new)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+world eh-flat-new 7 preset=minecraft:flat
+waitworld 120
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd tp @s 0 120 0 0 25
+wait 5
+waitlod 150 flat
+shot view
+perf 10 still
+flybg 1 0 60 12
+perf 12 fly
+status s
+quit

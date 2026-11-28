@@ -1,0 +1,19 @@
+# experiment: fewer LOD worker threads during a zoom
+set threads=8
+# zoom refinement: LOD detail inside a zoomed view (zoom mods / spyglass); spikes while it streams in
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 150 0 -30 6
+waitlod 120 boot
+wait 2
+zoom 4
+perf 3 zoom4_in
+waitzoom 30 z4
+quit

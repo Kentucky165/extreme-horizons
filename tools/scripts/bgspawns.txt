@@ -1,0 +1,12 @@
+# Big Globe tree spots computed exactly (same script, same seeds) vs the delayed-generation markers of real chunks
+set pregen=false
+set exactGeneration=false
+world eh-bgtrees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+wait 10
+bgspawns 400 12
+quit

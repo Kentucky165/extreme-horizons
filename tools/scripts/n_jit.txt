@@ -1,0 +1,47 @@
+# R128: jitter probe: readout, then fps/GPU A/B (jitter on / nosmall / noexact / off), y 230 and the reference spot, Bliss 8192
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 90 warm
+wait 3
+jitter read
+wait 1
+jitter read
+wait 1
+jitter read
+gputimers on
+jitter off
+perf 4 hoff
+jitter on
+perf 4 hon
+jitter nosmall
+perf 4 hnosmall
+jitter noexact
+perf 4 hnoexact
+jitter on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 6
+jitter read
+jitter off
+perf 4 goff
+jitter on
+perf 4 gon
+jitter off
+perf 4 goff2
+jitter on
+perf 4 gon2
+quit

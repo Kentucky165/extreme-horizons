@@ -1,0 +1,16 @@
+# R88: the trees rebuilt lean: same voxels? how much faster? (then everything off against everything on)
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+open eh-user-33
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 10
+wait 8
+seedhash 29700 29900 5 7 2 lean
+seedhash 45000 45000 5 7 1 lean
+seedhash -12000 3000 5 7 1 lean
+seedhash 29700 29900 5 7 2
+noisecheck 5000
+quit

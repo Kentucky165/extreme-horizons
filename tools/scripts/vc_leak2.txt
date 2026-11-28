@@ -1,0 +1,27 @@
+# the sunlit patches in the cavern at 516 10 500: a real opening to the sky, or light through closed ground?
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 10
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+tp 516 10 500 135 0
+wait 40
+skyscan 516 500 80 40
+skyscan 516 500 80 62
+cmd effect give @s minecraft:night_vision infinite 0 true
+look 135 -60
+wait 1
+shot up_nv
+look 135 40
+wait 1
+shot down_nv
+tp 516 120 500 0 90
+wait 6
+shot from_above
+quit

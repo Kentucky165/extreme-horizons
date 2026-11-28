@@ -1,0 +1,31 @@
+# no LOD floor kept under real water (shader path): sea flight with Bliss, shots while flying (light holes = sky through
+# real water over an unbuilt floor), keep (default) then nokeep
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd time set 6000
+cmd weather clear
+cmd gamerule advance_time false
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tp 2510 40 -2150 20 35
+wait 3
+waitlod 60 join
+flyground 0 1 40 12 40
+wait 5
+shot fly_keep_a
+wait 4
+shot fly_keep_b
+set debugNoUnderwaterKeep=true
+tp 2300 40 -2150 -20 35
+wait 2
+flyground 0 1 40 12 40
+wait 5
+shot fly_nokeep_a
+wait 4
+shot fly_nokeep_b
+quit

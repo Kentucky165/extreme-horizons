@@ -1,0 +1,30 @@
+# exact trees around the player after a 40 b/s flight stops (forest queue re-sort on)
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+hud off
+shaders off
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 20
+chunkwatch start
+flyground 1 0 40 40 60
+wait 20
+forestnear 256
+wait 21
+chunkwatch stop fly
+forestnear 256
+waitlod 0.1 after
+wait 5
+forestnear 256
+wait 10
+forestnear 256
+wait 15
+forestnear 256
+wait 30
+forestnear 256
+quit

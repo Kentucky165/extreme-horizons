@@ -1,0 +1,43 @@
+# Big Globe tree look (far canopy: spruce). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 5671 3880 60 180 20
+wait 40
+bgstats
+zoom 4
+set quality=8
+bgoldcanopy on
+tpground 5671 4580 200 180 15
+wait 35
+shot spruce_canopyold
+bgoldcanopy off
+set trees=true
+wait 30
+shot spruce_canopy
+set debugLevels=true
+wait 2
+shot spruce_canopylevels
+set debugLevels=false
+set quality=32
+wait 30
+bgstats
+shot spruce_exactfar
+set debugLevels=true
+wait 2
+shot spruce_exactfarlevels
+set debugLevels=false
+quit

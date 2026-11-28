@@ -1,0 +1,37 @@
+# R116 holes in caves (only visible through water): test world eh-user-45 at the reported spot (249 -13 77), the reference
+# Bliss pack, render distance 12: all around
+open eh-user-45
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+tp 249.34 -13.25 77.47 261 0
+wait 60
+shot d261
+look 306 0
+wait 2
+shot d306
+look 351 0
+wait 2
+shot d351
+look 36 0
+wait 2
+shot d036
+look 81 0
+wait 2
+shot d081
+look 126 0
+wait 2
+shot d126
+look 171 0
+wait 2
+shot d171
+look 216 0
+wait 2
+shot d216
+cavestate
+quit

@@ -1,0 +1,12 @@
+# store round trip, session 1: ingest real chunks, save, quit (run with -KeepWorld)
+world eh-test 8675309
+waitworld 120
+set exactGeneration=false
+cmd gamemode spectator
+hud off
+rd 10
+tp 40 160 40 0 60
+wait 30
+waitlod 30 ingested
+leave
+quit

@@ -1,0 +1,16 @@
+# R109: the columns on both sides of the L0 / L1 seam (z 1472) in the lake
+open eh-user-40
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd tp @s 112 110 2250 180 14
+wait 10
+waitlod 90 far
+nodecol 112 1466 0,1,2
+nodecol 112 1471 0,1,2
+nodecol 112 1472 0,1,2
+nodecol 112 1478 0,1,2
+nodecol 200 1471 0,1
+nodecol 200 1472 0,1
+nodesat
+quit

@@ -1,0 +1,17 @@
+# saved LODs: cold start, seed generation only (deterministic), then a hash of every shown mesh
+set exactGeneration=false
+set pregen=false
+set ingestChunks=false
+world eh-prof 777
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+shaders off
+tp 0 150 0 0 10
+jfr start
+waitlod 150 cold
+jfr stop build
+quit

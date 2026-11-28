@@ -1,0 +1,12 @@
+# R78: one nether column's segments and its level-0 node voxels (bedrock where the real chunk has none?)
+open eh-user-28
+waitworld 200
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826.39 97.33 551.04 109.49 22.95
+wait 5
+bgcol -420 550 0
+bgcol -400 530 0
+quit

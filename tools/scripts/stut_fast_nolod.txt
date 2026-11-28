@@ -1,0 +1,20 @@
+# no shaders, 60 fps, 60 b/s: what the render thread does in frames whose work passes 12 ms
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 200 0 90 15
+waitlod 100 boot
+set enabled=false
+wait 3
+hitch start 12
+flybg 1 0 60 42
+perf 40 van60
+hitch stop hitches
+quit

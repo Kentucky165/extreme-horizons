@@ -1,0 +1,35 @@
+# R73: a Big Globe mountain from ~700 blocks (test world, Bliss, detail 64): consecutive frames standing and moving
+# sideways (the flicker seen while moving), fades on / off, detail 48
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+
+tp 2510 40 -2150 20 2
+wait 5
+waitlod 90 view
+wait 6
+shot view
+burst 12 still
+fading
+flyground 1 0 20 30 120
+wait 2
+burst 16 move
+fading
+set lodFade=false
+wait 2
+burst 16 move_nofade
+set lodFade=true
+set quality=48
+wait 4
+burst 16 move_q48
+quit

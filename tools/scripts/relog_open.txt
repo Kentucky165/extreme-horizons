@@ -1,0 +1,15 @@
+# relog: open the save the previous run made (run relog first, then this with -NoInstall: same jar = same cache key)
+open eh-bgseam
+waitworld 200
+set lodDistanceChunks=256
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+tpground -9616 -6832 50 180 18
+wait 1
+waitlod 110 relog
+shot relog
+bgstats
+quit

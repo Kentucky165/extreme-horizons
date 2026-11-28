@@ -1,0 +1,26 @@
+# plants GPU cost: uncapped, standing over grassland once its foliage is there, plants on / off / on, Bliss
+set pregen=false
+set exactGeneration=false
+world eh-bgfol 777 preset=bigglobe:bigglobe
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+gputimers on
+tpground 2950 4950 40 -90 15
+wait 100
+quadkinds
+perf 12 on1
+set plants=false
+wait 2
+perf 12 off
+set plants=true
+wait 2
+perf 12 on2
+shot view
+quit

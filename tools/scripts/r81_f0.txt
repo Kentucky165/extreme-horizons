@@ -1,0 +1,29 @@
+# R81 shader motion matrix: off - open overworld view + flight, nether view + flight, consecutive frames
+open eh-user-29
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set lodDistanceRoofChunks=4096
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+shaders off
+wait 12
+cmd execute in minecraft:overworld run tp @s 12394 260 -383 -146 8
+wait 45
+shot ow_c
+flybg 1 0 25 4
+burst 24 ow_fly
+wait 2
+cmd execute in minecraft:the_nether run tp @s 895.1 123.1 644.0 142.53 5.68
+wait 40
+shot n_c
+flybg 1 0 20 4
+burst 24 n_fly
+wait 2
+quit

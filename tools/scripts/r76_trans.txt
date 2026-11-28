@@ -1,0 +1,35 @@
+# R76: the real translucent terrain pass standing vs flying: its shader invocations (pipeline statistics), 1440p
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+segstats dhWater translucentDone
+perf 4 stand
+segstats print stand
+fps 70
+flybg 0 1 40 30
+segstats dhWater translucentDone
+perf 12 fly70
+segstats print fly70
+wait 3
+segstats dhWater translucentDone
+perf 6 after
+segstats print after
+quit

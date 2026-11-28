@@ -1,0 +1,51 @@
+# R128: the per-quad cull's depth margin (qbias rel vox blocks) with Bliss, y 230 and the reference spot
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 90 warm
+wait 5
+gputimers on
+qbias default
+qpass reset
+perf 4 a_def
+qpass read a_def
+qbias 0.01 0 0.25
+qpass reset
+perf 4 a_v0
+qpass read a_v0
+qbias 0.003 0 0.25
+qpass reset
+perf 4 a_r3
+qpass read a_r3
+qbias 0.001 0 0.25
+qpass reset
+perf 4 a_r1
+qpass read a_r1
+qbias default
+perf 4 a_def2
+gputimers off
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 6
+qbias default
+perf 4 g_def
+qbias 0.01 0 0.25
+perf 4 g_v0
+qbias 0.001 0 0.25
+perf 4 g_r1
+qbias default
+perf 4 g_def2
+quit

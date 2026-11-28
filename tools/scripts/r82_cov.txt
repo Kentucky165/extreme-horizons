@@ -1,0 +1,10 @@
+# R82: void cloud layer coverage per level - real columns vs sample columns vs LOD voxels (test world's End copy)
+open eh-user-30
+waitworld 200
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 8
+layercov 512 768 512 0,1,2,3,4,5,6 100 400
+quit

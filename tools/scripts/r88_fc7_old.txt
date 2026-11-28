@@ -1,0 +1,20 @@
+# R88: LOD levels against real chunks at a fresh spot (the game's chunks and exact tiles both go through the column caches)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=512
+set threads=16
+set fastVanillaColumns=false
+set exactBiomeCache=false
+set exactGeneration=true
+open eh-user-33
+waitworld 200
+rd 8
+hud off
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 52000 220 -31000 0 20
+wait 25
+waitlod 60 idle
+farcheck3d 0 8 0,1,2
+farcheck 600 6 3,4
+quit

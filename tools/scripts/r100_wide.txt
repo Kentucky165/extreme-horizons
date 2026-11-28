@@ -1,0 +1,52 @@
+# R100: the scene pull against the old depth, unzoomed, four directions from the reported spot (sea, shore, jungle): any
+# difference besides the streaks? and what it costs
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+rd 12
+hud off
+fps 60
+cmd time set 8200
+cmd gamerule advance_time false
+shaders Bliss EH test.zip
+wait 16
+waitlod 60 w
+look -135.2 -5
+scenepull 0
+wait 3
+shot v0_old
+scenepull 0.25
+wait 3
+shot v0_new
+look 180 -5
+scenepull 0
+wait 3
+shot v1_old
+scenepull 0.25
+wait 3
+shot v1_new
+look 90 -5
+scenepull 0
+wait 3
+shot v2_old
+scenepull 0.25
+wait 3
+shot v2_new
+look 0 -5
+scenepull 0
+wait 3
+shot v3_old
+scenepull 0.25
+wait 3
+shot v3_new
+look -135.2 -5.4
+scenepull 0
+perf 8 old
+scenepull 0.25
+perf 8 new
+status s
+shaders off
+quit

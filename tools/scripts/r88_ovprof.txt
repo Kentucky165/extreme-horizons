@@ -1,0 +1,22 @@
+# R88: profile of node builds over real chunks at level 2 (where the overlay is 94 % of the time)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=64
+set threads=2
+set pregen=false
+set exactGeneration=false
+open eh-user-33
+waitworld 200
+rd 8
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 -90 15
+wait 30
+nodebench 120 2 2
+jfr start
+nodebench 240 2 2
+nodebench 240 1,3 2
+jfr stop ov
+quit

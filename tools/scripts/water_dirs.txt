@@ -1,0 +1,66 @@
+# water round 2b: the reported spot, several directions, keep vs no keep (LOD floor under real water)
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd time set 6000
+cmd weather clear
+cmd gamerule advance_time false
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+wait 3
+waitlod 90 join
+wait 8
+look 19 12
+wait 3
+shot keep_19
+look 60 12
+wait 3
+shot keep_60
+look 100 12
+wait 3
+shot keep_100
+look 140 12
+wait 3
+shot keep_140
+look -30 12
+wait 3
+shot keep_m30
+look -70 12
+wait 3
+shot keep_m70
+look -110 12
+wait 3
+shot keep_m110
+look 180 12
+wait 3
+shot keep_180
+set debugNoUnderwaterKeep=true
+look 19 12
+wait 3
+shot nokeep_19
+look 60 12
+wait 3
+shot nokeep_60
+look 100 12
+wait 3
+shot nokeep_100
+look 140 12
+wait 3
+shot nokeep_140
+look -30 12
+wait 3
+shot nokeep_m30
+look -70 12
+wait 3
+shot nokeep_m70
+look -110 12
+wait 3
+shot nokeep_m110
+look 180 12
+wait 3
+shot nokeep_180
+quit

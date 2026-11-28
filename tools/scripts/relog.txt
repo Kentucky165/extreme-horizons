@@ -1,0 +1,15 @@
+# relog speed: the same spot twice in a row (run it twice); the second run should read the saved LODs
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+set lodDistanceChunks=256
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+tpground -9616 -6832 50 180 18
+wait 1
+waitlod 110 relog
+shot relog
+bgstats
+quit

@@ -1,0 +1,48 @@
+# R109: the pale line across LOD water where two LOD levels meet (the test world's lake north of the house), no shaders:
+# as drawn, levels coloured, without the LOD water; then under Bliss
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 110 2250 180 14
+wait 10
+waitlod 90 far
+shot far
+zoom 6
+waitzoom 30 z
+wait 3
+shot zoom
+set debugLevels=true
+wait 2
+shot zoom_levels
+set debugLevels=false
+nolodwater on
+wait 2
+shot zoom_nowater
+nolodwater off
+zoom 1
+wait 3
+set debugLevels=true
+wait 2
+shot far_levels
+set debugLevels=false
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+shot far_bliss
+zoom 6
+waitzoom 30 zb
+wait 3
+shot zoom_bliss
+zoom 1
+shaders off
+quit

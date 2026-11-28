@@ -1,0 +1,35 @@
+# R88 soak: fly, stop, nether, end, far overworld, quit - errors? late frames? how long does leaving take?
+set structureLayer=true
+set quality=48
+set capDetailByScreen=true
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-33
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 -90 15
+wait 8
+flybg 1 0 60 27
+perf 25 fly60
+perf 15 stop
+pregenstat overworld
+cmd execute in minecraft:the_nether run tp @s 3700 90 3700 0 10
+wait 2
+perf 20 nether
+pregenstat nether
+cmd execute in minecraft:the_end run tp @s 1500 140 300 0 10
+wait 2
+perf 20 end
+pregenstat end
+cmd execute in minecraft:overworld run tp @s -52000 260 31000 0 10
+wait 2
+perf 40 far
+pregenstat far
+status far
+quit

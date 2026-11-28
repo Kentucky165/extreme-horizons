@@ -1,0 +1,22 @@
+# plants in the LODs up close: render distance 2, so the LODs start 32 blocks out (flowers and grass at site 2)
+set pregen=false
+set exactGeneration=false
+world eh-bgfol 777 preset=bigglobe:bigglobe
+waitworld 200
+rd 2
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tpground 2950 4950 12 -90 30
+wait 60
+quadkinds
+shot near
+set plants=false
+wait 2
+shot near_off
+set plants=true
+quit

@@ -1,0 +1,22 @@
+# occlusion correctness: settled scene, on / off / on
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 75 0 0 2
+waitlod 120 boot
+wait 20
+waitlod 30 settled
+shot a_on
+set occlusionCulling=false
+wait 1
+shot b_off
+set occlusionCulling=true
+wait 1
+shot c_on
+quit

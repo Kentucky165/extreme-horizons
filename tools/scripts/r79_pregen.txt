@@ -1,0 +1,12 @@
+# R79: the real chunks around the view spot generated and settled (trees grown), saved - for the real half of r79_view5
+open eh-view
+waitworld 200
+set threads=16
+rd 4
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 69679 830 47055 292 4
+wait 3
+settle 40 250
+decorstats
+quit

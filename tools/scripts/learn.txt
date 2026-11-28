@@ -1,0 +1,20 @@
+# far field with a world gen mod: seed LOD with guessed palettes, then after exact samples taught the real ones
+world eh-test 8675309
+waitworld 120
+rd 8
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+set exactGeneration=false
+tp 0 260 0 -30 12
+waitlod 150 boot
+shot far_guessed
+set exactRadiusChunks=12
+set exactGeneration=true
+waitexact 170 learned
+waitlod 40 rebuilt
+shot far_learned
+quit

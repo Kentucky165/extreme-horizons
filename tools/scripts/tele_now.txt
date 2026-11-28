@@ -1,0 +1,38 @@
+# R67 teleport timeline (current build): teleport into a brand-new area, the view over time (q48, rd 12, the reference distance)
+set lodWaves=true
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 20
+tpbiome forest 110 90 20 0 30000 0
+detailwatch start
+wait 1
+waitlod 0.1 t1
+shot w_01
+wait 1
+waitlod 0.1 t2
+shot w_02
+wait 2
+waitlod 0.1 t4
+shot w_04
+wait 4
+waitlod 0.1 t8
+shot w_08
+wait 8
+waitlod 0.1 t16
+shot w_16
+wait 16
+waitlod 0.1 t32
+shot w_32
+detailwatch stop tele
+quit

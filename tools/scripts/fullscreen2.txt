@@ -1,0 +1,26 @@
+# the reference setup: default 854x480 window, borderless fullscreen (exclusiveFullscreen:false), F11 in a world
+world eh-test 8675309
+waitworld 90
+set exactGeneration=false
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+tp 0 110 0 0 6
+waitlod 120 boot
+wait 2
+shot a_small_window
+fullscreen
+wait 5
+shot b_fullscreen
+perf 3 fullscreen
+wait 5
+shot c_fullscreen_later
+fullscreen
+wait 4
+shot d_back
+fullscreen
+wait 4
+shot e_fullscreen_again
+quit

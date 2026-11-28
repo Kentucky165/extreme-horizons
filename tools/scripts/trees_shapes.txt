@@ -1,0 +1,17 @@
+# exact forest vs real tree blocks at the spruce site (cone trees: placed at once in the feature step, no marker) and
+# the dark oak site (cones too), seed 4242: bgshapes generates a 6x6 chunk patch 400 blocks east, waits, compares
+set pregen=false
+set exactGeneration=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+rd 8
+cmd gamemode spectator
+hud off
+fps 60
+tp 5223 250 3880 0 0
+wait 5
+bgshapes 400 6
+tp 3751 250 8168 0 0
+wait 5
+bgshapes 400 6
+quit

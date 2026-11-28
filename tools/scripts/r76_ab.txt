@@ -1,0 +1,45 @@
+# R76 A/B: screenshots (two per view: the frame-to-frame noise of the pack's TAA) + colour pass time, forest and high view, 1440p
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+wait 3
+shot forest_a
+wait 1
+shot forest_b
+stats on
+perf 4 forest
+stats off
+tp 2000 300 -740 20 15
+wait 4
+waitlod 60 high
+wait 3
+shot high_a
+wait 1
+shot high_b
+perf 4 high
+tp 2571 75 -2331 100 30
+wait 3
+waitlod 30 plants
+wait 3
+shot plants_a
+wait 1
+shot plants_b
+quit

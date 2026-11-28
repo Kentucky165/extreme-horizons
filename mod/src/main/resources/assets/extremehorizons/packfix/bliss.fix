@@ -1,0 +1,240 @@
+# R137 Bliss fixes, made by tools/packfix_gen.py from tools/bliss_eh_pack.py - do not edit by hand
+@@ fix lib/settings.glsl end-storm-off storm
+#define END_STORM_DENSTIY 1.0 //
+@@ with
+#define END_STORM_DENSTIY 0.0 //
+@@ end
+@@ fix dimensions/composite1.fsh late-opaque-depth late
+		float z0 = texture2D(depthtex0,texcoord).x;
+		float z = texture2D(depthtex1,texcoord).x;
+		float swappedDepth = z;
+
+@@ with
+		float z0 = texture2D(depthtex0,texcoord).x;
+		float z = texture2D(depthtex1,texcoord).x;
+		// Bliss Extreme Horizons Support: something opaque drawn after depthtex1 was taken (26.1: the player's model) is
+		// lit where it is, not where the world behind it is
+		if (z0 < z && texture2D(colortex2, texcoord).a <= 0.0) z = z0;
+		float swappedDepth = z;
+
+@@ end
+@@ fix dimensions/composite1.fsh contact-shadow-steps contact
+			if (calcthreshold < 0.035) Shadow = 0.0;
+			
+			SSS += 1.0/steps;
+
+@@ with
+			// Bliss Extreme Horizons Support: not the depth buffer's own steps (z * z / (near * 2^24) of view distance; four of them)
+			if (linearZ.x - linearZ.y > linearZ.x * linearZ.x * _far / (_near * 16777216.0) * 4.0) {
+				if (calcthreshold < 0.035) Shadow = 0.0;
+
+				SSS += 1.0/steps;
+			}
+
+@@ end
+@@ fix dimensions/all_solid.fsh cutout-alpha-0.5 cutout
+	#ifdef WORLD
+		if (Albedo.a > 0.1) Albedo.a = normalMat.a;
+		else Albedo.a = 0.0;
+	#endif
+
+@@ with
+	#ifdef WORLD
+		// Bliss Extreme Horizons Support: terrain cut out at 0.5 of the texture's own alpha (what the game's mipmaps are
+		// made for; Albedo.a also holds the ambient occlusion - dark corners must not be cut), the rest as it was
+		#if defined ENTITIES || defined BLOCKENTITIES || defined HAND
+		if (Albedo.a > 0.1) Albedo.a = normalMat.a;
+		#else
+		if (EH_texAlpha > 0.5) Albedo.a = normalMat.a;
+		#endif
+		else Albedo.a = 0.0;
+	#endif
+
+@@ end
+@@ fix dimensions/all_solid.fsh cutout-texture-alpha cutout
+	vec4 Albedo = texture2D_POMSwitch(texture, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM, textureLOD) * color;
+
+@@ with
+	vec4 Albedo = texture2D_POMSwitch(texture, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM, textureLOD);
+	float EH_texAlpha = Albedo.a;
+	Albedo *= color;
+
+@@ end
+@@ fix dimensions/fogBehindTranslucent_pass.fsh water-fog-1 fog
+vec4 waterVolumetrics_test(
+@@ with
+// Bliss Extreme Horizons Support (R116): the sun's share where the shadow map has nothing to say
+float EH_lmShadow = 1.0;
+vec4 waterVolumetrics_test(
+@@ end
+@@ fix dimensions/fogBehindTranslucent_pass.fsh water-fog-2 fog
+vec3 sh = vec3(1.0);
+@@ with
+vec3 sh = vec3(EH_lmShadow);
+@@ end
+@@ fix dimensions/fogBehindTranslucent_pass.fsh water-fog-3 fog
+if(z >= 1.0) lightmap.y = 0.99;
+@@ with
+if(z >= 1.0 && z0 >= 1.0) lightmap.y = 0.99 * clamp(float(eyeBrightnessSmooth.y) / 60.0, 0.0, 1.0);
+@@ end
+@@ fix dimensions/fogBehindTranslucent_pass.fsh water-fog-4 fog
+if(iswater) underwaterVlFog = waterVolumetrics_test(
+@@ with
+EH_lmShadow = min(max(lightmap.y-0.8, 0.0) * 25.0, 1.0);
+		if(iswater) underwaterVlFog = waterVolumetrics_test(
+@@ end
+@@ fix dimensions/DH_translucent.fsh lod-water-trace-start trace
+	float minZ = spos.z - 0.00025 / DH_ld(spos.z);
+	float maxZ = spos.z;
+
+@@ with
+	float minZ = spos.z - 0.00025 / DH_ld(spos.z);
+	float maxZ = spos.z;
+	vec3 EH_prev = spos;
+
+@@ end
+@@ fix dimensions/DH_translucent.fsh lod-water-trace-hit trace
+		if(sp < max(minZ, maxZ) && sp > min(minZ, maxZ)) return vec3(spos.xy/RENDER_SCALE,sp);
+
+		minZ = maxZ - biasAmount / DH_ld(spos.z);
+		maxZ += stepv.z;
+
+		spos += stepv;
+
+@@ with
+		// Bliss Extreme Horizons Support (R114): only a surface the ray really runs into
+		if(sp < max(minZ, maxZ) && sp > min(minZ, maxZ) && sampleDepth > DH_ld(EH_prev.z) * 0.97) {
+			vec3 EH_a = EH_prev, EH_b = spos;
+			float EH_db = sampleDepth;
+			for (int j = 0; j < 5; j++) {
+				vec3 EH_m = (EH_a + EH_b) * 0.5;
+				float EH_dm = sqrt(texelFetch2D(colortex12,ivec2(EH_m.xy/texelSize/4),0).a/65000.0);
+				if (EH_dm < DH_ld(EH_m.z)) { EH_b = EH_m; EH_db = EH_dm; } else { EH_a = EH_m; }
+			}
+			if (EH_db > DH_ld(EH_a.z) * 0.97) return vec3(EH_b.xy/RENDER_SCALE, invLinZ(EH_db));
+		}
+
+		minZ = maxZ - biasAmount / DH_ld(spos.z);
+		maxZ += stepv.z;
+
+		EH_prev = spos;
+		spos += stepv;
+
+@@ end
+@@ fix dimensions/DH_translucent.fsh lod-water-cave-sky cave
+Reflections_Final = mix(BackgroundReflection, Reflections.rgb, Reflections.a) * fresnel;
+@@ with
+// Bliss Extreme Horizons Support (R115): no sky in the water of a cave
+		float EH_indoors = pow(1.0-pow(1.0-min(max(lightmapCoords.y-0.6,0.0)*3.0,1.0),0.5),2.0);
+		Reflections_Final = mix(mix(FinalColor, BackgroundReflection, EH_indoors), Reflections.rgb, Reflections.a) * fresnel;
+@@ end
+@@ fix dimensions/DH_translucent.fsh lod-water-cave-sun cave
+Reflections_Final += SunReflection;
+@@ with
+Reflections_Final += SunReflection * EH_indoors;
+@@ end
+@@ fix dimensions/all_translucent.fsh water-reflects-lods-helpers reflect
+
+uniform float dhFarPlane;
+
+#include "/lib/DistantHorizons_projections.glsl"
+
+@@ with
+
+uniform float dhFarPlane;
+
+#include "/lib/DistantHorizons_projections.glsl"
+
+// ---- Bliss Extreme Horizons Support: reflections of the LOD world in real water ----
+#ifdef DISTANT_HORIZONS
+uniform float dhNearPlane;
+float EH_DH_ld(float dist) {
+	return (2.0 * dhNearPlane) / (dhFarPlane + dhNearPlane - dist * (dhFarPlane - dhNearPlane));
+}
+float EH_DH_invLinZ(float lindepth) {
+	return -((2.0 * dhNearPlane / lindepth) - dhFarPlane - dhNearPlane) / (dhFarPlane - dhNearPlane);
+}
+vec3 EH_DH_toClipSpace3(vec3 viewSpacePosition) {
+	return projMAD(dhProjection, viewSpacePosition) / -viewSpacePosition.z * 0.5 + 0.5;
+}
+vec3 EH_DH_toScreenSpace(vec3 p) {
+	vec4 iProjDiag = vec4(dhProjectionInverse[0].x, dhProjectionInverse[1].y, dhProjectionInverse[2].zw);
+	vec3 feetPlayerPos = p * 2. - 1.;
+	vec4 viewPos = iProjDiag * feetPlayerPos.xyzz + dhProjectionInverse[3];
+	return viewPos.xyz / viewPos.w;
+}
+// the DH water's ray trace (DH_translucent.fsh doScreenSpaceReflectiom), through the quarter-res DH depth
+vec3 EH_rayTraceDH(vec3 dir, vec3 position, float dither, float quality) {
+	float biasAmount = 0.001;
+	vec3 clipPosition = EH_DH_toClipSpace3(position);
+	float rayLength = ((position.z + dir.z * dhFarPlane * sqrt(3.)) > -dhNearPlane) ? (-dhNearPlane - position.z) / dir.z : dhFarPlane * sqrt(3.);
+	vec3 direction = EH_DH_toClipSpace3(position + dir * rayLength) - clipPosition;
+	vec3 maxLengths = (step(0.0, direction) - clipPosition) / direction;
+	float mult = min(min(maxLengths.x, maxLengths.y), maxLengths.z);
+	vec3 stepv = direction * mult / quality;
+	clipPosition.xy *= RENDER_SCALE;
+	stepv.xy *= RENDER_SCALE;
+	vec3 spos = clipPosition + stepv * dither;
+	spos.xy += texelSize * 0.5;
+	float minZ = spos.z - 0.00025 / EH_DH_ld(spos.z);
+	float maxZ = spos.z;
+	vec3 EH_prev = spos;
+	for (int i = 0; i <= int(quality); i++) {
+		if (spos.x < 0 || spos.x > 1 || spos.y < 0 || spos.y > 1) return vec3(1.1);
+		float sampleDepth = sqrt(texelFetch2D(colortex12, ivec2(spos.xy / texelSize / 4), 0).a / 65000.0);
+		float sp = EH_DH_invLinZ(sampleDepth);
+		// only what the first trace cannot see: pixels without real terrain (the LOD world). The quarter-res depth holds
+		// the real world too, and at this trace's tolerance (made for kilometres) every ray passing behind a near tree
+		// "hit" it: the leaves over a shore smeared down across the water under them (R103)
+		// (R114) and only a surface the ray really runs into, see DH_translucent below
+		if (sp < max(minZ, maxZ) && sp > min(minZ, maxZ) && sampleDepth > EH_DH_ld(EH_prev.z) * 0.97
+			&& texelFetch2D(depthtex1, ivec2(spos.xy / texelSize), 0).x >= 1.0) {
+			vec3 EH_a = EH_prev, EH_b = spos;
+			float EH_db = sampleDepth;
+			for (int j = 0; j < 5; j++) {
+				vec3 EH_m = (EH_a + EH_b) * 0.5;
+				float EH_dm = sqrt(texelFetch2D(colortex12, ivec2(EH_m.xy / texelSize / 4), 0).a / 65000.0);
+				if (EH_dm < EH_DH_ld(EH_m.z)) { EH_b = EH_m; EH_db = EH_dm; } else { EH_a = EH_m; }
+			}
+			if (EH_db > EH_DH_ld(EH_a.z) * 0.97) return vec3(EH_b.xy / RENDER_SCALE, EH_DH_invLinZ(EH_db));
+		}
+		minZ = maxZ - biasAmount / EH_DH_ld(spos.z);
+		maxZ += stepv.z;
+		EH_prev = spos;
+		spos += stepv;
+	}
+	return vec3(1.1);
+}
+#endif
+
+@@ end
+@@ fix dimensions/all_translucent.fsh water-reflects-lods reflect
+					if (previousPosition.x > 0.0 && previousPosition.y > 0.0 && previousPosition.x < 1.0 && previousPosition.x < 1.0) {
+						Reflections.a = 1.0; 
+						Reflections.rgb = texture2D(colortex5, previousPosition.xy).rgb * Metals;
+					}
+				}
+
+@@ with
+					if (previousPosition.x > 0.0 && previousPosition.y > 0.0 && previousPosition.x < 1.0 && previousPosition.x < 1.0) {
+						Reflections.a = 1.0; 
+						Reflections.rgb = texture2D(colortex5, previousPosition.xy).rgb * Metals;
+					}
+				}
+				#ifdef DISTANT_HORIZONS
+				else {
+					// missed the real world: the LOD world (beyond the render distance) - what Bliss' DH water reflects
+					vec3 rtDH = EH_rayTraceDH(reflectedVector, viewPos.xyz, interleaved_gradientNoise_temporal(), mix(5.0, float(SSR_STEPS), fresnel));
+					if (rtDH.z < 1.0) {
+						vec3 previousPosition = mat3(gbufferModelViewInverse) * EH_DH_toScreenSpace(rtDH) + gbufferModelViewInverse[3].xyz + cameraPosition - previousCameraPosition;
+						previousPosition = mat3(gbufferPreviousModelView) * previousPosition + gbufferPreviousModelView[3].xyz;
+						previousPosition.xy = projMAD(dhPreviousProjection, previousPosition).xy / -previousPosition.z * 0.5 + 0.5;
+						if (previousPosition.x > 0.0 && previousPosition.y > 0.0 && previousPosition.x < 1.0 && previousPosition.y < 1.0) {
+							Reflections.a = 1.0;
+							Reflections.rgb = texture2D(colortex5, previousPosition.xy).rgb * Metals;
+						}
+					}
+				}
+				#endif
+
+@@ end

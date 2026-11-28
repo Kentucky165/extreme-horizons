@@ -1,0 +1,28 @@
+# R77: flying through the Big Globe nether cavern at 30 b/s, 60 cap, 1440p: no shaders then Bliss
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+gputimers marks
+fps 60
+cmd execute in minecraft:the_nether run tp @s 321 600 -291 90 5
+wait 5
+waitlod 150 n
+waitreal 30 nreal 3
+flybg -1 0 30 25
+perf 20 fly_none
+wait 4
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+flybg 1 0 30 22
+perf 18 fly_bliss
+waitlod 0.1 after
+quit

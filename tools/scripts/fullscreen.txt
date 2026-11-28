@@ -1,0 +1,32 @@
+# fullscreen / resize: LODs must survive F11 and window resizes, vanilla path and shaderpack path
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+tp 0 110 0 0 6
+waitlod 120 boot
+wait 2
+shot a_windowed
+fullscreen
+wait 4
+shot b_fullscreen
+fullscreen
+wait 4
+shot c_windowed_again
+winsize 1600 900
+wait 4
+shot d_small
+shaders ComplementaryReimagined_r5.9.3.zip
+wait 12
+shot e_shader_small
+fullscreen
+wait 6
+shot f_shader_fullscreen
+fullscreen
+wait 5
+shot g_shader_windowed
+quit

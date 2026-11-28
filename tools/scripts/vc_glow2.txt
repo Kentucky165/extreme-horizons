@@ -1,0 +1,32 @@
+# waterfall glow, before (pack 43680a3d) and after (R115); then the open sea far away: its sky reflection must stay
+world eh-vc2 8675309
+waitworld 120
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders Bliss Extreme Horizons Support.zip
+tp 222 24 4764 0 10
+wait 70
+look 0 10
+wait 2
+shot hall_before
+look 270 10
+wait 2
+shot hall_e_before
+shaders Bliss EH R115.zip
+wait 14
+shot hall_e_after
+look 0 10
+wait 2
+shot hall_after
+tp 3500 110 -1500 200 12
+wait 55
+shot sea_after
+shaders Bliss Extreme Horizons Support.zip
+wait 14
+shot sea_before
+quit

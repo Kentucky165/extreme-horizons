@@ -1,0 +1,37 @@
+# R77: the Big Globe end under Bliss: LOD on / off, no shaders for reference; a view across islands
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 300 160 300 225 10
+wait 6
+waitlod 120 end
+waitreal 30 endreal 3
+probecol 300 300 0 400
+shot n_a
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+shot b_a
+look 225 -20
+wait 3
+shot b_up
+look 225 40
+wait 3
+shot b_down
+set enabled=false
+wait 4
+shot bn_down
+look 225 10
+wait 3
+shot bn_a
+set enabled=true
+quit

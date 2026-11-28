@@ -1,0 +1,26 @@
+# R62: do the real chunks keep up with 100 b/s flight (fresh Big Globe world, the reference settings, no shaders)?
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=64
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+set enabled=false
+shaders off
+fps 60
+cmd tp @s ~ ~60 ~ 90 15
+wait 30
+hitch start
+chunkwatch start
+jfr start
+flybg 1 0 100 30
+perf 30 fly100
+chunkwatch stop fly100
+jfr stop genprof
+hitch stop hitches
+waitlod 0.1 after
+quit

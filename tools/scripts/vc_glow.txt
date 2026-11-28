@@ -1,0 +1,28 @@
+# the bright waterfalls in a hall under the reference Bliss pack with Extreme Horizons on: what draws the glow?
+world eh-vc2 8675309
+waitworld 120
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+shaders Bliss Extreme Horizons Support.zip
+tp 222 24 4764 0 10
+wait 70
+look 0 10
+wait 2
+shot g_base
+nowater on
+wait 3
+shot g_nolodwater
+nowater off
+cavemode off
+wait 3
+shot g_cavemode_off
+cavemode auto
+wait 2
+cavestate
+log pos
+quit

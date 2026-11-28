@@ -1,0 +1,23 @@
+# R65 cost: Bliss, the reference settings, uncapped fps, LOD shadows on vs off (standing, view loaded)
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+rd 12
+cmd gamemode spectator
+cmd time set 3000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+cmd tp @s ~ ~30 ~ 135 20
+waitlod 90 boot
+fps 260
+wait 3
+perf 12 shadows_on
+set lodShadows=false
+wait 2
+perf 12 shadows_off
+set lodShadows=true
+wait 2
+perf 12 shadows_on2
+quit

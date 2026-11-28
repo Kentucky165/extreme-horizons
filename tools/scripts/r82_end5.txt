@@ -1,0 +1,18 @@
+# R82: void clouds - level-0 columns vs real chunks block by block
+open eh-user-30
+waitworld 200
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+fps 60
+shaders off
+cmd gamemode spectator
+cmd execute in minecraft:the_end run tp @s 1000 300 1000 0 0
+wait 15
+tpground 1000 1000 2 90 -30
+wait 10
+chunkcmp -13 0 2
+chunkcmp -15 15 2
+quit

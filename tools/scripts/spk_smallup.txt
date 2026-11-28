@@ -1,0 +1,17 @@
+# flying stutter variant: smallup (Complementary)
+set uploadKiBPerFrame=512
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders ComplementaryReimagined_r5.9.3.zip
+tp 0 200 0 90 15
+waitlod 120 boot
+wait 2
+flybg 1 0 60 22
+perf 20 fly60
+quit

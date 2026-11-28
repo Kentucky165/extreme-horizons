@@ -1,0 +1,38 @@
+#version 450 core
+// R128: one dispatch for all regions of qcull / qcull2 (forty-two indirect dispatches cost ~1 ms a pass): the number of
+// workgroups (four commands each) over every region, and where each region's start (args[4 + region])
+layout(local_size_x = 1) in;
+layout(std430, binding = 23) readonly buffer EhCounters { uint counters[]; };
+layout(std430, binding = 30) writeonly buffer EhDispatch { uint args[]; };
+uniform uint uRegions;
+uniform uint uCap;
+layout(std430, binding = 36) buffer EhProbe { vec4 eh_probe[]; };
+#include jitter.glsl
+void main() {
+	eh_probe[0] = eh_jitterOf();
+	// block 0: every region (qcull2.comp); night 2: block 64 the opaque and masked regions, block 128 the water ones
+	// (qcull.comp's two variants - a region the block leaves out has no workgroups there)
+	uint total = 0u, totalO = 0u, totalW = 0u;
+	for (uint r = 0u; r < uRegions; r++) {
+		uint n = (min(counters[r], uCap) + 3u) / 4u;
+		bool w = r % 3u == 2u;
+		args[4u + r] = total;
+		args[68u + r] = totalO;
+		args[132u + r] = totalW;
+		total += n;
+		totalO += w ? 0u : n;
+		totalW += w ? n : 0u;
+	}
+	args[4u + uRegions] = total;
+	args[0] = total;
+	args[1] = 1u;
+	args[2] = 1u;
+	args[68u + uRegions] = totalO;
+	args[64] = totalO;
+	args[65] = 1u;
+	args[66] = 1u;
+	args[132u + uRegions] = totalW;
+	args[128] = totalW;
+	args[129] = 1u;
+	args[130] = 1u;
+}

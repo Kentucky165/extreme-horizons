@@ -1,0 +1,10 @@
+# R113: tall water side faces around the dark wall in the zoomed ocean shot (the state the last r113 run left)
+set saveLods=false
+open eh-user-40
+waitworld 200
+rd 4
+cmd gamemode spectator
+cmd tp @s 2150 190 2552 0 24
+wait 8
+waterquads 2274 3388 200 0,1,2 6
+quit

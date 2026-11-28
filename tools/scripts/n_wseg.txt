@@ -1,0 +1,35 @@
+# R128: LOD water fragments vs pixels on screen (Bliss, y 230 over the test world's land, and over the sea)
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=131072
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 60 warm
+wait 3
+gputimers on
+segstats translucentStart dhWater
+wait 3
+segstats print water_land
+segstats dhPrepass dhColor
+wait 3
+segstats print color_land
+nowater on
+wait 3
+shot nowater
+nowater off
+wait 2
+shot water
+gputimers off
+quit

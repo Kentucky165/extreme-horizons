@@ -1,0 +1,33 @@
+# R89: Bliss with the new shaders (mask lookup by face, chorus stems): overworld then the End
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 180 0 -45 15
+wait 6
+waitlod 60 ow
+shot ow_plain
+shaders Bliss Extreme Horizons Support.zip
+wait 12
+shot ow_bliss
+perf 8 ow_bliss
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 8
+waitlod 90 end
+wait 3
+shot end_bliss
+perf 8 end_bliss
+cmd execute in minecraft:the_end run tp @s 1106 78 1013 120 5
+wait 5
+shot end_bliss_chorus
+shaders off
+wait 5
+shot end_plain_chorus
+quit

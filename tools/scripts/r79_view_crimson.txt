@@ -1,0 +1,66 @@
+# R79: what the player sees - a fresh crimson cavern with the reference settings (detail 48, rd 12, 1440p, no shaders).
+# LOD timeline (time until the detail is there: shots + status at 15 / 40 / 90 s), the LOD pixels (magenta), then the
+# same two views with real chunks out to rd 20 and the LOD view's fog held, the pixels still LOD there (realmask).
+# analysis: python -I tools/viewcmp.py <result dir> a b t15a:a t40a:a t15b:b t40b:b
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+rd 12
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s -826 200 551 0 0
+wait 3
+tpcavern crimson_forest 26000 -9000 90 6
+wait 15
+status t15
+shot t15a_lod
+look -90 6
+wait 2
+shot t15b_lod
+look 90 6
+wait 23
+status t40
+shot t40a_lod
+look -90 6
+wait 2
+shot t40b_lod
+look 90 6
+wait 48
+status t90
+shot a_lod
+magenta on
+wait 2
+shot a_mask
+magenta off
+look -90 6
+wait 2
+shot b_lod
+magenta on
+wait 2
+shot b_mask
+magenta off
+look 90 6
+foghold on
+wait 1
+rd 20
+waitreal 90 real 3
+magenta on
+wait 2
+shot a_realmask
+look -90 6
+wait 2
+shot b_realmask
+magenta off
+set enabled=false
+wait 3
+shot b_real
+look 90 6
+wait 2
+shot a_real
+status end
+quit

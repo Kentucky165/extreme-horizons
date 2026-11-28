@@ -1,0 +1,30 @@
+# R128: 4 minutes of Bliss flight (final build), render-thread stacks in frames > 28 ms
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+winsize 2560 1440
+shaders Bliss Extreme Horizons Support.zip
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds on
+cmd execute in minecraft:overworld run tp @s 4093 200 6408 153 15
+fps 60
+waitlod 30 warm
+flybg -0.454 -0.891 40 52
+hitch start 28
+perf 50 m1
+flybg 0.891 -0.454 40 52
+perf 50 m2
+flybg 0.454 0.891 40 52
+perf 50 m3
+flybg -0.891 0.454 40 52
+perf 50 m4
+hitch stop hitches_soak
+quit

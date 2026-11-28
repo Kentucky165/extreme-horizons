@@ -1,0 +1,15 @@
+# Big Globe foliage: real generated chunks vs the foliage pass (new world: chunks generated with EH's random order)
+set pregen=false
+set exactGeneration=false
+set plants=false
+world eh-bgfol 777 preset=bigglobe:bigglobe
+waitworld 200
+rd 6
+cmd gamemode spectator
+tp 1150 200 7330 -90 10
+wait 5
+foliagereal 6
+tp 3000 200 5000 -90 10
+wait 5
+foliagereal 6
+quit

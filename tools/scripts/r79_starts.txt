@@ -1,0 +1,10 @@
+# R79: structure starts at the missing geode (17382 220 25876): the LODs' lookup vs Big Globe's
+open eh-user-28
+waitworld 200
+rd 4
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:the_nether run tp @s 17270 200 25943 0 0
+wait 10
+startsat 17382 25876
+quit

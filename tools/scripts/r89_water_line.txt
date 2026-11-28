@@ -1,0 +1,30 @@
+# R89: the 1-pixel line along the edge of the real chunks on water: who draws it? (normal, no LOD water)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-34
+waitworld 200
+rd 12
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 544.5 87 512.5 0 12
+wait 8
+waitlod 90 ocean
+wait 8
+shot w_normal
+nolodwater on
+wait 1
+shot w_nolodwater
+nolodwater off
+cmd execute in minecraft:overworld run tp @s 544.37 87.21 512.83 3 12.4
+wait 3
+shot w_normal2
+nolodwater on
+wait 1
+shot w_nolodwater2
+nolodwater off
+quit

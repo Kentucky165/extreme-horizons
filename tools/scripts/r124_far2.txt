@@ -1,0 +1,29 @@
+# R124 / R123 after the fixes: LOD distance 128000 chunks from y 100,000 over test world eh-user-46, no shaderpack
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=128000
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds off
+fps 260
+tp 4093 100000 6408 153 55
+waitlod 150 d128k
+shot d128k_55
+perf 6 d128k
+look 153 89
+wait 2
+shot d128k_down
+look 153 20
+wait 2
+shot d128k_20
+quit

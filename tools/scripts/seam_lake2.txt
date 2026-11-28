@@ -1,0 +1,31 @@
+# lake seam: LODs first (small LOD distance so the queue drains), then real chunks over the same view
+world eh-bgseam 13579 preset=bigglobe:bigglobe
+waitworld 200
+set lodDistanceChunks=48
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+cmd gamerule mob_spawning false
+cmd kill @e[type=!player]
+hud off
+shaders off
+fps 60
+rd 5
+tpground -9616 -6832 50 180 18
+wait 3
+waitlod 80 lod
+bgstats
+wait 3
+shot lake_lod
+set debugLevels=true
+wait 2
+shot lake_levels
+set debugLevels=false
+rd 20
+wait 3
+waitreal 110 real_lake 5
+wait 5
+shot lake_real
+bgstats
+quit

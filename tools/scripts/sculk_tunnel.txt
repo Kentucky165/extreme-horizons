@@ -1,0 +1,39 @@
+# deep-dark-like: sculk blocks at the closed end of a 20-block roofed tunnel (no sky light there), far from the origin
+# like the test world. LOD: from 270 blocks, zoomed; real: from inside the tunnel. Bliss + vanilla.
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 18000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6198 210 -7390 0 20
+wait 12
+cmd fill -6202 199 -7380 -6194 203 -7359 minecraft:deepslate hollow
+cmd fill -6202 203 -7380 -6194 203 -7359 minecraft:deepslate
+cmd fill -6201 199 -7379 -6195 199 -7360 minecraft:sculk
+cmd fill -6201 200 -7380 -6195 202 -7380 minecraft:air
+cmd setblock -6200 200 -7360 minecraft:sculk_sensor
+cmd setblock -6198 200 -7360 minecraft:sculk_shrieker[can_summon=true]
+cmd setblock -6196 200 -7360 minecraft:sculk_catalyst
+cmd setblock -6200 201 -7360 minecraft:sculk_shrieker
+cmd setblock -6196 201 -7360 minecraft:calibrated_sculk_sensor
+wait 14
+tp -6198.5 201.6 -7369 0 8
+wait 8
+shot real
+shaders off
+wait 6
+shot real_v
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6198.5 201.6 -7630 0 0.3
+zoom 30
+wait 25
+shot lod
+shaders off
+wait 6
+shot lod_v
+quit

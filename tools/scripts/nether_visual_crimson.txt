@@ -1,0 +1,30 @@
+# R78g: crimson forest + fortress patch (settled), seen from a cavern 200 blocks west: LOD (rd 8) vs real (rd 20), no shaders
+open eh-user-28
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=48
+set capDetailByScreen=true
+set threads=16
+rd 8
+hud off
+shaders off
+fps 60
+cmd gamemode spectator
+tpair -20600 15216 690 840 -90 8
+wait 5
+waitlod 150 n
+wait 20
+shot lod
+set debugLevels=true
+wait 2
+shot lod_lv
+set debugLevels=false
+decorstats
+rd 20
+waitreal 90 real 3
+wait 5
+set enabled=false
+wait 3
+shot real
+quit

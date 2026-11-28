@@ -1,0 +1,64 @@
+# R95: the light under the End's islands in seed LODs (no stored chunks): numbers against the real chunks, then the same
+# views before / now at the peak of an End flash (the sky light only shows then), and as light levels (green = sky light)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set exactGeneration=false
+set pregen=false
+set saveLods=false
+set ingestChunks=false
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 8
+shadegrid 3
+shadecheck 2
+shadegrid 2
+shadecheck 2
+islandlight old
+relod
+cmd execute in minecraft:the_end run tp @s 1250 -40 1010 -90 -30
+wait 4
+waitlod 60 old
+waitflash 0.92 40
+shot low_old_flash
+islandlight new
+relod
+wait 3
+waitlod 60 new
+waitflash 0.92 40
+shot low_new_flash
+debuglight on
+wait 1
+shot low_new_light
+debuglight off
+cmd execute in minecraft:the_end run tp @s 1106 152 1013 -110.8 24
+wait 3
+waitlod 60 top
+zoom 4
+waitzoom 25 z
+waitflash 0.92 40
+shot top_new_4x_flash
+debuglight on
+wait 1
+shot top_new_4x_light
+debuglight off
+zoom 1
+islandlight old
+relod
+wait 3
+waitlod 60 top2
+zoom 4
+waitzoom 25 z2
+waitflash 0.92 40
+shot top_old_4x_flash
+zoom 1
+status s
+quit

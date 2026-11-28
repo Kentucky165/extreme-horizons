@@ -1,0 +1,43 @@
+# R86 far views: the far village shot again (posts in the sea?) with what the layer has under them
+set quality=48
+set lodDistanceChunks=1024
+set threads=16
+open eh-user-33
+waitworld 200
+rd 4
+hud off
+clouds off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 0 0
+wait 3
+waitlod 40 mid
+lookstruct villages 4000 9000 3
+zoom 10
+waitzoom 40 z10
+wait 2
+shot c_far_village_10x
+structpick -0.0643 0.0427 3
+structpick 0.1176 0.1713 3
+structpick 0.0818 -0.0179 3 70
+zoom 1
+wait 1
+lookstruct pillager 3000 12000 4
+zoom 12
+waitzoom 40 z12
+wait 2
+shot d_outpost_12x
+zoom 1
+wait 1
+lookstruct mansion 0 30000 5
+zoom 12
+waitzoom 40 zm
+wait 2
+shot e_mansion_12x
+zoom 1
+stamps
+quit

@@ -1,0 +1,45 @@
+# R128: plain path second-pass water with depth bounds on/off: uncapped fps moving (spin) and pixels
+set structureLayer=true
+set quality=64
+set lodDistanceChunks=8192
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds on
+cmd execute in minecraft:overworld run tp @s 2093 230 2408 153 15
+fps 260
+waitlod 90 warm
+wait 3
+spin 20 40
+gputimers on
+depthbounds on
+perf 4 on1
+depthbounds off
+perf 4 off1
+depthbounds on
+perf 4 on2
+depthbounds off
+perf 4 off2
+gputimers off
+depthbounds on
+cmd execute in minecraft:overworld run tp @s 4093.18 146.78 6408.47 153 12
+wait 10
+depthbounds off
+wait 2
+shot o_off1
+depthbounds on
+wait 2
+shot o_on
+depthbounds off
+wait 2
+shot o_off2
+depthbounds on
+quit

@@ -1,0 +1,33 @@
+# occlusion correctness after the exact-texel HiZ lookup: two views, on / off / on, plus perf
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+tp 0 75 0 0 2
+waitlod 120 boot
+wait 20
+waitlod 30 settled
+shot a_on
+set occlusionCulling=false
+wait 1
+shot b_off
+set occlusionCulling=true
+wait 1
+shot c_on
+perf 5 low_occl
+look 140 4
+wait 3
+waitlod 30 v2
+shot d_on
+set occlusionCulling=false
+wait 1
+shot e_off
+set occlusionCulling=true
+wait 1
+shot f_on
+quit

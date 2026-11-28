@@ -1,0 +1,24 @@
+# R122 sanity: the reference Bliss pack and Complementary still get their LOD programs as before; a picture of each
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+tp 4093 190 6408 333 25
+wait 30
+shot bliss
+shaders ComplementaryReimagined_r5.9.3.zip
+wait 18
+shot compl
+shaders Mellow v3.5.zip
+wait 16
+shot mellow
+quit

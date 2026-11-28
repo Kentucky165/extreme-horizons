@@ -1,0 +1,122 @@
+#version 450 core
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_ballot : require
+// R128 per-quad cull: after cull.comp wrote one indirect command per run of a section's camera-facing face groups, each
+// command's quads are tested one by one - outside the frustum, facing away (opaque faces only: the rasterizer culls
+// those anyway), hidden behind last frame's nearest opaque surfaces (cull.comp's own occlusion test, per quad) - and
+// the ones kept are written in order into the quad list, the command rewritten in place to draw them from there (base
+// instance + MAX_SLOTS: the vertex stage reads its quad from the list). The ones left out are one bit each, a word per
+// 32 quads after the command's list range: the second pass (qcull2.comp) tests them against this frame's own pyramid.
+// A command that does not fit is left as it was. One subgroup (32 threads) per command.
+// From the reference spot ~88% of the quads the section cull keeps lie behind nearer terrain: their vertices and triangle
+// setup were most of the LOD colour pass.
+// four subgroups per workgroup, one command each (one 32-wide workgroup per command kept half the warps an SM can hold)
+layout(local_size_x = 128) in;
+
+#include common.glsl
+
+layout(std430, binding = 22) buffer EhCommands { uint cmds[]; };
+layout(std430, binding = 23) buffer EhCounters { uint counters[]; };
+layout(std430, binding = 24) readonly buffer EhQuads { uvec2 quads[]; };
+layout(std430, binding = 29) writeonly buffer EhQuadList { uint qlist[]; };
+// per command: how many quads it had and its first one (the second pass re-tests the left-out ones)
+layout(std430, binding = 31) writeonly buffer EhQuadCount { uint qcount[]; };
+
+// the regions' first workgroups (qargs.comp: args[4 + region]), uRegions of them
+layout(std430, binding = 30) readonly buffer EhDispatch { uint args[]; };
+uniform uint uRegions;
+// night 2: which argument block of qargs.comp this dispatch reads (0 all, 64 opaque + masked, 128 water)
+uniform uint uArgsBase;
+uniform uint uCap;
+uniform uint uListCap;
+uniform uint uMaxSlots;
+uniform ivec3 uCamBlock;
+uniform vec3 uCamFrac;
+// R135: floating islands are drawn flattened to this height (camera-relative; 1e30 = none): the boxes tested here too,
+// or the culls left out faces they thought were up in the sky (a level's islands a quarter as dense as the next one's)
+uniform float uYTopRel;
+uniform vec4 uPlanes[6];
+// harness statistics (counter 52): off, no same-address atomic per command
+uniform int uStats;
+
+#include hiz.glsl
+#include qbox.glsl
+
+void main() {
+	// this workgroup's region: the last one starting at or before it
+	uint g = gl_WorkGroupID.x;
+	// (night 2: binary search over the prefix sums - the same region as the scan, 6 steps instead of 47)
+	uint uRegion = 0u, rHi = uRegions - 1u;
+	while (uRegion < rHi) {
+		uint mid = (uRegion + rHi + 1u) >> 1u;
+		if (args[uArgsBase + 4u + mid] <= g) {
+			uRegion = mid;
+		} else {
+			rHi = mid - 1u;
+		}
+	}
+	uint ci = (g - args[uArgsBase + 4u + uRegion]) * 4u + gl_SubgroupID;
+	if (ci >= min(counters[uRegion], uCap)) {
+		return;
+	}
+	// water: no facing test (not sure every path draws it one-sided), a voxel of margin (its surface moves)
+	bool water = uRegion % 3u == 2u;
+	uint o = (uRegion * uCap + ci) * 5u;
+	uint count = cmds[o] / 6u, first = cmds[o + 3u] / 4u, slot = cmds[o + 4u];
+	if (count == 0u || slot >= uMaxSlots) {
+		return;
+	}
+	// the list's room for this command: as many entries as it has quads (the kept ones from the start, the second
+	// pass's after them), then a word of left-out bits per 32 quads
+	uint words = (count + 31u) >> 5u;
+	uint start = 0u;
+	if (subgroupElect()) {
+		start = atomicAdd(counters[51], count + words);
+	}
+	start = subgroupBroadcastFirst(start);
+	if (start + count + words > uListCap) {
+		return; // no room: drawn as before
+	}
+	Section s = sections[slot];
+	uint level = uint(s.origin.w) & 15u;
+	float vox = float(1u << level);
+	vec3 org = vec3(s.origin.xyz - uCamBlock) - uCamFrac;
+	vec2 jit = eh_jitter();
+	// night 2: a section wholly in the view needs no frustum test per quad; the next 32 quads are loaded while the
+	// current ones are tested (the pass waited on its loads)
+	bool inside = (uQDebug & 1) == 0 && eh_sectionInside(org, vox, vox >= 128.0 ? uYTopRel : 1e30);
+	uint kept = 0u;
+	uvec2 cur = gl_SubgroupInvocationID < count ? quads[first + gl_SubgroupInvocationID] : uvec2(0u);
+	for (uint base = 0u; base < count; base += 32u) {
+		uint i = base + gl_SubgroupInvocationID;
+		uvec2 q = cur;
+		cur = i + 32u < count ? quads[first + i + 32u] : uvec2(0u);
+		int t = i < count ? eh_quadTest(q, org, vox, water, jit, false, inside) : 2;
+		bool keep = t == 1;
+		uvec4 kb = subgroupBallot(keep);
+		uvec4 db = subgroupBallot(t == 0);
+		if (keep) {
+			qlist[start + kept + subgroupBallotExclusiveBitCount(kb)] = first + i;
+		}
+		if (subgroupElect()) {
+			// the hidden ones for the second pass (not the ones outside the view or drawing nothing)
+			qlist[start + count + (base >> 5u)] = db.x;
+		}
+		kept += subgroupBallotBitCount(kb);
+	}
+	if (subgroupElect()) {
+		qcount[(uRegion * uCap + ci) * 2u] = count;
+		qcount[(uRegion * uCap + ci) * 2u + 1u] = first;
+		cmds[o] = kept * 6u;
+		cmds[o + 3u] = start * 4u;
+		cmds[o + 4u] = slot + uMaxSlots;
+		if (uStats != 0) {
+			atomicAdd(counters[52], count - kept);
+			// night 2 stats: commands rewritten, and how many of them draw nothing in the first pass
+			atomicAdd(counters[55], 1u);
+			if (kept == 0u) {
+				atomicAdd(counters[54], 1u);
+			}
+		}
+	}
+}

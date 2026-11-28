@@ -1,0 +1,32 @@
+# R67: LOD detail + real chunks while flying 40 b/s 60 blocks over the ground (fresh Big Globe world, the reference settings, Bliss); lodMovingThreads=3
+world eh-test 8675309 preset=bigglobe:bigglobe
+waitworld 200
+set quality=48
+set threads=16
+set lodMovingThreads=3
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+cmd tp @s ~ ~80 ~ 90 15
+wait 30
+waitlod 0.1 before
+hitch start
+chunkwatch start
+detailwatch start
+flyground 1 0 40 40 60
+perf 40 fly
+detailwatch stop fly
+chunkwatch stop fly
+hitch stop hitches
+neardiag 512
+cavestate
+detailwatch start
+perf 10 stand
+detailwatch stop stand10
+waitlod 0.1 after
+quit

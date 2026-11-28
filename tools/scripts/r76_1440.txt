@@ -1,0 +1,34 @@
+# R76 at the reference resolution: a 2560x1440 window (partly off screen) - does the framebuffer follow?
+# forest view + high view, the reference settings (cap on: detail 64 -> ~44 at 1440p FOV 90)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 260
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+perf 6 forest_view
+tp 2000 300 -740 20 15
+wait 4
+waitlod 60 high
+perf 6 high_view
+fps 70
+tp 2571 60 -2331 100 18
+wait 3
+flybg 0 1 40 30
+perf 25 forest_fly70
+quit

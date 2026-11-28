@@ -1,0 +1,16 @@
+# water at the edge of the loaded area: no side walls showing over the LOD ocean
+world eh-test 8675309
+waitworld 120
+rd 14
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+clouds off
+set exactGeneration=false
+tp 0 230 0 -30 30
+waitlod 150 boot
+wait 30
+shot edge_hi
+quit

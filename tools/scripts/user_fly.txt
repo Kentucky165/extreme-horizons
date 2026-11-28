@@ -1,0 +1,27 @@
+# the test world copy, Bliss, the reference settings: warm surface join, then 40 b/s over its terrain, then standing
+open eh-user-bg
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+hud off
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+tpground -5850 -7250 60 90 15
+wait 2
+waitlod 40 surface
+hitch start
+chunkwatch start
+detailwatch start
+flyground 1 0 40 40 60
+perf 40 fly
+detailwatch stop fly
+chunkwatch stop fly
+hitch stop hitches
+detailwatch start
+perf 10 stand
+detailwatch stop stand
+quit

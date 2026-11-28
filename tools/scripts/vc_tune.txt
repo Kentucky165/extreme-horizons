@@ -1,0 +1,15 @@
+# tuning the mix: 6 km2 at 2-block resolution on land, and 16 km2 at 4 (the huge ones are rare)
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+cmd gamemode spectator
+hud off
+cavegrid w1 -3840 3968 4096 4 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid t1 -3824 5216 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid t2 -528 4416 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid t3 752 304 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid t4 6560 544 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid t5 -6368 -1008 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+cavegrid t6 -1968 6672 1024 2 vastcaverns:strength vastcaverns:t_p vastcaverns:land
+quit

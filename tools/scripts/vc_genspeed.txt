@@ -1,0 +1,20 @@
+# world generation speed: time for the full view (rd 12) to load at four fresh places over land (Extreme Horizons off)
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+tp -3300 140 5700 0 0
+waitreal 120 land1
+tp -16 140 4900 0 0
+wait 3
+waitreal 120 land2
+tp 7000 140 1000 0 0
+wait 3
+waitreal 120 land3
+tp -1500 140 7200 0 0
+wait 3
+waitreal 120 land4
+quit

@@ -1,0 +1,12 @@
+# R79: the coarse model's exact parts (spire rolls, magma crust rule) against the exact decoration, 8 x 8 chunks
+open eh-user-28
+waitworld 200
+set threads=16
+rd 4
+hud off
+cmd gamemode spectator
+set enabled=false
+cmd execute in minecraft:the_nether run tp @s -826 97 551 0 0
+wait 5
+spirecheck 8
+quit

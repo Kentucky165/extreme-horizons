@@ -1,0 +1,42 @@
+# nether (Big Globe test world copy): the column under the player, real chunks only vs LODs, cave modes forced, quad kinds
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 321 90 -291 0 10
+wait 10
+waitlod 120 nether
+waitreal 30 netherreal 3
+probecol 321 -291 -128 600
+probecol 600 -291 -128 600
+probecol 321 0 -128 600
+quadkinds
+shot lod_s
+look 0 45
+wait 2
+shot lod_down
+set enabled=false
+wait 3
+shot real_down
+look 0 10
+wait 2
+shot real_s
+set enabled=true
+wait 3
+cavemode off
+wait 2
+shot cave0_s
+cavemode deep
+wait 2
+shot cave2_s
+cavemode auto
+quit

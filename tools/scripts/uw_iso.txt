@@ -1,0 +1,29 @@
+# isolate the sky-through-waterfall at the reported spot: cave mode variants, then the overlay path
+open eh-user-bg
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+hud off
+gputimers off
+fps 60
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+tp -6196.3 -113.8 -7361.0 180 7.5
+wait 20
+shot iso_auto
+cavemode off
+wait 2
+shot iso_cavemodeoff
+cavemode on
+wait 2
+shot iso_cavemodeon
+cavemode auto
+set shaderIntegration=false
+wait 4
+shot iso_overlay
+set shaderIntegration=true
+set debugNoCoverage=true
+wait 3
+shot iso_nocov
+quit

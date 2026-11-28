@@ -1,0 +1,43 @@
+# R111 cost: the same views as r111_ao with meshes built without ambient occlusion edges
+ao nomesh
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 6000
+cmd tp @s 112 100 1919 180 30
+wait 12
+cmd tp @s 112 110 2250 180 8
+wait 8
+waitlod 120 far
+zoom 6
+waitzoom 40 z
+wait 3
+perf 6 zoom_ao
+wait 2
+zoom 1
+wait 12
+wait 2
+wait 2
+cmd tp @s 112 110 2250 180 8
+wait 8
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+zoom 6
+waitzoom 40 zb
+wait 3
+perf 6 zoom_bliss
+zoom 1
+wait 2
+perf 6 bliss
+shaders off
+status s
+quit

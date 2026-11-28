@@ -1,0 +1,26 @@
+# the reference setup (no shaders, 60 fps cap, rd 12): vanilla limiter vs precise limiter, 30 b/s flight
+world eh-test 8675309
+waitworld 90
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+tp 0 200 0 90 15
+waitlod 100 boot
+set preciseFrameLimiter=false
+flybg 1 0 30 26
+perf 25 vanilla
+set preciseFrameLimiter=true
+flybg 0 1 30 26
+perf 25 precise
+set preciseFrameLimiter=false
+flybg -1 0 30 26
+perf 25 vanilla2
+set preciseFrameLimiter=true
+flybg 0 -1 30 26
+perf 25 precise2
+quit

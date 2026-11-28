@@ -1,0 +1,19 @@
+# R118: test world eh-user-46 from the reported spot (4093 147 6408, looking down over the snowy plain), no
+# shaderpack: do the far LODs get their bare patches with time?
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+tp 4093.18 146.78 6408.47 153 43
+wait 8
+shot snow_t8
+wait 50
+shot snow_t60
+wait 50
+shot snow_t110
+quit

@@ -1,0 +1,237 @@
+# R130: LOD depth along the middle column across the LOD water strip past the real water (big sea, looking east, pitch 0): the LOD water height
+set enabled=true
+set lodDistanceChunks=8192
+set lodDistanceRoofChunks=16384
+set quality=64
+set threads=16
+set seedGeneration=true
+set exactGeneration=true
+set exactRadiusChunks=0
+set exactThreads=8
+set cpuThreads=0
+set framePacing=1
+set gpuPacedClock=true
+set parallelChunkCompression=true
+set debugChunkPackCheck=false
+set pregen=true
+set pregenRadiusChunks=32
+set pregenBigGlobe=false
+set sodiumFenceFix=true
+set vanillaFenceFix=true
+set threadPriorities=true
+set nvidiaSyncSubmission=true
+set lightSnapshots=true
+set frameWorkBudgetMs=5.0
+set lightOffThread=true
+set lightWorkerBudgetMs=8.0
+set shaderSinglePass=true
+set batchedUploads=true
+set shaderWaterPrepass=true
+set shaderFadeTemporal=true
+set capDetailByScreen=true
+set ticketPace=true
+set packetBudgetMs=3.0
+set tickPacketBudgetMs=0.0
+set lightTaskBudgetMs=2.0
+set lightCheckBudgetMs=1.5
+set bigGlobeThreads=-1
+set chunkLoadingThrottle=4
+set lodMovingThreads=-1
+set lodReserveThreads=-1
+set lodNearBlocks=1536
+set forestThreads=-1
+set genOrder=true
+set parallelSteps=true
+set lodShadows=true
+set lodShadowFallback=true
+set shadowBuilds=true
+set lodFade=true
+set lodBand=true
+set lodWaves=true
+set incrementalDraw=true
+set fastMesh=true
+set lodBandParams=true
+set lodRealOnly=true
+set debugStructureCacheCheck=false
+set forestResort=true
+set nearLakesFlying=true
+set debugDrawCheck=false
+set bigGlobeTints=true
+set bigGlobeExactTrees=true
+set growthBudgetMs=4.0
+set tintStep=16
+set canopyDither=false
+set pregenStill=8
+set pregenMoving=4
+set pregenLoading=1
+set cpuAdaptive=true
+set pregenHoldTickets=true
+set exactSkipBand=true
+set fastVanillaNoise=true
+set overlayCoarseColumns=true
+set overlaySkyRows=true
+set fastVanillaColumns=true
+set exactBiomeCache=true
+set preciseFrameLimiter=true
+set saveLods=true
+set coverageFallbackMs=1500
+set debugNoCoverage=false
+set debugNoUnderwaterKeep=false
+set structureRadiusChunks=192
+set structureLayer=true
+set structureMaxLevel=5
+set ingestChunks=true
+set trees=true
+set exactTrees=true
+set exactTreeChunks=64
+set raggedRings=true
+set plants=true
+set bigGlobeCaveLevels=3
+set bigGlobeStructureTerrain=true
+set bigGlobeRockLayers=true
+set bigGlobeNetherDecoration=true
+set bigGlobeNetherFarDecoration=true
+set bigGlobeNetherExactL1=true
+set bigGlobeLazyExactL1=true
+set bigGlobeLazyDecorL0=true
+set bigGlobeLazyDecorL0Blocks=256
+set bigGlobeExactForestBlocks=768
+set bigGlobeDirectDeps=true
+set lodBlockLight=true
+set lodAo=true
+set bigGlobeEarlyTrees=true
+set caveBackstop=true
+set fallbackLevel=3
+set textures=true
+set fog=true
+set caveDarkness=false
+set fogStart=0.55
+set uploadKiBPerFrame=1024
+set disableChunkFade=true
+set handoverFadeMs=750
+set shaderIntegration=true
+set shaderDepthPrepass=true
+set shaderCoverage=0.4
+set occlusionCulling=true
+set zoomDetail=true
+set quadCulling=true
+set deferDrawSet=true
+set deferUploads=false
+set renderPriority=7
+set flushGapUs=300
+set flushPoints=32
+set debugLevels=false
+set debugCompareIngest=false
+set debugFreeze=false
+set debugFreeze=false
+winsize 2560 1440
+shaders Bliss Extreme Horizons Support.zip
+open eh-user-51
+waitworld 200
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd time set 7800
+cmd execute in minecraft:overworld run tp @s 200 72 -150 270 0
+waitlod 60 warm
+wait 8
+depthprobe h72 0 -90
+depthprobe h72 0 -88
+depthprobe h72 0 -86
+depthprobe h72 0 -84
+depthprobe h72 0 -82
+depthprobe h72 0 -80
+depthprobe h72 0 -78
+depthprobe h72 0 -76
+depthprobe h72 0 -74
+depthprobe h72 0 -72
+depthprobe h72 0 -70
+depthprobe h72 0 -68
+depthprobe h72 0 -66
+depthprobe h72 0 -64
+depthprobe h72 0 -62
+depthprobe h72 0 -60
+depthprobe h72 0 -58
+depthprobe h72 0 -56
+depthprobe h72 0 -54
+depthprobe h72 0 -52
+depthprobe h72 0 -50
+depthprobe h72 0 -48
+depthprobe h72 0 -46
+depthprobe h72 0 -44
+depthprobe h72 0 -42
+depthprobe h72 0 -40
+depthprobe h72 0 -38
+depthprobe h72 0 -36
+depthprobe h72 0 -34
+depthprobe h72 0 -32
+depthprobe h72 0 -30
+depthprobe h72 0 -28
+depthprobe h72 0 -26
+depthprobe h72 0 -24
+depthprobe h72 0 -22
+depthprobe h72 0 -20
+depthprobe h72 0 -18
+depthprobe h72 0 -16
+depthprobe h72 0 -14
+cmd execute in minecraft:overworld run tp @s 200 66.5 -150 270 0
+wait 4
+depthprobe h665 0 -60
+depthprobe h665 0 -59
+depthprobe h665 0 -58
+depthprobe h665 0 -57
+depthprobe h665 0 -56
+depthprobe h665 0 -55
+depthprobe h665 0 -54
+depthprobe h665 0 -53
+depthprobe h665 0 -52
+depthprobe h665 0 -51
+depthprobe h665 0 -50
+depthprobe h665 0 -49
+depthprobe h665 0 -48
+depthprobe h665 0 -47
+depthprobe h665 0 -46
+depthprobe h665 0 -45
+depthprobe h665 0 -44
+depthprobe h665 0 -43
+depthprobe h665 0 -42
+depthprobe h665 0 -41
+depthprobe h665 0 -40
+depthprobe h665 0 -39
+depthprobe h665 0 -38
+depthprobe h665 0 -37
+depthprobe h665 0 -36
+depthprobe h665 0 -35
+depthprobe h665 0 -34
+depthprobe h665 0 -33
+depthprobe h665 0 -32
+depthprobe h665 0 -31
+depthprobe h665 0 -30
+depthprobe h665 0 -29
+depthprobe h665 0 -28
+depthprobe h665 0 -27
+depthprobe h665 0 -26
+depthprobe h665 0 -25
+depthprobe h665 0 -24
+depthprobe h665 0 -23
+depthprobe h665 0 -22
+depthprobe h665 0 -21
+depthprobe h665 0 -20
+depthprobe h665 0 -19
+depthprobe h665 0 -18
+depthprobe h665 0 -17
+depthprobe h665 0 -16
+depthprobe h665 0 -15
+depthprobe h665 0 -14
+depthprobe h665 0 -13
+depthprobe h665 0 -12
+depthprobe h665 0 -11
+depthprobe h665 0 -10
+depthprobe h665 0 -9
+depthprobe h665 0 -8
+dhdebug 66
+wait 2
+shot probe665
+quit

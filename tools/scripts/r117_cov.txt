@@ -1,0 +1,35 @@
+# R117: under Bliss the LODs are hidden only within 0.4 of the render distance (shaderCoverage); beyond, they are drawn
+# behind the real chunks - predicted trees among the real ones. A/B at a forest's edge in test world eh-user-46,
+# the reference window size; then an elytra flight with each setting (frame times)
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-46
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders Bliss Extreme Horizons Support.zip
+fps 60
+tp 3875 125 5980 153 28
+wait 35
+shot cov04
+set shaderCoverage=1
+wait 4
+shot cov10
+set shaderCoverage=0.4
+tp 3875 150 5980 153 12
+wait 6
+flybg -0.454 -0.891 40 22
+perf 20 fly04
+set shaderCoverage=1
+wait 3
+flybg -0.454 -0.891 40 22
+perf 20 fly10
+quit

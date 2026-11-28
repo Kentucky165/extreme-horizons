@@ -1,0 +1,18 @@
+# R85: direct-deps speed A/B on the same nodes (near the reported spot, overriders everywhere): off, on, on, off
+open eh-user-30
+waitworld 200
+set lodDistanceChunks=16
+set threads=16
+rd 8
+hud off
+cmd gamemode spectator
+cmd execute in minecraft:overworld run tp @s 20000 300 20000 0 15
+wait 15
+set bigGlobeDirectDeps=false
+nodebench 64 1,3 16 3000
+set bigGlobeDirectDeps=true
+nodebench 64 1,3 16 3000
+nodebench 64 1,3 16 3000
+set bigGlobeDirectDeps=false
+nodebench 64 1,3 16 3000
+quit

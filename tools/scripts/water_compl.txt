@@ -1,0 +1,25 @@
+# Complementary over the test world's inlet mouth: as is + LOD water marked (old jar vs new: the dark line across the sea)
+open eh-user-23
+waitworld 200
+set quality=48
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd time set 6000
+cmd weather clear
+cmd gamerule advance_time false
+fps 60
+tp 2510 30 -2150 20 14
+shaders ComplementaryReimagined_r5.9.3.zip
+wait 3
+waitlod 90 join
+wait 8
+shot compl
+dhdebug 2
+wait 3
+shot compl_lodstone
+dhdebug 0
+pick 0.5 0.47 sec
+pick 0.5 0.5 sec
+quit

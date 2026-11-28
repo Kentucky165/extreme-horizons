@@ -1,0 +1,47 @@
+# R94: a village as a seed LOD (no exact tiles, nothing stored or saved): the ground under its houses, numbers against the
+# world's own chunks, then pictures before / now
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set exactGeneration=false
+set pregen=false
+set saveLods=false
+set ingestChunks=false
+open eh-user-34
+waitworld 200
+rd 2
+hud off
+clouds off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 0 220 0 0 0
+wait 8
+cmd time set 6000
+beardcheck village 0 6000 desert
+beardcheck village 0 6000 snowy
+eavefill old
+relod
+wait 2
+tpstruct village 0 6000 60 40 35 snowy
+wait 5
+waitlod 60 old
+shot village_old
+zoom 4
+waitzoom 25 z
+wait 1
+shot village_old_4x
+zoom 1
+eavefill new
+relod
+wait 3
+waitlod 60 new
+shot village_new
+zoom 4
+waitzoom 25 z2
+wait 1
+shot village_new_4x
+zoom 1
+status s
+quit

@@ -1,0 +1,48 @@
+# R77d: vanilla nether / end (fresh normal world): LODs vs real only, no shaders and Bliss
+world eh-vdims 8675309 preset=minecraft:normal
+waitworld 120
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+cmd gamemode spectator
+hud off
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 0 70 0 0 10
+wait 8
+waitlod 120 nether
+waitreal 40 netherreal 3
+shot n_a
+look 120 25
+wait 3
+shot n_b
+set enabled=false
+wait 3
+shot n_b_real
+look 0 10
+wait 2
+shot n_a_real
+set enabled=true
+shaders Bliss Extreme Horizons Support.zip
+wait 8
+shot nb_a
+cmd execute in minecraft:the_end run tp @s 300 90 0 90 20
+wait 8
+waitlod 120 end
+waitreal 40 endreal 3
+shot eb_a
+shaders off
+wait 6
+shot e_a
+look 45 10
+wait 3
+shot e_b
+set enabled=false
+wait 3
+shot e_b_real
+set enabled=true
+quit

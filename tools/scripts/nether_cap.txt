@@ -1,0 +1,46 @@
+# R77: nether LOD distance 512 vs 1024 chunks: time to idle, quads, and the same four views (does the farther ring show?)
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set lodDistanceRoofChunks=512
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+shaders off
+fps 60
+cmd execute in minecraft:the_nether run tp @s 321 580 -291 0 0
+wait 6
+waitlod 150 cap512
+look 0 0
+wait 2
+shot c512_s
+look 90 0
+wait 2
+shot c512_w
+look 180 0
+wait 2
+shot c512_n
+look 270 0
+wait 2
+shot c512_e
+set lodDistanceRoofChunks=1024
+wait 3
+waitlod 120 cap1024
+look 0 0
+wait 2
+shot c1024_s
+look 90 0
+wait 2
+shot c1024_w
+look 180 0
+wait 2
+shot c1024_n
+look 270 0
+wait 2
+shot c1024_e
+quit

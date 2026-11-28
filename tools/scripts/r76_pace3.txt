@@ -1,0 +1,34 @@
+# R76: game clock vs screen near the cap (70): forest view (GPU ~68 fps) and high view (GPU ~72 fps), slots vs GPU clock
+open eh-user-23
+waitworld 200
+winsize 2560 1440
+wait 3
+set quality=64
+set capDetailByScreen=true
+set lodDistanceChunks=4096
+set threads=16
+rd 12
+hud off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+gputimers marks
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 70
+tp 2571 60 -2331 100 18
+wait 4
+waitlod 60 forest
+waitreal 40 forestreal 3
+set gpuPacedClock=false
+perf 8 f_slots
+set gpuPacedClock=true
+perf 8 f_gpu
+tp 2000 300 -740 20 15
+wait 4
+waitlod 60 high
+set gpuPacedClock=false
+perf 8 h_slots
+set gpuPacedClock=true
+perf 8 h_gpu
+quit

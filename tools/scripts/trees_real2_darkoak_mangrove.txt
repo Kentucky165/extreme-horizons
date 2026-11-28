@@ -1,0 +1,31 @@
+# Big Globe tree look (real chunks: darkoak, mangrove). Written by tools/trees_scripts.py
+set pregen=false
+set exactGeneration=false
+set saveLods=false
+set zoomDetail=false
+set bigGlobeStructureTerrain=false
+world eh-trees 4242 preset=bigglobe:bigglobe
+waitworld 200
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+fps 60
+zoom 2
+rd 2
+tpground 4199 8258 50 180 20
+wait 3
+rd 12
+wait 70
+bgstats
+shot darkoak_real
+rd 2
+tpground 4647 8898 60 180 22
+wait 3
+rd 12
+wait 70
+bgstats
+shot mangrove_real
+quit

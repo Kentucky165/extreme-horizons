@@ -1,0 +1,63 @@
+# R107: lens- and wedge-shaped shadows on a superflat world under Bliss (the reference pack and options): LOD shadow casters
+# as installed / kept out where real chunks cast (shadowmask) / LOD shadows off, at three times of day
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+world eh-flat-s 7 preset=minecraft:flat
+waitworld 120
+winsize 2560 1440
+wait 3
+rd 12
+hud off
+fps 60
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+cmd time set 9000
+cmd tp @s 0 -20 0 0 25
+wait 5
+waitlod 90 flat
+shaders Bliss Extreme Horizons Support.zip
+wait 16
+cmd time set 9000
+wait 4
+shadowmask off
+set lodShadows=true
+wait 3
+shot t9000_a_old
+shadowmask on
+wait 3
+shot t9000_b_mask
+set lodShadows=false
+wait 3
+shot t9000_c_off
+set lodShadows=true
+cmd time set 6000
+wait 4
+shadowmask off
+set lodShadows=true
+wait 3
+shot t6000_a_old
+shadowmask on
+wait 3
+shot t6000_b_mask
+set lodShadows=false
+wait 3
+shot t6000_c_off
+set lodShadows=true
+cmd time set 2500
+wait 4
+shadowmask off
+set lodShadows=true
+wait 3
+shot t2500_a_old
+shadowmask on
+wait 3
+shot t2500_b_mask
+set lodShadows=false
+wait 3
+shot t2500_c_off
+set lodShadows=true
+shaders off
+quit

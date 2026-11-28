@@ -1,0 +1,44 @@
+# R86 far views (layer on, fresh world copy): the far village at 10x, then a mansion from 700 blocks
+set quality=48
+set lodDistanceChunks=1024
+set threads=16
+open eh-user-33
+waitworld 200
+rd 4
+hud off
+clouds off
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+shaders off
+fps 60
+cmd execute in minecraft:overworld run tp @s 29700 260 29900 91.8 2.7
+wait 3
+waitlod 40 mid
+look 91.8 2.7
+zoom 10
+waitzoom 40 z10
+wait 2
+shot c_far_village_10x
+zoom 1
+wait 1
+lookstruct pillager 3000 12000 4
+zoom 12
+waitzoom 40 z12
+wait 2
+shot d_outpost_12x
+zoom 1
+stamps
+gotostruct mansion 0 30000 3 700 150
+wait 5
+waitlod 45 mansion
+wait 2
+shot e_mansion_1x
+zoom 5
+waitzoom 30 zm
+wait 2
+shot e_mansion_5x
+zoom 1
+stamps
+quit

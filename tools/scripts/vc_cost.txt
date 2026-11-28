@@ -1,0 +1,13 @@
+# what a density function costs when asked point by point (262144 points each; the log's time stamps tell)
+set enabled=false
+world eh-vc2 8675309
+waitworld 120
+rd 2
+dfgrid c0 0 0 8192 16 minecraft:overworld/noise_router/initial_density_without_jaggedness
+dfgrid c1 0 0 8192 16 tectonic:noise/full_continents
+dfgrid c2 0 0 8192 16 vastcaverns:roof_probe
+dfgrid c3 0 0 8192 16 vastcaverns:b1_raw
+dfgrid c4 0 0 8192 16 minecraft:overworld/noise_router/preliminary_surface_level
+dfgrid c5 0 0 8192 16 tectonic:terrain_spline/offset/final
+dfgrid c6 0 0 8192 16 vastcaverns:around
+quit

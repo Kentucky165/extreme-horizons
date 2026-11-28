@@ -1,0 +1,34 @@
+# R71: LOD forest flat / bright vs the real forest's shadows (Bliss, the test world): the same views with LODs from 48
+# blocks out (rd 3) and real chunks to 256 (rd 16); noon and morning; forests on the inlet's shores
+open eh-user-23
+waitworld 200
+set quality=64
+set lodDistanceChunks=4096
+set threads=16
+hud off
+cmd gamemode spectator
+cmd gamerule advance_time false
+cmd weather clear
+shaders Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip
+fps 60
+cmd time set 4000
+tp 2571 60 -2331 100 18
+rd 16
+wait 5
+waitreal 120 real16 4
+wait 6
+shot a_real
+look -60 18
+wait 4
+shot b_real
+rd 3
+wait 6
+waitlod 60 lod3
+wait 6
+look 100 18
+wait 4
+shot a_lod
+look -60 18
+wait 4
+shot b_lod
+quit

@@ -1,0 +1,41 @@
+# R119: looking down from y 1150 (the real chunks below cross the game's far plane, 1024 with cloud range 64), no
+# shaderpack, farcut off / on. R122: a fast flight under Mellow (real chunks lag, LODs near the camera), the
+# fallback off / on
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+set lodShadowFallback=false
+open eh-user-46
+waitworld 200
+rd 12
+cmd gamemode spectator
+cmd time set 6000
+cmd gamerule advance_time false
+cmd weather clear
+hud off
+shaders off
+clouds on
+farcut off
+tp 4093 1150 6408 153 80
+wait 35
+shot high_before
+farcut on
+wait 3
+shot high_after
+shaders Mellow v3.5.zip
+tp 4093 150 6408 333 25
+wait 20
+flybg 0.454 0.891 150 9
+wait 5
+burst 3 mb
+wait 5
+set lodShadowFallback=true
+shaders off
+wait 2
+shaders Mellow v3.5.zip
+wait 14
+flybg 0.454 0.891 150 9
+wait 5
+burst 3 ma
+quit

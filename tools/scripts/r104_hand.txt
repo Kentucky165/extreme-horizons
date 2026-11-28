@@ -1,0 +1,71 @@
+# R104: sunlight on held items in a dark cave under Bliss: a natural cave near the last reported spot, pickaxe + shield in
+# hand, three times of day - LODs on / LOD shadows off / LODs off
+set structureLayer=true
+set quality=48
+set lodDistanceChunks=16384
+set threads=16
+open eh-user-40
+waitworld 200
+winsize 2560 1440
+wait 3
+rd 12
+fps 60
+cmd gamemode creative
+wait 2
+closescreen
+cmd gamerule advance_time false
+cmd weather clear
+tpcave 80
+wait 4
+closescreen
+cmd item replace entity @s weapon.mainhand with minecraft:diamond_pickaxe
+cmd item replace entity @s weapon.offhand with minecraft:shield
+cmd effect clear @s
+waitlod 60 cave
+shaders Bliss EH test.zip
+wait 16
+look 90 0
+cmd time set 1000
+wait 4
+set enabled=true
+set lodShadows=true
+wait 3
+shot t1000_on
+set lodShadows=false
+wait 3
+shot t1000_noshadow
+set enabled=false
+wait 5
+shot t1000_off
+set enabled=true
+set lodShadows=true
+cmd time set 6000
+wait 4
+set enabled=true
+set lodShadows=true
+wait 3
+shot t6000_on
+set lodShadows=false
+wait 3
+shot t6000_noshadow
+set enabled=false
+wait 5
+shot t6000_off
+set enabled=true
+set lodShadows=true
+cmd time set 11000
+wait 4
+set enabled=true
+set lodShadows=true
+wait 3
+shot t11000_on
+set lodShadows=false
+wait 3
+shot t11000_noshadow
+set enabled=false
+wait 5
+shot t11000_off
+set enabled=true
+set lodShadows=true
+shaders off
+quit
