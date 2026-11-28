@@ -19,6 +19,12 @@ in every direction, and the slider goes up to 4,194,304 chunks, which reaches th
 It was built for frame rate first. Without a shader pack, the full default view costs about 1 ms of GPU time and
 0.1 ms of render-thread CPU per frame on an RTX 4060.
 
+> [!IMPORTANT]
+> **This mod is in early beta.** Expect some visual artifacts, especially in Big Globe worlds, where the far
+> terrain can have gaps or shift a little as the real chunks load in. More fixes will follow as people play it
+> and report what they find, and every report helps. If something looks wrong, please
+> [open an issue](../../issues) with a screenshot and your mod list.
+
 <p align="center">
   <img src="branding/screenshots/above-the-clouds.jpg" width="49%" alt="Mountains and cherry groves under a sea of clouds">
   <img src="branding/screenshots/sunset-peaks.jpg" width="49%" alt="Snowy peaks at sunset with low clouds">
