@@ -56,6 +56,21 @@ public final class VanillaCoverage {
 	private static final byte[] mask = new byte[S * S];
 	static final byte WATER_ONLY = (byte) 254;
 	/**
+	 * R147: a real column beyond the shaderpack's fade radius (no water): the LOD stays behind its terrain, only what of
+	 * the LOD stands over the real column's highest block is dropped (DhProgram, with the tops buffer) - a predicted
+	 * tree where the world has air floated over the real chunks there until its node was rebuilt with them
+	 */
+	static final byte ABOVE_ONLY = (byte) 251;
+	/** the tops buffer's slots (absolute chunk position modulo S): the chunk each holds, and when it was read */
+	private static final long[] topChunk = new long[S * S], topReadAt = new long[S * S];
+	private static java.nio.ShortBuffer topStaging;
+	/** harness A/B: no ABOVE_ONLY (the LOD whole behind the real chunks past the fade radius, as before) */
+	public static volatile boolean debugNoAboveOnly;
+
+	static {
+		Arrays.fill(topChunk, Long.MIN_VALUE);
+	}
+	/**
 	 * the pack's own real / LOD water hand-over was switched off (Chocapic family: Bliss, IrisDhPath): its real water
 	 * is drawn whole out to the render distance, so the LOD water must step aside there. Packs that cross-fade the two
 	 * themselves (Complementary: LOD water fades in from 40% of the distance, real water out at the edge) keep it - hidden
@@ -147,7 +162,7 @@ public final class VanillaCoverage {
 						// the LOD terrain stays behind the real terrain here - not the LOD water where the pack draws its
 						// real water whole: Bliss shaded the two surfaces stacked (a lighter, chunk-edged patch of sea or
 						// lake from 40% of the render distance on). WATER_ONLY: only the LOD water steps aside
-						mask[i] = packWaterStacks && SodiumCompat.hasWater(originX + x, originZ + z) ? WATER_ONLY : 0;
+						mask[i] = packWaterStacks && SodiumCompat.hasWater(originX + x, originZ + z) ? WATER_ONLY : debugNoAboveOnly ? 0 : ABOVE_ONLY;
 					}
 				}
 			}
@@ -185,7 +200,7 @@ public final class VanillaCoverage {
 		for (int z = 0; z < S; z++) {
 			for (int x = 0; x < S; x++) {
 				int i = z * S + x;
-				if (mask[i] == 0 || mask[i] == WATER_ONLY) {
+				if (mask[i] == 0 || mask[i] == WATER_ONLY || mask[i] == ABOVE_ONLY) {
 					continue;
 				}
 				cols++;
@@ -253,6 +268,9 @@ public final class VanillaCoverage {
 		watchOriginX = originX;
 		watchOriginZ = originZ;
 		watchFrames++;
+		if (radiusFraction < 1f) {
+			uploadTops(r, mc, now);
+		}
 		if (dirtyUpload || !Arrays.equals(mask, uploaded)) {
 			upload(r);
 			System.arraycopy(mask, 0, uploaded, 0, mask.length);
@@ -482,6 +500,46 @@ public final class VanillaCoverage {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * the real highest block of every block column of the chunks marked ABOVE_ONLY / WATER_ONLY (the client chunk's
+	 * WORLD_SURFACE heightmap) into their tops slots: a chunk new to its slot at once, the others again about once a second
+	 * (trees cut, blocks placed), at most 48 chunks a frame
+	 */
+	private static void uploadTops(LodRenderer r, Minecraft mc, long now) {
+		int budget = 48;
+		int minY = mc.level.getMinY();
+		for (int i = 0; i < mask.length && budget > 0; i++) {
+			if (mask[i] != ABOVE_ONLY && mask[i] != WATER_ONLY) {
+				continue;
+			}
+			int cx = originX + i % S, cz = originZ + i / S;
+			int slot = (cz & (S - 1)) * S + (cx & (S - 1));
+			long key = net.minecraft.world.level.ChunkPos.pack(cx, cz);
+			if (topChunk[slot] == key && now - topReadAt[slot] < 1000) {
+				continue;
+			}
+			var ch = mc.level.getChunkSource().getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+			if (ch == null) {
+				continue;
+			}
+			if (topStaging == null) {
+				topStaging = MemoryUtil.memAllocShort(LodRenderer.TOP_COLUMNS);
+			}
+			topStaging.clear();
+			for (int z = 0; z < 16; z++) {
+				for (int x = 0; x < 16; x++) {
+					int h = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+					topStaging.put((short) (h < minY ? 0 : Math.min(65535, h - minY + 1)));
+				}
+			}
+			topStaging.flip();
+			GL45.glNamedBufferSubData(r.topBuffer(), (long) slot * LodRenderer.TOP_COLUMNS * 2, topStaging);
+			topChunk[slot] = key;
+			topReadAt[slot] = now;
+			budget--;
+		}
 	}
 
 	private static void upload(LodRenderer r) {

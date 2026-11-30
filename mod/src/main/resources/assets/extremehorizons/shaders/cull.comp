@@ -222,7 +222,10 @@ void main() {
 		emit(min(level, 15u) * 3u + 2u, slot, base + offset, water);
 	}
 	uint plants = s.extra.z;
-	if (plants > 0u) {
+	// R152: no plants in sections wholly past 320 blocks (plant.glsl's EH_PLANT_FAR drops the rest of the far ones per
+	// vertex): their vertices alone cost the frame 0.1-0.3 ms - a grass blade there covers a pixel or two
+	vec3 near = clamp(vec3(0.0), org, org + vec3(size));
+	if (plants > 0u && dot(near, near) <= 320.0 * 320.0) {
 		emit(48u, slot, base + offset + water, plants);
 	}
 }

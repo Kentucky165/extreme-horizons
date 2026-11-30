@@ -36,13 +36,20 @@ public abstract class ChunkStepTimingMixin {
 			long q = System.nanoTime();
 			CompletableFuture<ChunkAccess> f = ParallelSteps.run(step, cache, chunk, () -> {
 				long t0 = System.nanoTime();
+				if (dev.extremehorizons.gen.structure.TreeLayer.recordOrder && this.targetStatus == ChunkStatus.FEATURES) {
+					dev.extremehorizons.gen.structure.TreeLayer.recordDecorated(chunk.getPos().x(), chunk.getPos().z());
+				}
 				CompletableFuture<ChunkAccess> w = original.call(task, ctx, step, cache, chunk);
 				GenStepStats.inline(i, System.nanoTime() - t0, Thread.currentThread().getName());
 				return w;
-			});
+			}, ctx.level());
 			return f.whenComplete((c, e) -> GenStepStats.done(i, System.nanoTime() - q));
 		}
 		long t0 = System.nanoTime();
+		if (dev.extremehorizons.gen.structure.TreeLayer.recordOrder && this.targetStatus == ChunkStatus.FEATURES
+			&& chunk.getPersistedStatus().isBefore(ChunkStatus.FEATURES)) {
+			dev.extremehorizons.gen.structure.TreeLayer.recordDecorated(chunk.getPos().x(), chunk.getPos().z());
+		}
 		CompletableFuture<ChunkAccess> f = original.call(task, ctx, step, cache, chunk);
 		long t1 = System.nanoTime();
 		GenStepStats.inline(i, t1 - t0, Thread.currentThread().getName());

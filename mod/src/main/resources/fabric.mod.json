@@ -24,7 +24,7 @@
 		"java": ">=25"
 	},
 	"suggests": {
-		"sodium": "0.8.x",
+		"sodium": ">=0.8.9",
 		"iris": "*"
 	}
 }

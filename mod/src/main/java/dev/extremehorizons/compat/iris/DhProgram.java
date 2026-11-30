@@ -36,10 +36,10 @@ import org.lwjgl.system.MemoryStack;
  */
 final class DhProgram {
 	static final int UNIT_COVER = 23, UNIT_SCENE = 24, UNIT_ATLAS = 25, UNIT_QUADS = 26, UNIT_SECTIONS = 27, UNIT_RECTS = 28, UNIT_INFO = 29, UNIT_BIOMES = 30,
-		UNIT_MASK = 31, UNIT_QLIST = 22;
+		UNIT_MASK = 31, UNIT_QLIST = 22, UNIT_TOP = 21;
 	/** Iris' own reserved units plus ours, so the pack's samplers are never put on a unit the LOD path binds */
 	private static final java.util.Set<Integer> RESERVED_UNITS = java.util.Set.of(0, 1, 2, UNIT_COVER, UNIT_SCENE, UNIT_ATLAS, UNIT_QUADS, UNIT_SECTIONS,
-		UNIT_RECTS, UNIT_INFO, UNIT_BIOMES, UNIT_MASK, UNIT_QLIST);
+		UNIT_RECTS, UNIT_INFO, UNIT_BIOMES, UNIT_MASK, UNIT_QLIST, UNIT_TOP);
 
 	final int id;
 	final String name;
@@ -118,6 +118,7 @@ final class DhProgram {
 		setSampler("eh_biomes", UNIT_BIOMES);
 		setSampler("eh_mask", UNIT_MASK);
 		setSampler("eh_cover", UNIT_COVER);
+		setSampler("eh_top", UNIT_TOP);
 		setSampler("eh_atlas", UNIT_ATLAS);
 		setSampler("eh_sceneDepth", UNIT_SCENE);
 	}
@@ -507,6 +508,7 @@ final class DhProgram {
 			uint sky = (value >> 24u) & 15u;
 			uint blockLight = value >> 28u;
 			uvec4 info = texelFetch(eh_matInfo, int(mat) * EH_TEXELS + EH_TEXELS - 2);
+		EH_MASK_ICE
 			if (!eh_plant && biome == 255u && (info.x & (1u << 22u)) != 0u && (face == 3u || (face != 2u && eh_corner(face, corner).y > 0.5))) {
 				// lava: the faces the mesher marked end at the fluid's surface, 1/9 block under the voxel's top (lod.vsh)
 				local.y -= (1.0 / 9.0) / scale;
@@ -554,6 +556,10 @@ final class DhProgram {
 			bool side = !endFace && axis == 0u && !eh_plant;
 			vec3 tint1 = eh_tint((info.x >> 16u) & 15u, b, info.y);
 			vec3 base = eh_rgba8(col) * tint;
+			if ((info.x & (1u << 30u)) != 0u) {
+				// ice (R148): over dark water (0.15 x the biome's) by half its average alpha (see eh_texColor)
+				base = mix(vec3(0.15) * eh_tint(3u, b, info.y), base, 0.5 + 0.5 * float(col >> 24u) / 255.0);
+			}
 			if (side && avg.w != 0u) {
 				base = mix(base, eh_rgba8(avg.w) * tint1, float(avg.w >> 24u) / 255.0);
 			}
@@ -671,8 +677,10 @@ final class DhProgram {
 			eh_uv = (swapUV ? eh_tc.yx : eh_tc) * scale;
 			eh_ao = eh_aoV;
 			uint eh_rectSel = eh_plant ? eh_prect : (endFace ? (face == 2u && axis == 0u ? 2u : 0u) : 1u);
-			eh_tex = uvec4(mat | (eh_rectSel << 16u) | (side ? 1u << 19u : 0u) | ((info.x & 1u) != 0u ? 1u << 20u : 0u) | (water ? 1u << 21u : 0u),
-				eh_tintCode(tintMode, b, info.y), eh_tintCode((info.x >> 16u) & 15u, b, info.y), col);
+			bool eh_ice = (info.x & (1u << 30u)) != 0u;
+			// (ice: its overlay slot - it has none - carries the biome's water colour)
+			eh_tex = uvec4(mat | (eh_rectSel << 16u) | (side ? 1u << 19u : 0u) | ((info.x & 1u) != 0u ? 1u << 20u : 0u) | (water ? 1u << 21u : 0u)
+				| (eh_ice ? 1u << 22u : 0u), eh_tintCode(tintMode, b, info.y), eh_tintCode(eh_ice ? 3u : (info.x >> 16u) & 15u, b, info.y), col);
 		""";
 
 	static String patchVertex(String vs, boolean withMaskVaryings, boolean invariant, boolean textured) {
@@ -705,6 +713,8 @@ final class DhProgram {
 			.replace("EH_GEOM", plant ? GEOM_PLANT : GEOM_FACES)
 			.replace("EH_MASK_OUT", withMaskVaryings ? "eh_rel = eh_pos; eh_flags = (uint(o.w) >> 8u & 255u) | (face << 8u);"
 				+ " eh_xfade = uint(texelFetch(eh_sections, int(eh_sl) * 3 + 2).w);" : "")
+			// (R149: ice faces never kept under real water - bit 11)
+			.replace("EH_MASK_ICE", withMaskVaryings ? "eh_flags |= (info.x & (1u << 30u)) != 0u ? 1u << 11u : 0u;" : "")
 			.replace("EH_TEX_OUT", textured ? TEX_OUT : "")
 			.replace("EH_TEXELS", Integer.toString(dev.extremehorizons.render.MaterialTable.MATERIAL_TEXELS));
 		if (debugFsVariant == 3 && !plant) {
@@ -777,11 +787,32 @@ final class DhProgram {
 		uniform vec2 eh_sceneDepthAB;
 		uniform usamplerBuffer eh_cover;
 		uniform int eh_coverWords;
+		uniform usamplerBuffer eh_top;
 		uniform int eh_coverMinSY;
 		// the real scene (terrain, entities so far) has something on this pixel: a real chunk is drawn in this direction
 		// (sceneOnlyCuts). Never in the shadow pass (the camera's depth means nothing there)
 		bool eh_sceneHere() {
 			return EH_SHADOW_KEEP && eh_sceneDepthAB.y != 0.0 && texelFetch(eh_sceneDepth, ivec2(gl_FragCoord.xy), 0).r < 1.0;
+		}
+		// a side face on the edge of the real chunks: its block's column or the one it faces is a drawn real chunk
+		// (R148: LOD ice there is only seen through the real ice). Any section: those beside the real chunks are not
+		// flagged for the mask
+		bool eh_realAt(vec2 d) {
+			uint f = (eh_flags >> 8u) & 7u;
+			vec2 nudge = vec2(f == 0u ? 0.01 : (f == 1u ? -0.01 : 0.0), f == 4u ? 0.01 : (f == 5u ? -0.01 : 0.0));
+			ivec2 chunk = (eh_camBlock.xz >> 4) + ivec2(floor((vec2(eh_camBlock.xz & 15) + eh_camFrac.xz + eh_rel.xz + nudge + d) / 16.0)) - eh_maskOrigin;
+			if (chunk.x < 0 || chunk.y < 0 || chunk.x >= eh_maskSize || chunk.y >= eh_maskSize) {
+				return false;
+			}
+			return texelFetch(eh_mask, chunk.y * eh_maskSize + chunk.x).r != 0u;
+		}
+		bool eh_sideFacesReal() {
+			uint f = (eh_flags >> 8u) & 7u;
+			if (f == 2u || f == 3u || eh_maskSize <= 0) {
+				return false;
+			}
+			vec2 n = f == 0u ? vec2(-0.5, 0.0) : (f == 1u ? vec2(0.5, 0.0) : (f == 4u ? vec2(0.0, -0.5) : vec2(0.0, 0.5)));
+			return eh_realAt(vec2(0.0)) || eh_realAt(n);
 		}
 		void eh_maskTest() {
 			if (!eh_xfadeKeep()) {
@@ -823,6 +854,26 @@ final class DhProgram {
 							cover = 0u;
 						}
 					}
+					// 251 / 254: a real chunk beyond the pack's fade radius - its LOD stays behind the real terrain for
+					// the pack's fade, but nothing of the LOD may stand over the real ground or trees of its block column:
+					// a predicted crown where the world has air floated there until the node was rebuilt (R147)
+					if (EH_SHADOW_KEEP && (cover == 251u || cover == 254u)) {
+						vec2 eh_ab = vec2(eh_camBlock.xz) + eh_camFrac.xz + eh_rel.xz
+							+ vec2(eh_mf == 0u ? 0.01 : (eh_mf == 1u ? -0.01 : 0.0), eh_mf == 4u ? 0.01 : (eh_mf == 5u ? -0.01 : 0.0));
+						ivec2 eh_b = ivec2(floor(eh_ab));
+						int eh_slot = ((eh_b.y >> 4) & (eh_maskSize - 1)) * eh_maskSize + ((eh_b.x >> 4) & (eh_maskSize - 1));
+						uint eh_t = texelFetch(eh_top, eh_slot * 256 + (eh_b.y & 15) * 16 + (eh_b.x & 15)).r;
+						if (eh_t != 0u) {
+							uint eh_f2 = (eh_flags >> 8u) & 7u;
+							float eh_wy = float(eh_camBlock.y) + eh_camFrac.y + eh_rel.y + (eh_f2 == 3u ? -0.01 : (eh_f2 == 2u ? 0.01 : 0.0));
+							if (eh_wy > float(int(eh_t) + eh_coverMinSY * 16) + 0.05) {
+								discard;
+							}
+						}
+						if (cover == 251u) {
+							cover = 0u;
+						}
+					}
 					// 254: a real column with water beyond the pack's fade radius - its LOD terrain stays behind the
 					// real terrain, only the LOD water goes (real water is drawn there: two surfaces stacked)
 					if (cover == 254u && EH_KEEP_UNDERWATER != 0) {
@@ -832,7 +883,7 @@ final class DhProgram {
 					// real one (EH_KEEP_UNDERWATER is 0 in the water program)
 					// (not into the shadow map: the coarse LOD floor kept under the real water cast its shadows onto the
 					// real floor - long dark streaks across the lake bed)
-					bool keep = EH_KEEP_UNDERWATER != 0 && EH_SHADOW_KEEP && cover == 253u && float(eh_camBlock.y) + eh_camFrac.y + eh_rel.y < floor(eh_seaSurface) + 0.02;
+					bool keep = EH_KEEP_UNDERWATER != 0 && EH_SHADOW_KEEP && cover == 253u && (eh_flags & (1u << 11u)) == 0u && float(eh_camBlock.y) + eh_camFrac.y + eh_rel.y < floor(eh_seaSurface) + 0.02;
 					if (keep && eh_sceneDepthAB.y != 0.0) {
 						// only over a hole in the real floor: where the real scene has a surface on this pixel's ray
 						// less than 8 blocks under the LOD fragment, the real floor is there, and the LOD floor (drawn
@@ -871,6 +922,7 @@ final class DhProgram {
 	static final String TEX = """
 		// ---- Extreme Horizons: the real block texture on LOD faces ----
 		EH_TEX_IN
+		bool eh_sideFacesReal(); // (MASK, added before main)
 		uniform usamplerBuffer eh_matInfo;
 		uniform int eh_debug;
 		vec2 eh_clampUv(vec2 u) { return clamp(vec2(u.x, u.y > 1.0 ? fract(u.y) : u.y), 0.001, 0.999); }
@@ -878,6 +930,9 @@ final class DhProgram {
 		// their overlay's average mixed in
 		vec3 eh_baseColor() {
 			vec3 base = eh_fRgba8(eh_tex.w) * eh_fRgb24(eh_tex.y);
+			if ((eh_tex.x & (1u << 22u)) != 0u) {
+				base = mix(vec3(0.15) * eh_fRgb24(eh_tex.z), base, 0.5 + 0.5 * float(eh_tex.w >> 24u) / 255.0); // ice (R148)
+			}
 			if ((eh_tex.x & (1u << 19u)) != 0u) {
 				uint ov = texelFetch(eh_matInfo, int(eh_tex.x & 0xFFFFu) * EH_TEXELS + EH_TEXELS - 1).w;
 				if (ov != 0u) {
@@ -906,6 +961,16 @@ final class DhProgram {
 				t.rgb = eh_fRgba8(eh_tex.w) * ((eh_tex.x & (1u << 20u)) != 0u ? 0.6 : 1.0);
 			}
 			vec3 c = t.rgb * eh_fRgb24(eh_tex.y);
+			if ((eh_tex.x & (1u << 22u)) != 0u) {
+				// ice (R148): over dark water (0.15 x the biome's), half as see-through as the texture says: packs give the
+				// real (translucent) ice the sky's reflection, the LOD's terrain pass does not. Bliss, frozen ocean: real
+				// ice 173/200/230 on average; LOD by the texture's alpha 157/187/219, opaque 189/212/237
+				c = mix(vec3(0.15) * eh_fRgb24(eh_tex.z), c, 0.5 + 0.5 * t.a);
+				// a side face next to a real chunk: only seen through its translucent ice - the dark water under it
+				if (eh_sideFacesReal()) {
+					c = vec3(0.15) * eh_fRgb24(eh_tex.z);
+				}
+			}
 			if ((eh_tex.x & (1u << 19u)) != 0u) {
 				vec4 orect = eh_rectOf(3u);
 				if (orect.z > orect.x) {

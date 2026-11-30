@@ -36,7 +36,20 @@ vec2 eh_plantRotY(vec2 m, uint r) {
 	return m;
 }
 
+// R152: plants farther than this from the camera (blocks) are not drawn (0: all are) - a grass blade there covers a
+// pixel or two, and tiny triangles cost the GPU most. In the plant function itself: every pass (the pack's colour,
+// depth and shadow passes too) drops the same ones. 320: past the real chunks of render distance 12 (192) the LOD's
+// grass carries on for 128 blocks - all of it cost 0.4-0.5 ms a frame (1.0.6 404 fps standing, with every plant 346)
+#define EH_PLANT_FAR 320.0
+
 void eh_plantVertex(uint w0, uint corner, uint flags, vec3 rel0, out vec3 l, out vec2 tex, out uint rect) {
+	if (EH_PLANT_FAR > 0.0 && dot(rel0, rel0) > EH_PLANT_FAR * EH_PLANT_FAR) {
+		// (every corner on one point: no area, nothing rasterized)
+		l = vec3(0.5, 0.0, 0.5);
+		tex = vec2(0.0);
+		rect = 1u;
+		return;
+	}
 	vec2 c = vec2(corner == 1u || corner == 2u ? 1.0 : 0.0, corner >= 2u ? 1.0 : 0.0);
 	uint kind = w0 >> 28u;
 	vec3 off = vec3(0.0);

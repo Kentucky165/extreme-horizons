@@ -118,8 +118,12 @@ public final class ChunkIngestor {
 					damp[c] = d;
 					next[c] = d >= 15 ? 0 : Math.max(0, light[c] - d);
 				}
+				// (R149: the sweeps alternate direction - all three ran +x/+z, so light went far that way under an overhang and
+				// 3 blocks the other: a cave's mouth facing -x / -z was kept 3 columns deep, the rest of its hollow stone)
 				for (int pass = 0; pass < 3; pass++) {
-					for (int c = 0; c < 256; c++) {
+					boolean back = (pass & 1) != 0;
+					for (int k = 0; k < 256; k++) {
+						int c = back ? 255 - k : k;
 						if (damp[c] >= 15 || next[c] >= 14) {
 							continue;
 						}

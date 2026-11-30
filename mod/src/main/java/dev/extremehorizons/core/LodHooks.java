@@ -223,6 +223,7 @@ public final class LodHooks {
 				} catch (RuntimeException e) {
 					logOnce(e);
 				}
+				GpuMarks.markOnly(GpuMarks.FRAME_DRAW_SET);
 			}
 		}
 		if (!lodActive() || !IrisCompat.packInUse()) {

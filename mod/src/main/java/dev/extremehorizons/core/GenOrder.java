@@ -18,6 +18,12 @@ import net.minecraft.world.level.ChunkPos;
 public final class GenOrder {
 	/** px, pz, vx, vz (blocks, blocks per second) of the player, or null */
 	private static volatile double[] mover;
+	/** R152: the level the player is in (ParallelSteps orders the features of that level only) */
+	private static volatile @org.jspecify.annotations.Nullable Object moverLevel;
+
+	public static @org.jspecify.annotations.Nullable Object moverLevel() {
+		return moverLevel;
+	}
 	private static double lastX = Double.NaN, lastZ, velX, velZ;
 	private static long lastNanos;
 	/** chunk, step kind (STEP_*) of the step the thread runs */
@@ -45,10 +51,12 @@ public final class GenOrder {
 		var players = server.getPlayerList().getPlayers();
 		if (players.isEmpty()) {
 			mover = null;
+			moverLevel = null;
 			lastX = Double.NaN;
 			return;
 		}
 		ServerPlayer p = players.get(0);
+		moverLevel = p.level();
 		double x = p.getX(), z = p.getZ();
 		long now = System.nanoTime();
 		if (!Double.isNaN(lastX)) {

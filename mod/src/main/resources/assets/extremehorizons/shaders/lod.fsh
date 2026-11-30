@@ -88,14 +88,11 @@ float linearFog(float d, float start, float end) {
 	return (d - start) / (end - start);
 }
 
-#ifdef MASKED
 // the coverage mask at this fragment, the lookup moved by xz blocks: 0 = no real chunk, 255 = real chunk drawn, 253 =
 // real chunk with water drawn (its floor may still be unbuilt: the LOD keeps what is under the water), 1..252 = real
-// chunk fading in (hand-over)
-uint coverAt(vec2 xz) {
-	if ((vData.w & 2u) == 0u) {
-		return 0u;
-	}
+// chunk fading in (hand-over). coverAtAny: in every program, sections that do not overlap a real chunk too (drawn
+// without MASKED: their faces on its edge, R148)
+uint coverAtAny(vec2 xz) {
 	// a side face on a chunk border counts as the block it belongs to (0 -X, 1 +X, 4 -Z, 5 +Z: the block lies on the
 	// other side of the face). Looked up at the face itself, the wall where the LOD ground stands higher than the
 	// real chunk next to it fell on either side pixel by pixel: ragged holes along the edge of the real chunks,
@@ -124,6 +121,13 @@ uint coverAt(vec2 xz) {
 		}
 	}
 	return cover;
+}
+#ifdef MASKED
+uint coverAt(vec2 xz) {
+	if ((vData.w & 2u) == 0u) {
+		return 0u;
+	}
+	return coverAtAny(xz);
 }
 #endif
 
@@ -170,7 +174,9 @@ void main() {
 	// the sea while flying): the LOD's floor stays, behind the real floor once that is drawn
 	// (below the water's top block, not just below its surface: frozen water's LOD ice stood half kept under the
 	// real ice, its sides a pale grid along the LOD sections - R120)
-	bool underWater = cover == 253u && float(uCamBlock.y) + uCamFrac.y + vWorldXZ.y < floor(uSeaSurface) + 0.02;
+	// (not ice: R149's curtains under the ice on chunk borders would stand in the real water as a dark grid)
+	bool underWater = cover == 253u && float(uCamBlock.y) + uCamFrac.y + vWorldXZ.y < floor(uSeaSurface) + 0.02
+		&& (materials[vData.x & 0xFFFFu].info.x & (1u << 30u)) == 0u;
 	if (cover != 0u && !underWater) {
 		discard;
 	}
@@ -251,6 +257,25 @@ void main() {
 		tex.rgb = rgba8(endFace ? (face == 2u ? m.avg.z : m.avg.x) : m.avg.y) * ((m.info.x & 1u) != 0u ? 0.35 : 1.0);
 	}
 	vec3 color = tex.rgb * tintOf(tintMode, biome, m.info.y);
+	bool noAo = false;
+	// ice (R148, MaterialTable.FLAG_ICE): the real ice is blended over what is under it by its texture's alpha (3/4);
+	// the LOD voxel is opaque, so that is mixed in here. Measured over a frozen ocean: the real ice is its texture times
+	// 0.745 plus an almost black quarter (deep, unlit water) - 0.15 x the biome's water colour
+	if ((m.info.x & (1u << 30u)) != 0u) {
+		color = mix(vec3(0.15) * tintOf(3u, biome, m.info.y), color, tex.a);
+		// a side face on the edge of the real chunks (its block or the one it faces real) is only ever seen through
+		// their translucent ice, where the game has the dark water under it: lit like ice it made a pale line along
+		// the edge (real ice over opaque LOD ice: 129/164/230 next to 115/143/198)
+		if (face != 2u && face != 3u) {
+			vec2 n = face == 0u ? vec2(-0.5, 0.0) : (face == 1u ? vec2(0.5, 0.0) : (face == 4u ? vec2(0.0, -0.5) : vec2(0.0, 0.5)));
+			if (coverAtAny(vec2(0.0)) != 0u || coverAtAny(n) != 0u) {
+				color = vec3(0.15) * tintOf(3u, biome, m.info.y);
+				// (R149: the water seen through the ice is no lit wall - unshaded like the water's top under it, no AO)
+				shade = 1.0;
+				noAo = true;
+			}
+		}
+	}
 #ifndef PLANT
 	if (!endFace && axis == 0u && m.overlay.z > m.overlay.x) {
 		// side overlay (grass block: the biome-coloured grass fringe over the dirt side), blended like vanilla's
@@ -275,11 +300,24 @@ void main() {
 	color *= light * shade;
 #ifndef PLANT
 	// ambient occlusion (lod.vsh): 0.8 along an edge a block stands on, 0.4 in the corner of two, like vanilla
-	color *= 1.0 - 0.2 * vAo.x - 0.2 * vAo.y - 0.2 * vAo.x * vAo.y;
+	if (!noAo) {
+		color *= 1.0 - 0.2 * vAo.x - 0.2 * vAo.y - 0.2 * vAo.x * vAo.y;
+	}
 #endif
 
 	if (uDebugLevels == 3) {
 		fragColor = vec4(1.0, 0.0, 1.0, 1.0);
+		return;
+	}
+	if (uDebugLevels == 4) {
+		// harness `lodfaces on`: the face's direction (-X red, +X yellow, -Y cyan, +Y green, -Z blue, +Z orange), dim
+		// unless the material is ice (FLAG_ICE) or water, pale in the masked programs
+		const vec3 FC[6] = vec3[](vec3(1, 0, 0), vec3(1, 1, 0), vec3(0, 1, 1), vec3(0, 1, 0), vec3(0, 0, 1), vec3(1, 0.5, 0));
+		vec3 c = FC[face] * ((m.info.x & ((1u << 30u) | 2u)) != 0u ? 1.0 : 0.35);
+	#ifdef MASKED
+		c = mix(c, vec3(1.0), 0.45);
+	#endif
+		fragColor = vec4(c, 1.0);
 		return;
 	}
 	if (uDebugLevels == 2) {

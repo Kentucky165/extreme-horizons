@@ -42,6 +42,10 @@ public final class LodNode {
 	public volatile boolean forestPending;
 	/** built with the tree model as too far for the exact forest (NodeVolume.treesFar) */
 	public volatile boolean treesFar;
+	/** R149: wanted by a zoom only (not by the rings): built first with the stand-in trees */
+	public volatile boolean zoomOnly;
+	/** R149: being built again for its exact trees (a zoom node's stand-ins replaced once the zoom is in) */
+	public volatile boolean treesUpgrade;
 	/** shows a quick first version: its exact rebuild comes after every node not shown yet (priority) */
 	public volatile boolean upgradePending;
 	/** built without its plants while they are computed (worker writes, render thread reads) */

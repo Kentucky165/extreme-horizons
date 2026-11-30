@@ -536,6 +536,17 @@ public final class Harness {
 				return true;
 			};
 			case "open" -> openStep(a[1]);
+			case "openforce" -> mc -> {
+				// openforce <world> (R150): open a world from whatever screen is up (quick play would) - the startup-problem
+				// block must leave it again
+				mc.createWorldOpenFlows().openWorld(a[1], () -> mc.setScreen(new TitleScreen()));
+				log("opening world " + a[1] + " (forced)");
+				return true;
+			};
+			case "where" -> mc -> {
+				result("where: level " + (mc.level != null) + ", screen " + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
+				return true;
+			};
 			case "waitworld" -> waitWorldStep(a.length > 1 ? Double.parseDouble(a[1]) : 120);
 			case "wait" -> waitStep(Double.parseDouble(a[1]));
 			case "rd" -> mc -> {
@@ -685,7 +696,7 @@ public final class Harness {
 					}
 					String c = cmd.get();
 					if (c != null && !a[a.length - 1].equals("find")) {
-						mc.player.connection.sendCommand(c);
+						serverCommand(mc, c);
 					}
 					return true;
 				};
@@ -737,7 +748,7 @@ public final class Harness {
 					return true;
 				}
 				int y = (best[0] + best[1]) / 2;
-				mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d %d %d %s %s", x, y, z, a[4], a[5]));
+				serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d %s %s", x, y, z, a[4], a[5]));
 				log("tpcavern " + found.getSecond().unwrapKey().map(k -> k.identifier().toString()).orElse("?") + " at " + x + " " + y + " " + z + " (air "
 					+ best[0] + ".." + best[1] + ")");
 				return true;
@@ -812,9 +823,62 @@ public final class Harness {
 				}
 				return true;
 			};
+			case "mixinaudit" -> mc -> {
+				// mixinaudit: every mixin target class loaded now (R146): a hook whose class loads only later (a Sodium or Iris
+				// class used under a shader pack) fails here instead of mid-game; failures are in the log as mixin errors
+				try {
+					org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+					log("mixinaudit done (sodium " + dev.extremehorizons.core.ModVersions.sodium() + ", 0.9 path " + dev.extremehorizons.core.ModVersions.SODIUM_09 + ")");
+				} catch (Throwable t) {
+					log("mixinaudit FAILED " + t);
+				}
+				return true;
+			};
+			case "snowfold" -> mc -> {
+				// snowfold on|off: thin snow folded into the ground at every level (R146) or kept as a block of its own at the
+				// coarse levels (before); set it before the world opens (the coarse column cache does not know the switch)
+				dev.extremehorizons.ingest.RealOverlay.debugNoSnowFold = !a[1].equals("on");
+				log("snowfold " + a[1]);
+				return true;
+			};
 			case "magenta" -> mc -> {
 				// magenta on|off: LOD fragments solid magenta (flicker maps: LOD pixels inside the real chunks)
 				dev.extremehorizons.render.LodRenderer.debugMagenta = a[1].equals("on");
+				return true;
+			};
+			case "overhangs" -> mc -> {
+				// overhangs on|off (R149): predicted overhangs along cliffs (SeedNodeGenerator.overhangs); set before the world opens
+				dev.extremehorizons.gen.SeedNodeGenerator.debugNoOverhangs = !a[1].equals("on");
+				return true;
+			};
+			case "icecurtains" -> mc -> {
+				// icecurtains on|off (R149): frozen-water faces on chunk borders (GreedyMesher.iceCurtains), for meshes built from now on
+				dev.extremehorizons.mesh.GreedyMesher.debugNoIceCurtains = !a[1].equals("on");
+				return true;
+			};
+			case "edgewalls" -> mc -> {
+				// edgewalls on|off|stats (R149): dark walls where caves meet the loaded chunks' edge (world/EdgeWalls)
+				if (a[1].equals("stats")) {
+					var m = LodManager.get();
+					result(m == null ? "edgewalls: no LOD world" : m.edgeWallStats());
+				} else {
+					dev.extremehorizons.world.EdgeWalls.debugOff = !a[1].equals("on");
+				}
+				return true;
+			};
+			case "zoomangle" -> mc -> {
+				// zoomangle <w> (R149): weight of the angle from the view's centre in a zoom node's build order (1.5 before)
+				dev.extremehorizons.world.ZoomRefiner.setAngleWeight(Double.parseDouble(a[1]));
+				return true;
+			};
+			case "zoomtrees" -> mc -> {
+				// zoomtrees exact|near (R149): level 0-2 nodes past exactTreeChunks (a zoom's) with the world's own trees (as before) or the stand-ins
+				LodManager.debugZoomExactTrees = a[1].equals("exact");
+				return true;
+			};
+			case "lodfaces" -> mc -> {
+				// lodfaces on|off (R149): LOD fragments coloured by face direction (lod.fsh debug mode 4)
+				dev.extremehorizons.render.LodRenderer.debugFaces = a[1].equals("on");
 				return true;
 			};
 			case "nolodwater" -> mc -> {
@@ -1067,7 +1131,7 @@ public final class Harness {
 					return true;
 				}
 				log("tpkelp: " + found[2] + " tries a chunk at " + found[0] + " " + found[1] + ", sea floor " + found[3]);
-				mc.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %d %d %d %.1f %.1f", found[0], mc.level.getSeaLevel() + above, found[1] - 40, yaw, pitch));
+				serverCommand(mc, String.format(Locale.ROOT, "tp @s %d %d %d %.1f %.1f", found[0], mc.level.getSeaLevel() + above, found[1] - 40, yaw, pitch));
 				return true;
 			};
 			case "kelpcheck" -> mc -> {
@@ -1405,12 +1469,10 @@ public final class Harness {
 			case "flyground" -> {
 				// flyground dx dz speed sec height: in the background, like flybg, but always `height` blocks over the
 				// generator's ground ahead (an elytra flight; flybg at one height ran into mountains: cave mode)
-				Step mover = flyGroundStep(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]),
+				// (R152: the ground of the whole route is read before the flight starts - read as the flight went, the
+				// generator's getBaseHeight on the render thread was a 9 ms tick every 16 blocks: most of the 1% low)
+				yield flyGroundStep(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]),
 					Double.parseDouble(a[5]));
-				yield mc -> {
-					background.add(mover);
-					return true;
-				};
 			}
 			case "flybg" -> {
 				Step mover = flyStep(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]));
@@ -1466,7 +1528,7 @@ public final class Harness {
 				var c = sl.getChunk(x >> 4, z >> 4);
 				int g = c.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
 				String cmd = String.format(Locale.ROOT, "tp @s %d %d %d %s %s", x, g + Integer.parseInt(a[3]), z, a[4], a[5]);
-				mc.player.connection.sendCommand(cmd);
+				serverCommand(mc, cmd);
 				log("tpground ground " + g + ": " + cmd);
 				return true;
 			};
@@ -1715,6 +1777,74 @@ public final class Harness {
 			case "surfcheck" -> surfCheckStep(a.length > 1 ? Integer.parseInt(a[1]) : 8);
 			case "tpsite" -> tpSiteStep(a[1], a.length > 2 ? Integer.parseInt(a[2]) : 0, a.length > 3 ? Integer.parseInt(a[3]) : 120,
 				a.length > 4 ? Integer.parseInt(a[4]) : 90);
+			case "tpcore" -> mc -> {
+				// tpcore <biome text> [above] [yaw] [pitch] [radius] (R152): teleport over the middle of a patch of that biome AT THE
+				// SURFACE (the seed sampler's ground and the biome just over it: Terralith's biomes are 3D, tpbiome found them
+				// under the sea or in the air), 5 x 5 chunks of it around, on land
+				var ctx = LodManager.get() == null ? null : LodManager.get().seedContext();
+				if (ctx == null) {
+					log("tpcore: no seed context");
+					return true;
+				}
+				String want = a[1];
+				int above = a.length > 2 ? Integer.parseInt(a[2]) : 40;
+				float yaw = a.length > 3 ? Float.parseFloat(a[3]) : 0f, pitch = a.length > 4 ? Float.parseFloat(a[4]) : 50f;
+				int radius = a.length > 5 ? Integer.parseInt(a[5]) : 8000;
+				var sampler = ctx.sampler();
+				int sea = ctx.seaLevel;
+				int ox = mc.player.getBlockX(), oz = mc.player.getBlockZ();
+				java.util.function.BiPredicate<Integer, Integer> is = (x, z) -> {
+					int h = sampler.surface(x, z, 1);
+					if (h < sea) {
+						return false;
+					}
+					return sampler.biome(x, h + 1, z).unwrapKey().map(k -> k.identifier().toString().contains(want)).orElse(false);
+				};
+				int[] hit = null, partial = null;
+				int partialScore = 0;
+				// rings of 64-block steps outwards: the nearest patch first (else the best partial patch: small biomes)
+				search:
+				for (int ring = 0; ring * 64 <= radius; ring++) {
+					for (int i = -ring; i <= ring; i++) {
+						for (int j = -ring; j <= ring; j++) {
+							if (Math.max(Math.abs(i), Math.abs(j)) != ring) {
+								continue;
+							}
+							int x = ox + i * 64, z = oz + j * 64;
+							if (!is.test(x, z)) {
+								continue;
+							}
+							int score = 0;
+							for (int dz = -32; dz <= 32; dz += 16) {
+								for (int dx = -32; dx <= 32; dx += 16) {
+									score += is.test(x + dx, z + dz) ? 1 : 0;
+								}
+							}
+							if (score == 25) {
+								hit = new int[] {x, z};
+								break search;
+							}
+							if (score > partialScore) {
+								partialScore = score;
+								partial = new int[] {x, z};
+							}
+						}
+					}
+				}
+				if (hit == null && partialScore >= 12) {
+					hit = partial;
+					log("tpcore: only a partial patch of " + want + " (" + partialScore + "/25)");
+				}
+				if (hit == null) {
+					log("tpcore: no patch of " + want + " within " + radius);
+					result("tpcore " + want + ": none");
+					return true;
+				}
+				int h = sampler.surface(hit[0], hit[1], 1);
+				serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d %.1f %.1f", hit[0], h + above, hit[1], yaw, pitch));
+				result("tpcore " + want + " at " + hit[0] + " " + h + " " + hit[1]);
+				return true;
+			};
 			case "tpbiome", "tpbiome3d" -> mc -> {
 				// tpbiome <text> [height above ground] [yaw] [pitch]: teleport above the nearest biome whose id contains text
 				var server = mc.getSingleplayerServer();
@@ -1739,7 +1869,7 @@ public final class Harness {
 					y = p.getY();
 				}
 				String cmd = String.format(java.util.Locale.ROOT, "tp @s %d %d %d %.1f %.1f", p.getX(), y + above, p.getZ(), yaw, pitch);
-				mc.player.connection.sendCommand(cmd);
+				serverCommand(mc, cmd);
 				log("tpbiome " + found.getSecond().unwrapKey().map(k -> k.identifier().toString()).orElse("?") + " at " + p.getX() + " " + y + " " + p.getZ());
 				return true;
 			};
@@ -1879,7 +2009,7 @@ public final class Harness {
 					return true;
 				}
 				int y = (best[0] + best[1]) / 2;
-				mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d %d %d %s %s", x, y, z, a[5], a[6]));
+				serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %d %d %d %s %s", x, y, z, a[5], a[6]));
 				log("tpair " + x + " " + y + " " + z + " (air " + best[0] + ".." + best[1] + ")");
 				return true;
 			};
@@ -2535,7 +2665,7 @@ public final class Harness {
 						return false;
 					}
 					if (cmd[0] != null) {
-						mc.player.connection.sendCommand(cmd[0]);
+						serverCommand(mc, cmd[0]);
 					}
 					return true;
 				};
@@ -2977,6 +3107,11 @@ public final class Harness {
 						result(String.format(Locale.ROOT, "surfcache %s: %d hits, %d searched (%.1f%% answered from the cache)", a.length > 2 ? a[2] : "", h, m,
 							100.0 * h / Math.max(1, h + m)));
 					}
+				} else if (a[1].equals("clear")) {
+					// (R152f: emptied - A/B over the same ground)
+					if (ctx != null) {
+						ctx.clearSurfaceCache();
+					}
 				} else {
 					dev.extremehorizons.gen.SeedContext.debugNoSurfaceCache = a[1].equals("off");
 				}
@@ -3218,6 +3353,7 @@ public final class Harness {
 										result("treediff: no tree layer");
 										return;
 									}
+									tl.prepare(pcx - r - 1, pcz - r - 1, pcx + r + 1, pcz + r + 1); // (R147 ordered: nearest first, as the server)
 									var mats = dev.extremehorizons.data.MaterialRegistry.get();
 									java.util.HashMap<Long, Integer> logs = new java.util.HashMap<>();
 									java.util.HashSet<Long> logAt = new java.util.HashSet<>();
@@ -3284,6 +3420,593 @@ public final class Harness {
 									done.set(true);
 								}
 							}, "eh-treediff");
+							t.setDaemon(true);
+							t.start();
+						});
+					}
+					return done.get();
+				};
+			}
+			case "treecmp" -> {
+				// treecmp <radius chunks> (R152): the world's trunks, logs, leaves and plants around the player against
+				// TreeLayer's, block by block (TreeCompare) - position and look
+				int r = Integer.parseInt(a[1]);
+				java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+				boolean[] started = {false};
+				yield mc -> {
+					if (!started[0]) {
+						started[0] = true;
+						var server = mc.getSingleplayerServer();
+						var sl = server.getLevel(mc.level.dimension());
+						var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+						int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+						double px = mc.player.getX(), pz = mc.player.getZ();
+						server.execute(() -> {
+							int gy = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(px), (int) Math.floor(pz));
+							TreeCompare.Real real = TreeCompare.real(sl, pcx, pcz, r, px, gy, pz);
+							Thread t = new Thread(() -> {
+								try {
+									result(tl == null ? "treecmp: no tree layer" : TreeCompare.compare(real, tl, pcx, pcz, r, a.length > 2 && a[2].equals("v")));
+								} catch (Throwable e) {
+									log("treecmp failed: " + e);
+									e.printStackTrace();
+								} finally {
+									done.set(true);
+								}
+							}, "eh-treecmp");
+							t.setDaemon(true);
+							t.start();
+						});
+					}
+					return done.get();
+				};
+			}
+			case "treerecord" -> mc -> {
+				// treerecord on|off (R147): record the order the server decorates chunks in (for treemode 2, the replay)
+				dev.extremehorizons.gen.structure.TreeLayer.recordOrder = a[1].equals("on");
+				if (a[1].equals("on")) {
+					dev.extremehorizons.gen.structure.TreeLayer.clearRecorded();
+				}
+				log("treerecord " + a[1] + ", recorded " + dev.extremehorizons.gen.structure.TreeLayer.recorded());
+				return true;
+			};
+			case "featrec" -> mc -> {
+				// featrec on|off|clear (R152): record every top-level feature placement, real and LOD (FeatureRecord)
+				if (a[1].equals("clear")) {
+					FeatureRecord.clear();
+				} else {
+					FeatureRecord.on = a[1].equals("on");
+				}
+				log("featrec " + a[1] + " - " + FeatureRecord.stats());
+				return true;
+			};
+			case "featcmp" -> {
+				// featcmp <radius chunks> [name filter|-] [v] (R152): the LOD trees made again with recording on around the
+				// player, then per feature their placements against the real server's (FeatureRecord.compare)
+				int r = Integer.parseInt(a[1]);
+				String filter = a.length > 2 && !a[2].equals("-") ? a[2] : null;
+				// (s: the ordered attempts per chunk, world against LOD, to where they part - FeatureRecord.sequences)
+				boolean seqs = a.length > 3 && a[3].equals("s") && filter != null;
+				boolean verbose = a.length > 3 && (a[3].equals("v") || seqs);
+				java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+				boolean[] started = {false};
+				yield mc -> {
+					if (!started[0]) {
+						started[0] = true;
+						var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+						int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+						var reg = mc.getSingleplayerServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+						Thread t = new Thread(() -> {
+							try {
+								if (tl == null) {
+									result("featcmp: no tree layer");
+									return;
+								}
+								FeatureRecord.LOD.clear();
+								tl.forget();
+								boolean was = FeatureRecord.on;
+								FeatureRecord.on = true;
+								dev.extremehorizons.gen.structure.TreeLayer.keepContext = verbose;
+								tl.prepare(pcx - r - 1, pcz - r - 1, pcx + r + 1, pcz + r + 1);
+								FeatureRecord.on = was;
+								if (verbose) {
+									// (the client's chunk: the server's getChunkNow is null off its thread - "world: not loaded" everywhere)
+									var clv = mc.level;
+									FeatureRecord.probe = p -> {
+										var ch = clv.getChunkSource().getChunk(p[0] >> 4, p[2] >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+										var bp = new net.minecraft.core.BlockPos.MutableBlockPos();
+										java.util.function.Function<net.minecraft.world.level.block.state.BlockState, String> nm = st ->
+											net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+										String w = ch == null ? " | world: not loaded" : String.format(Locale.ROOT, " | world now: y-1 %s, y %s, y+1 %s",
+											nm.apply(ch.getBlockState(bp.set(p[0], p[1] - 1, p[2]))), nm.apply(ch.getBlockState(bp.set(p[0], p[1], p[2]))),
+											nm.apply(ch.getBlockState(bp.set(p[0], p[1] + 1, p[2]))));
+										return tl.debugColumn(p[0], p[1], p[2]) + w;
+									};
+								}
+								result(seqs ? FeatureRecord.sequences(reg, pcx, pcz, r, filter, 8) : FeatureRecord.compare(reg, pcx, pcz, r, filter, verbose));
+								FeatureRecord.probe = null;
+								dev.extremehorizons.gen.structure.TreeLayer.keepContext = false;
+							} catch (Throwable e) {
+								log("featcmp failed: " + e);
+								e.printStackTrace();
+							} finally {
+								done.set(true);
+							}
+						}, "eh-featcmp");
+						t.setDaemon(true);
+						t.start();
+					}
+					return done.get();
+				};
+			}
+			case "featcmpx" -> {
+				// featcmpx <radius chunks> [name filter|-] [v] (R152): the exact generator (the world's own generator on
+				// private chunks, its tiles decorated nearest the player first) against the real server, per feature
+				int r = Integer.parseInt(a[1]);
+				String filter = a.length > 2 && !a[2].equals("-") ? a[2] : null;
+				boolean verbose = a.length > 3 && a[3].equals("v");
+				java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+				boolean[] started = {false};
+				yield mc -> {
+					if (!started[0]) {
+						started[0] = true;
+						var ex = LodManager.get() == null ? null : LodManager.get().exactGenerator();
+						int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+						double px = mc.player.getX(), pz = mc.player.getZ();
+						var reg = mc.getSingleplayerServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+						Thread t = new Thread(() -> {
+							try {
+								if (ex == null) {
+									result("featcmpx: no exact generator");
+									return;
+								}
+								FeatureRecord.EXACT.clear();
+								boolean was = FeatureRecord.on;
+								FeatureRecord.on = true;
+								int T = dev.extremehorizons.gen.exact.ExactGenerator.TILE;
+								for (int tz = Math.floorDiv(pcz - r, T); tz <= Math.floorDiv(pcz + r, T); tz++) {
+									for (int tx = Math.floorDiv(pcx - r, T); tx <= Math.floorDiv(pcx + r, T); tx++) {
+										ex.generate(tx, tz, px, pz);
+									}
+								}
+								FeatureRecord.on = was;
+								result(FeatureRecord.compare(reg, pcx, pcz, r, filter, verbose, FeatureRecord.EXACT));
+							} catch (Throwable e) {
+								log("featcmpx failed: " + e);
+								e.printStackTrace();
+							} finally {
+								done.set(true);
+							}
+						}, "eh-featcmpx");
+						t.setDaemon(true);
+						t.start();
+					}
+					return done.get();
+				};
+			}
+			case "surfhint" -> mc -> {
+				// surfhint on|off (R152f): the fine levels' surface searches start from the 16-block lattice (surfaceHinted)
+				dev.extremehorizons.gen.SeedContext.ColumnSampler.hinted = a[1].equals("on");
+				log("surfhint " + a[1]);
+				return true;
+			};
+			case "surfnear" -> mc -> {
+				// surfnear on|off (R152): hinted columns probed at the hint first (ColumnSampler.searchNear) or from 2 over it
+				dev.extremehorizons.gen.SeedContext.ColumnSampler.nearSearch = a[1].equals("on");
+				log("surfnear " + a[1]);
+				return true;
+			};
+			case "surfdiff" -> mc -> {
+				// surfdiff <columns> <spacing> [offset] (R152f): random columns around the player searched both ways (before /
+				// hinted) at precision max(1, spacing/2) with the terrain blended as at that spacing: same answers, probes
+				var ctx = LodManager.get() == null ? null : LodManager.get().seedContext();
+				if (ctx == null) {
+					log("surfdiff: no seed context");
+					return true;
+				}
+				int n = Integer.parseInt(a[1]), sp = Integer.parseInt(a[2]), off = a.length > 3 ? Integer.parseInt(a[3]) : 0;
+				var s = ctx.sampler();
+				s.setSampleSpacing(sp);
+				java.util.Random r = new java.util.Random(152);
+				int same = 0, near = 0, far = 0;
+				long eo = 0, eh = 0;
+				StringBuilder ex = new StringBuilder();
+				for (int i = 0; i < n; i++) {
+					int x = mc.player.getBlockX() + off + r.nextInt(4096) - 2048, z = mc.player.getBlockZ() + r.nextInt(4096) - 2048;
+					int[] v = s.surfaceBoth(x, z, Math.max(1, sp / 2));
+					eo += v[2];
+					eh += v[3];
+					int d = Math.abs(v[0] - v[1]);
+					if (d == 0) {
+						same++;
+					} else if (d <= Math.max(1, sp / 2)) {
+						near++;
+					} else {
+						far++;
+						if (ex.length() < 600) {
+							ex.append(' ').append(x).append(',').append(z).append(':').append(v[0]).append('/').append(v[1]);
+						}
+					}
+				}
+				result(String.format(java.util.Locale.ROOT, "surfdiff %d columns at spacing %d: same %.1f%%, within precision %.1f%%, farther %.1f%% | probes a column before %.2f, hinted %.2f |%s",
+					n, sp, 100.0 * same / n, 100.0 * near / n, 100.0 * far / n, eo / (double) n, eh / (double) n, ex));
+				return true;
+			};
+			case "ruleground" -> mc -> {
+				// ruleground on|off|show (R152): the LOD terrain's ground of modded biomes (and all, where the surface rule is
+				// replaced) from the surface rules (RuleGround), or the palettes' own; show: what was worked out
+				if (!a[1].equals("show")) {
+					dev.extremehorizons.gen.RuleGround.on = a[1].equals("on");
+				}
+				result(dev.extremehorizons.gen.RuleGround.describe());
+				return true;
+			};
+			case "orderdump" -> mc -> {
+				// orderdump <r> (R152): the server's decoration order around the player (treerecord on), as ranks
+				result(dev.extremehorizons.gen.structure.TreeLayer.orderDump(mc.player.getBlockX() >> 4, mc.player.getBlockZ() >> 4, Integer.parseInt(a[1]))
+					+ " | " + dev.extremehorizons.core.ParallelSteps.orderStats());
+				return true;
+			};
+			case "orderedfeatures" -> mc -> {
+				// orderedfeatures on|off (R152): the server's features nearest the player first (ParallelSteps waits) or as
+				// the chunk locks let them through
+				dev.extremehorizons.core.EhConfig.get().orderedFeatures = a[1].equals("on");
+				log("orderedfeatures " + a[1] + " | " + dev.extremehorizons.core.ParallelSteps.orderStats());
+				return true;
+			};
+			case "orderradius" -> mc -> {
+				// orderradius <r> (R152): how far the nearer chunks a FEATURES step waits for may be (1: the neighbours)
+				dev.extremehorizons.core.ParallelSteps.ORDER_RADIUS = Integer.parseInt(a[1]);
+				log("orderradius " + a[1]);
+				return true;
+			};
+			case "ordertimeout" -> mc -> {
+				// ordertimeout <ms> (R152): how long a FEATURES step waits for nearer chunks at most
+				dev.extremehorizons.core.ParallelSteps.ORDER_TIMEOUT_NANOS = Long.parseLong(a[1]) * 1_000_000L;
+				log("ordertimeout " + a[1]);
+				return true;
+			};
+			case "treesub" -> mc -> {
+				// treesub on|off (R152): the biomes just under the ground count for a chunk's features (cave biomes' moss)
+				dev.extremehorizons.gen.structure.TreeLayer.subsurfaceBiomes = a[1].equals("on");
+				var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+				if (tl != null) {
+					tl.forget();
+				}
+				log("treesub " + a[1]);
+				return true;
+			};
+			case "treesettled" -> mc -> {
+				// treesettled on|off (R152): the trees' live heightmaps go below a ground top a feature replaced with water / air
+				dev.extremehorizons.gen.structure.StampWorld.settledGround = a[1].equals("on");
+				var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+				if (tl != null) {
+					tl.forget();
+				}
+				log("treesettled " + a[1]);
+				return true;
+			};
+			case "autoslots" -> mc -> {
+				// autoslots <n> (R152): slots of each per-column cache of a y-free density subtree (DensityWrap.Auto)
+				dev.extremehorizons.gen.SeedContext.setAutoSlots(Integer.parseInt(a[1]));
+				log("autoslots " + a[1]);
+				return true;
+			};
+			case "ordercoming" -> mc -> {
+				// ordercoming on|off (R152): also wait for nearer chunks whose features are not handed in yet but will be
+				dev.extremehorizons.core.ParallelSteps.ORDER_COMING = a[1].equals("on");
+				log("ordercoming " + a[1]);
+				return true;
+			};
+			case "ordersoft" -> mc -> {
+				// ordersoft on|off (R152): chunks 2 off waited for only while their step is queued or running
+				dev.extremehorizons.core.ParallelSteps.ORDER_SOFT = a[1].equals("on");
+				log("ordersoft " + a[1]);
+				return true;
+			};
+			case "treelive" -> mc -> {
+				// treelive on|off (R152): the LOD trees' order by GenOrder's live priority or by the keys made with the entries
+				dev.extremehorizons.gen.structure.TreeLayer.liveOrder = a[1].equals("on");
+				log("treelive " + a[1]);
+				return true;
+			};
+			case "rulecheck" -> mc -> {
+				// rulecheck <columns> <radius> [noise id] (R152): random columns around the player - the world's top solid block
+				// (client chunk, plants / snow layers / trees skipped) against the LOD's surface rules there (the top block at the
+				// world's height), both biomes, and a noise's value (the rules' noise_threshold reads it at y 0)
+				int n = Integer.parseInt(a[1]), rad = Integer.parseInt(a[2]);
+				var slv = mc.getSingleplayerServer().getLevel(mc.level.dimension());
+				var seedCtx = LodManager.get() == null ? null : LodManager.get().seedContext();
+				var sr = seedCtx == null ? null : dev.extremehorizons.gen.SurfaceRuleSampler.forThread(slv, seedCtx);
+				if (sr == null) {
+					log("rulecheck: no rule sampler");
+					return true;
+				}
+				net.minecraft.world.level.levelgen.synth.NormalNoise nz = a.length > 3 ? slv.getChunkSource().randomState().getOrCreateNoise(
+					net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.NOISE, net.minecraft.resources.Identifier.parse(a[3]))) : null;
+				java.util.Random rnd = new java.util.Random(n * 31L + rad);
+				java.util.function.Function<net.minecraft.world.level.block.state.BlockState, String> nm = st ->
+					net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+				java.util.function.Function<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>, String> bn = h ->
+					h.unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
+				var bp = new net.minecraft.core.BlockPos.MutableBlockPos();
+				int same = 0, diff = 0, biomeDiff = 0, done = 0;
+				java.util.Map<String, Integer> pairs = new java.util.TreeMap<>();
+				StringBuilder ex = new StringBuilder();
+				int px = mc.player.getBlockX(), pz = mc.player.getBlockZ();
+				for (int i = 0; i < n * 4 && done < n; i++) {
+					int x = px + rnd.nextInt(2 * rad + 1) - rad, z = pz + rnd.nextInt(2 * rad + 1) - rad;
+					var ch = mc.level.getChunkSource().getChunk(x >> 4, z >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+					if (ch == null) {
+						continue;
+					}
+					int y = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+					net.minecraft.world.level.block.state.BlockState w = null;
+					for (; y > mc.level.getMinY(); y--) {
+						var st = ch.getBlockState(bp.set(x, y, z));
+						if (st.isAir() || st.canBeReplaced() || st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(net.minecraft.tags.BlockTags.LOGS)
+							|| !st.getFluidState().isEmpty()) {
+							continue;
+						}
+						w = st;
+						break;
+					}
+					if (w == null) {
+						continue;
+					}
+					done++;
+					// (the chunk's terrain heights for the rules' steep test: the top solid block of each column, as above)
+					final var fch = ch;
+					final int bx = x & ~15, bz = z & ~15;
+					var l = sr.at((lx, lz) -> {
+						var q = new net.minecraft.core.BlockPos.MutableBlockPos();
+						int yy = fch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, lx, lz);
+						for (; yy > mc.level.getMinY(); yy--) {
+							var st = fch.getBlockState(q.set(bx + lx, yy, bz + lz));
+							if (!(st.isAir() || st.canBeReplaced() || st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(net.minecraft.tags.BlockTags.LOGS)
+								|| !st.getFluidState().isEmpty())) {
+								break;
+							}
+						}
+						return yy + 1;
+					}, x, y, z, 1, Integer.MIN_VALUE);
+					String wn = nm.apply(w), ln = l == null ? "(default)" : nm.apply(l);
+					String wb = bn.apply(mc.level.getBiome(bp.set(x, y, z))), lb = bn.apply(sr.biomeAt(x, y, z));
+					if (!wb.equals(lb)) {
+						biomeDiff++;
+					}
+					if (wn.equals(ln)) {
+						same++;
+					} else {
+						diff++;
+						pairs.merge(wn + ">" + ln, 1, Integer::sum);
+						if (ex.length() < 3000) {
+							ex.append(String.format(Locale.ROOT, "\n  %d %d %d world %s (%s) lod %s (%s)%s", x, y, z, wn, wb, ln, lb,
+								nz == null ? "" : String.format(Locale.ROOT, " noise %.3f", nz.getValue(x, 0, z))));
+						}
+					}
+				}
+				result(String.format(Locale.ROOT, "rulecheck %d columns: top block same %d, other %d, biome other %d | %s%s", done, same, diff, biomeDiff, pairs, ex));
+				return true;
+			};
+			case "featdebug" -> mc -> {
+				// featdebug <feature name text> [dx dz] (R152): the player's chunk (+ offset) alone, the matching placed features
+				// modifier by modifier: positions left after each, where they all dropped (TreeLayer.debugFeature)
+				var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+				if (tl == null) {
+					log("featdebug: no tree layer");
+					return true;
+				}
+				int cx = (mc.player.getBlockX() >> 4) + (a.length > 3 ? Integer.parseInt(a[2]) : 0), cz = (mc.player.getBlockZ() >> 4) + (a.length > 3 ? Integer.parseInt(a[3]) : 0);
+				// (featdebug <name> <dx> <dz> ctx: over the chunks the layer decides before it)
+				result(tl.debugFeature(a[1], cx, cz, a.length > 4 && a[4].equals("ctx")));
+				return true;
+			};
+			case "treeprep" -> {
+				// treeprep <radius chunks> (R152e): the tree layer's chunks around the player decided from nothing, timed
+				int r = Integer.parseInt(a[1]);
+				java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+				boolean[] started = {false};
+				yield mc -> {
+					if (!started[0]) {
+						started[0] = true;
+						var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+						int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+						Thread t = new Thread(() -> {
+							try {
+								if (tl != null) {
+									long t0 = System.nanoTime();
+									tl.prepare(pcx - r, pcz - r, pcx + r, pcz + r);
+									result(String.format(Locale.ROOT, "treeprep %d: %d chunks in %.2f s", r, (2 * r + 1) * (2 * r + 1), (System.nanoTime() - t0) / 1e9));
+								}
+							} catch (Throwable e) {
+								log("treeprep failed: " + e);
+							} finally {
+								done.set(true);
+							}
+						}, "eh-treeprep");
+						t.setDaemon(true);
+						t.start();
+					}
+					return done.get();
+				};
+			}
+			case "treelegacy" -> mc -> {
+				// treelegacy on|off (R152, before the world opens): the LOD trees as before R152 in this build (palettes,
+				// LM + VEG only, flat feature presence, old heightmaps, no plants, plain surface search) - before/after sweeps
+				boolean on = a[1].equals("on");
+				dev.extremehorizons.gen.structure.TreeLayer.legacy = on;
+				dev.extremehorizons.gen.structure.StampWorld.legacyHeights = on;
+				dev.extremehorizons.gen.structure.TreeLayer.surfaceRules = !on;
+				dev.extremehorizons.gen.structure.TreeLayer.plants = !on;
+				dev.extremehorizons.gen.SeedContext.ColumnSampler.hinted = !on;
+				dev.extremehorizons.gen.RuleGround.on = !on;
+				log("treelegacy " + a[1]);
+				return true;
+			};
+			case "treetop" -> mc -> {
+				// treetop on|off (R152, before the world opens): the top layer's surface features run with the trees too
+				dev.extremehorizons.gen.structure.TreeLayer.topLayer = !a[1].equals("off");
+				dev.extremehorizons.gen.structure.TreeLayer.topLayerAll = a[1].equals("all");
+				log("treetop " + a[1]);
+				return true;
+			};
+			case "treesteps" -> mc -> {
+				// treesteps all|trees (R152, before the world opens): the trees run with the surface features of every step, or
+				// with the tree features alone outside local modifications / vegetal
+				dev.extremehorizons.gen.structure.TreeLayer.allSteps = a[1].equals("all");
+				log("treesteps " + a[1]);
+				return true;
+			};
+			case "treeplants" -> mc -> {
+				// treeplants on|off (R152): the vegetal step's plants kept with the trees (drawn at level 0), or trees only
+				dev.extremehorizons.gen.structure.TreeLayer.plants = a[1].equals("on");
+				var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+				if (tl != null) {
+					tl.forget();
+				}
+				log("treeplants " + a[1]);
+				return true;
+			};
+			case "treerules" -> mc -> {
+				// treerules on|off (R152): the trees' ground blocks from the world's surface rules, or the biome palettes
+				dev.extremehorizons.gen.structure.TreeLayer.surfaceRules = a[1].equals("on");
+				var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+				if (tl != null) {
+					tl.forget();
+				}
+				log("treerules " + a[1]);
+				return true;
+			};
+			case "treeground" -> mc -> {
+				// treeground exact|lattice (R147): the ordered trees' ground in every column searched, or the lattice estimate
+				dev.extremehorizons.gen.structure.TreeLayer.exactGroundAll = a[1].equals("exact");
+				return true;
+			};
+			case "aboveonly" -> mc -> {
+				// aboveonly on|off (R147): past the shaderpack's fade radius, LOD over the real columns' highest block dropped
+				dev.extremehorizons.render.VanillaCoverage.debugNoAboveOnly = !a[1].equals("on");
+				return true;
+			};
+			case "treemode" -> mc -> {
+				// treemode 0|1 (R147): the world's own trees made per chunk alone (R125) or in the server's order over the chunks
+				// decided before (TreeLayer.mode); everything made again when next asked for
+				dev.extremehorizons.gen.structure.TreeLayer.mode = Integer.parseInt(a[1]);
+				var tl = LodManager.get() == null ? null : LodManager.get().treeLayer();
+				if (tl != null) {
+					tl.forget();
+				}
+				log("treemode " + a[1]);
+				return true;
+			};
+			case "treediffx" -> {
+				// treediffx <radius chunks> (R147): like treediff, the trunk feet the EXACT generator (the world's own
+				// generator on private chunks, its tiles decorated nearest the player first) puts there - the ceiling of a
+				// predictor over the real terrain and features
+				int r = Integer.parseInt(a[1]);
+				java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+				boolean[] started = {false};
+				yield mc -> {
+					if (!started[0]) {
+						started[0] = true;
+						var server = mc.getSingleplayerServer();
+						var sl = server.getLevel(mc.level.dimension());
+						var ex = LodManager.get() == null ? null : LodManager.get().exactGenerator();
+						int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+						double px = mc.player.getX(), pz = mc.player.getZ();
+						server.execute(() -> {
+							java.util.HashSet<Long> real = new java.util.HashSet<>();
+							var p = new net.minecraft.core.BlockPos.MutableBlockPos();
+							for (int cz = pcz - r; cz <= pcz + r; cz++) {
+								for (int cx = pcx - r; cx <= pcx + r; cx++) {
+									var ch = sl.getChunk(cx, cz);
+									for (int z = 0; z < 16; z++) {
+										for (int x = 0; x < 16; x++) {
+											int wx = (cx << 4) + x, wz = (cz << 4) + z;
+											int top = ch.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+											for (int y = top; y > top - 60; y--) {
+												var st = ch.getBlockState(p.set(wx, y, wz));
+												if (!st.isAir() && !st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(net.minecraft.tags.BlockTags.LEAVES)
+													&& st.blocksMotion() && !st.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM)
+													&& !(st.getBlock() instanceof net.minecraft.world.level.block.HugeMushroomBlock)) {
+													var foot = ch.getBlockState(p.set(wx, y + 1, wz));
+													if (foot.is(net.minecraft.tags.BlockTags.LOGS) || foot.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM)) {
+														real.add((long) wx << 32 | (wz & 0xFFFFFFFFL));
+													}
+													break;
+												}
+											}
+										}
+									}
+								}
+							}
+							Thread t = new Thread(() -> {
+								try {
+									if (ex == null) {
+										result("treediffx: no exact generator");
+										return;
+									}
+									var mats = dev.extremehorizons.data.MaterialRegistry.get();
+									java.util.HashSet<Long> pred = new java.util.HashSet<>();
+									int T = dev.extremehorizons.gen.exact.ExactGenerator.TILE;
+									long t0 = System.nanoTime();
+									int tiles = 0;
+									for (int tz = Math.floorDiv(pcz - r, T); tz <= Math.floorDiv(pcz + r, T); tz++) {
+										for (int tx = Math.floorDiv(pcx - r, T); tx <= Math.floorDiv(pcx + r, T); tx++) {
+											tiles++;
+											for (var c : ex.generate(tx, tz, px, pz)) {
+												if (Math.abs(c.cx - pcx) > r || Math.abs(c.cz - pcz) > r) {
+													continue;
+												}
+												for (int ci = 0; ci < 256; ci++) {
+													int[] col = c.columns[ci];
+													if (col == null) {
+														continue;
+													}
+													int above = 0; // the material of the run over the current one
+													for (int k = 0; k + 1 < col.length; k += 2) {
+														int m = col[k] & dev.extremehorizons.data.Voxel.MATERIAL_MASK;
+														var st = m == 0 ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : mats.stateOf(m);
+														if (m != 0 && !st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(net.minecraft.tags.BlockTags.LEAVES)
+															&& st.blocksMotion() && !st.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM)
+															&& !(st.getBlock() instanceof net.minecraft.world.level.block.HugeMushroomBlock)) {
+															var fs = above == 0 ? null : mats.stateOf(above);
+															if (fs != null && (fs.is(net.minecraft.tags.BlockTags.LOGS) || fs.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM))) {
+																int wx = (c.cx << 4) + (ci & 15), wz = (c.cz << 4) + (ci >> 4);
+																pred.add((long) wx << 32 | (wz & 0xFFFFFFFFL));
+															}
+															break;
+														}
+														above = m;
+													}
+												}
+											}
+										}
+									}
+									int both = 0, near = 0;
+									for (long k : real) {
+										if (pred.contains(k)) {
+											both++;
+										} else {
+											boolean n = false;
+											int wx = (int) (k >> 32), wz = (int) k;
+											for (int dz = -2; dz <= 2 && !n; dz++) {
+												for (int dx = -2; dx <= 2 && !n; dx++) {
+													n = pred.contains((long) (wx + dx) << 32 | ((wz + dz) & 0xFFFFFFFFL));
+												}
+											}
+											near += n ? 1 : 0;
+										}
+									}
+									result(String.format(java.util.Locale.ROOT, "treediffx %d chunks (%d exact tiles, %.1f s): trunk columns real %d predicted %d, same column %d (%.1f%% of real), within 2 blocks %d more",
+										(2 * r + 1) * (2 * r + 1), tiles, (System.nanoTime() - t0) / 1e9, real.size(), pred.size(), both, 100.0 * both / Math.max(1, real.size()), near));
+								} catch (Throwable e) {
+									log("treediffx failed: " + e);
+									e.printStackTrace();
+								} finally {
+									done.set(true);
+								}
+							}, "eh-treediffx");
 							t.setDaemon(true);
 							t.start();
 						});
@@ -4012,7 +4735,7 @@ public final class Harness {
 				result(String.format(java.util.Locale.ROOT, "findcavern %d columns, %.1f%% with 40+ blocks of air in one run, tallest %d at %d %d %d",
 					cols, 100.0 * cavernCols / Math.max(1, cols), bestRun, bx, by, bz));
 				if (bestRun > 0) {
-					mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d.5 %d %d.5", bx, by, bz));
+					serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %d.5 %d %d.5", bx, by, bz));
 				}
 				return true;
 			};
@@ -4057,7 +4780,7 @@ public final class Harness {
 				if (best == null) {
 					log("tpcave: no cave air within " + rad);
 				} else {
-					mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d.5 %d %d.5", best[0], best[1], best[2]));
+					serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %d.5 %d %d.5", best[0], best[1], best[2]));
 					log("tpcave at " + best[0] + " " + best[1] + " " + best[2]);
 				}
 				return true;
@@ -4570,7 +5293,7 @@ public final class Harness {
 							sl.destroyBlock(new net.minecraft.core.BlockPos(x, y, z), false);
 							sl.destroyBlock(new net.minecraft.core.BlockPos(x, y + 1, z), false);
 						});
-						mc.player.connection.sendCommand(String.format(Locale.ROOT, "tp @s %d.5 %d %d.5", x - 1, y, z));
+						serverCommand(mc, String.format(Locale.ROOT, "tp @s %d.5 %d %d.5", x - 1, y, z));
 						lastDig[0] = now;
 					}
 					var sky = net.minecraft.world.level.LightLayer.SKY;
@@ -4873,19 +5596,35 @@ public final class Harness {
 
 	private Step cmdStep(String command) {
 		return mc -> {
-			MinecraftServer server = mc.getSingleplayerServer();
-			if (server == null || mc.player == null) {
+			if (mc.getSingleplayerServer() == null || mc.player == null) {
 				log("cmd needs a singleplayer world: " + command);
 				return true;
 			}
-			server.execute(() -> {
-				ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
-				if (sp != null) {
-					server.getCommands().performPrefixedCommand(sp.createCommandSourceStack(), command);
-				}
-			});
+			serverCommand(mc, command);
 			return true;
 		};
+	}
+
+	/**
+	 * a command as the world's owner, whatever the player may do: the launcher's offline fallback profile (tools/run.ps1)
+	 * is not op in worlds made by another profile - every /tp came back "Unknown or incomplete command" (R148)
+	 */
+	static void serverCommand(Minecraft mc, String command) {
+		MinecraftServer server = mc.getSingleplayerServer();
+		if (server == null || mc.player == null) {
+			if (mc.player != null) {
+				mc.player.connection.sendCommand(command);
+			}
+			return;
+		}
+		java.util.UUID id = mc.player.getUUID();
+		server.execute(() -> {
+			ServerPlayer sp = server.getPlayerList().getPlayer(id);
+			if (sp != null) {
+				server.getCommands().performPrefixedCommand(sp.createCommandSourceStack()
+					.withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER), command);
+			}
+		});
 	}
 
 	/** nodebench: per level, `per` nodes in a spiral around (px, pz) built on `threads` threads */
@@ -5232,18 +5971,24 @@ public final class Harness {
 			}
 			dev.extremehorizons.core.BuildPhases.reset();
 			java.util.concurrent.atomic.AtomicInteger next = new java.util.concurrent.atomic.AtomicInteger();
-			java.util.concurrent.atomic.AtomicLong quads = new java.util.concurrent.atomic.AtomicLong(), busy = new java.util.concurrent.atomic.AtomicLong();
+			java.util.concurrent.atomic.AtomicLong quads = new java.util.concurrent.atomic.AtomicLong(), busy = new java.util.concurrent.atomic.AtomicLong(),
+				evals = new java.util.concurrent.atomic.AtomicLong();
 			long t0 = System.nanoTime();
 			Thread[] ts = new Thread[threads];
 			for (int t = 0; t < threads; t++) {
 				ts[t] = new Thread(() -> {
 					var vol = new dev.extremehorizons.data.NodeVolume();
 					var mesher = new dev.extremehorizons.mesh.GreedyMesher();
+					var sc = m.seedContext() == null ? null : m.seedContext().sampler();
+					long e0 = sc == null ? 0 : sc.densityEvals;
 					int k;
 					while ((k = next.getAndIncrement()) < nodes.size()) {
 						long a = System.nanoTime();
 						quads.addAndGet(m.benchBuild(level, nodes.get(k)[0], nodes.get(k)[1], vol, mesher));
 						busy.addAndGet(System.nanoTime() - a);
+					}
+					if (sc != null) {
+						evals.addAndGet(sc.densityEvals - e0);
 					}
 				}, "EH nodebench " + t);
 				ts[t].setPriority(Thread.MIN_PRIORITY);
@@ -5257,8 +6002,8 @@ public final class Harness {
 				}
 			}
 			double wall = (System.nanoTime() - t0) / 1e9;
-			sb.append(String.format(Locale.ROOT, "%n  L%d: %d nodes in %.2f s = %.0f nodes/s, %.1f ms a node (thread time), %d quads a node;", level, nodes.size(), wall,
-				nodes.size() / wall, busy.get() / 1e6 / nodes.size(), quads.get() / nodes.size())).append(dev.extremehorizons.core.BuildPhases.report(nodes.size()));
+			sb.append(String.format(Locale.ROOT, "%n  L%d: %d nodes in %.2f s = %.0f nodes/s, %.1f ms a node (thread time), %d quads a node, %.1f density evals a column;", level, nodes.size(), wall,
+				nodes.size() / wall, busy.get() / 1e6 / nodes.size(), quads.get() / nodes.size(), evals.get() / (double) nodes.size() / (34 * 34))).append(dev.extremehorizons.core.BuildPhases.report(nodes.size()));
 		}
 		return sb.toString();
 	}
@@ -5721,8 +6466,9 @@ public final class Harness {
 		long[] t0 = {0};
 		double[] origin = new double[3];
 		double[] y = {Double.NaN};
+		boolean[] routed = {false};
 		it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap heights = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
-		return mc -> {
+		Step mover = mc -> {
 			if (mc.player == null) {
 				return true;
 			}
@@ -5730,8 +6476,10 @@ public final class Harness {
 			var sl = server == null ? null : server.getLevel(mc.level.dimension());
 			if (t0[0] == 0) {
 				t0[0] = System.nanoTime();
-				origin[0] = mc.player.getX();
-				origin[2] = mc.player.getZ();
+				if (!routed[0]) {
+					origin[0] = mc.player.getX();
+					origin[2] = mc.player.getZ();
+				}
 			}
 			double el = (System.nanoTime() - t0[0]) / 1e9;
 			double d = speed * Math.min(el, sec);
@@ -5760,6 +6508,36 @@ public final class Harness {
 			mc.player.setDeltaMovement(0, 0, 0);
 			mc.player.setPos(x, y[0], z);
 			return el >= sec;
+		};
+		// the route's ground up front (every 4 blocks along it, the cells the mover looks up), then the flight in the background
+		// from the next tick: the long frame of the reading stays out of a perf window that starts right after this step
+		return mc -> {
+			if (mc.player == null) {
+				return true;
+			}
+			if (routed[0]) {
+				background.add(mover);
+				return true;
+			}
+			origin[0] = mc.player.getX();
+			origin[2] = mc.player.getZ();
+			routed[0] = true;
+			var server = mc.getSingleplayerServer();
+			var sl = server == null ? null : server.getLevel(mc.level.dimension());
+			long t = System.nanoTime();
+			if (sl != null) {
+				var cs = sl.getChunkSource();
+				for (double a = 0; a <= speed * sec + speed * 3 + 32; a += 4) {
+					int gx = (int) Math.floor(origin[0] + ux * a) >> 4 << 4, gz = (int) Math.floor(origin[2] + uz * a) >> 4 << 4;
+					long k = ((long) gx << 32) | (gz & 0xFFFFFFFFL);
+					if (!heights.containsKey(k)) {
+						int h = cs.getGenerator().getBaseHeight(gx + 8, gz + 8, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, sl, cs.randomState());
+						heights.put(k, Math.max(h, sl.getSeaLevel()));
+					}
+				}
+			}
+			log(String.format(Locale.ROOT, "flyground: %d ground cells of the route read in %.0f ms", heights.size(), (System.nanoTime() - t) / 1e6));
+			return false;
 		};
 	}
 
@@ -5892,7 +6670,7 @@ public final class Harness {
 					if (gen[0] != null && gen[0].done) {
 						int cx = ((int) Math.floor(start[0] + dist) >> 4) + side / 2, cz = (int) Math.floor(start[1]) >> 4;
 						log(String.format(java.util.Locale.ROOT, "bgshapes: %d chunks generated in %.1f s, flying to chunk %d %d", chunks.size(), gen[0].seconds, cx, cz));
-						mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %d 400 %d", cx * 16 + 8, cz * 16 + 8));
+						serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %d 400 %d", cx * 16 + 8, cz * 16 + 8));
 						phase[0] = 1;
 						phaseStart[0] = System.currentTimeMillis();
 						return false;
@@ -6181,7 +6959,7 @@ public final class Harness {
 			for (var s : sites) {
 				double x = s.cx() * 16 + 8, z = s.cz() * 16 + 8;
 				if (s.name().contains(text) && Math.hypot(x - px, z - pz) >= minDist) {
-					mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.0f %d %.0f 180 35", x, height, z + 120));
+					serverCommand(mc, String.format(java.util.Locale.ROOT, "tp @s %.0f %d %.0f 180 35", x, height, z + 120));
 					result(String.format(java.util.Locale.ROOT, "tpsite %s at %.0f,%.0f (%d sites scanned) | %s", s.name(), x, z, sites.size(), m.exactProgress()));
 					return true;
 				}

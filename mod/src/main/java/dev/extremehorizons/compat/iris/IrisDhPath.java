@@ -879,6 +879,7 @@ public final class IrisDhPath {
 		GL45.glBindTextureUnit(DhProgram.UNIT_MASK, v[5]);
 		GL45.glBindTextureUnit(DhProgram.UNIT_COVER, v[6]);
 		GL45.glBindTextureUnit(DhProgram.UNIT_QLIST, v[7]);
+		GL45.glBindTextureUnit(DhProgram.UNIT_TOP, v[8]);
 		r.bindAtlas(DhProgram.UNIT_ATLAS);
 	}
 
@@ -887,6 +888,7 @@ public final class IrisDhPath {
 			GL45.glBindTextureUnit(u, 0);
 		}
 		GL45.glBindTextureUnit(DhProgram.UNIT_QLIST, 0);
+		GL45.glBindTextureUnit(DhProgram.UNIT_TOP, 0);
 		org.lwjgl.opengl.GL33.glBindSampler(DhProgram.UNIT_ATLAS, 0);
 	}
 }

@@ -242,7 +242,7 @@ public final class EhSettingsScreen extends Screen {
 				case 1 -> {
 					list.add(toggle("Block textures", "Real block textures on the LODs, not flat colours", "textures", () -> EhConfig.get().textures));
 					list.add(toggle("Trees", "Trees and plants in the LODs", "trees", () -> EhConfig.get().trees));
-					list.add(toggle("Accurate trees nearby", "The world’s own trees out to ~64 chunks", "exactTrees", () -> EhConfig.get().exactTrees));
+					list.add(toggle("Accurate trees nearby", "The world’s own trees out to ~256 chunks", "exactTrees", () -> EhConfig.get().exactTrees));
 					list.add(toggle("Distance fog", "Fog at the far edge, matched to the game’s own", "fog", () -> EhConfig.get().fog));
 					list.add(toggle("Cave darkness", "Underground the fog closes in, far terrain hidden", "caveDarkness", () -> EhConfig.get().caveDarkness));
 				}

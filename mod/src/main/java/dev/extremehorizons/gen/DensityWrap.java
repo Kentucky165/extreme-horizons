@@ -52,6 +52,11 @@ final class DensityWrap implements DensityFunction.Visitor {
 	private final java.util.Set<DensityFunction> visited = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 	int autosKept;
 
+	/** harness (autoslots): Auto's slot count, a power of 2 */
+	public static void setAutoSlots(int n) {
+		Auto.SLOTS = Integer.highestOneBit(Math.max(1, Math.min(1024, n)));
+	}
+
 	/** per-sampler switch: blend interpolated functions between cell corners (set per node by the generator) */
 	static final class Blend {
 		boolean on;
@@ -912,7 +917,12 @@ final class DensityWrap implements DensityFunction.Visitor {
 	 * functions read it - their own cache holds the result.
 	 */
 	static class Auto implements DensityFunction {
-		private static final int SIZE = 8;
+		/**
+		 * R152: slots per Auto (a power of 2; harness autoslots). 8 held the four corners of a cell only by luck of the
+		 * hash - at blended levels each probe reads all four, and a collision computed a y-free subtree again. 32: level 3
+		 * nodes 70 -> 58 ms, level 2 -6%, the same surfaces (r152_autoslots)
+		 */
+		static volatile int SLOTS = 32;
 		private final DensityFunction inner;
 		private final Blend blend;
 		boolean needed;
@@ -936,10 +946,11 @@ final class DensityWrap implements DensityFunction.Visitor {
 				return inner.compute(c);
 			}
 			long[] k = keys;
-			if (k == null || epoch != blend.epoch) {
-				if (k == null) {
-					k = keys = new long[SIZE];
-					values = new double[SIZE];
+			int slots = SLOTS;
+			if (k == null || epoch != blend.epoch || k.length != slots) {
+				if (k == null || k.length != slots) {
+					k = keys = new long[slots];
+					values = new double[slots];
 				}
 				java.util.Arrays.fill(k, Long.MIN_VALUE);
 				epoch = blend.epoch;
@@ -954,7 +965,7 @@ final class DensityWrap implements DensityFunction.Visitor {
 				return lastValue; // the column of the call before (a surface search probes one column many times)
 			}
 			long key = ((long) x << 32) | (z & 0xFFFFFFFFL);
-			int i = (int) ((x * 0x9E3779B1L + z * 0x85EBCA77L) >>> 7) & (SIZE - 1);
+			int i = (int) ((x * 0x9E3779B1L + z * 0x85EBCA77L) >>> 7) & (k.length - 1);
 			if (k[i] != key) {
 				values[i] = inner.compute(c);
 				k[i] = key;

@@ -21,13 +21,24 @@ import org.joml.Vector4f;
  * A {@link Plan} is computed off the render thread (from the immutable ring set and the height ranges of built nodes)
  * and swapped in by the render thread.
  */
-final class ZoomRefiner {
+public final class ZoomRefiner {
 	/** zoom factors below this leave the rings alone (sprinting, speed effects widen the view; that needs nothing) */
 	static final double ACTIVATE = 1.35;
 	/** voxels may be this much bigger on screen than the rings give unzoomed before a node splits */
 	private static final double SLACK = 1.75;
 	/** the view tested for splitting is this much wider (in tan) than the zoomed view: small turns need nothing new */
 	private static final double MARGIN = 1.15;
+	/**
+	 * R149: how much the angle from the centre of the view counts against a zoom node (per half-diagonal). At 1.5 the
+	 * coarse nodes at the view's edges came before the finest ones in the middle (-0.5 a level): what the zoom is aimed at
+	 * was detailed last (10x at 5000 blocks: the middle after 26 s)
+	 */
+	static volatile double ANGLE_WEIGHT = 5.0;
+
+	/** harness */
+	public static void setAngleWeight(double w) {
+		ANGLE_WEIGHT = w;
+	}
 	/** upper bound on nodes wanted by the zoom */
 	private static final int MAX_NODES = 6000;
 	/** nodes this close to the centre of the view (in half-diagonals) are the ones timed as "the centre" */
@@ -87,12 +98,12 @@ final class ZoomRefiner {
 				return -60 + a;
 			}
 			if (fd <= 0) {
-				return -50 + 2.5 * a - n.level;
+				return -50 + ANGLE_WEIGHT * a - n.level;
 			}
 			double footprint = Math.max(32, fd * tanX);
 			double dx = mx - fx, dy = my - fy, dz = mz - fz;
 			double df = Math.min(4, Math.sqrt(dx * dx + dy * dy + dz * dz) / footprint);
-			return -50 + 1.5 * a + 1.5 * df - 0.5 * n.level;
+			return -50 + ANGLE_WEIGHT * a + 1.5 * df - 0.5 * n.level;
 		}
 	}
 

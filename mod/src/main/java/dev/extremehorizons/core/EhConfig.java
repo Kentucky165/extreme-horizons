@@ -215,6 +215,14 @@ public final class EhConfig {
 	 * per-chunk locks (ParallelSteps); read per step
 	 */
 	public volatile boolean parallelSteps = true;
+	/**
+	 * R152: a chunk's features wait for those of its neighbours nearer the player that are on their way
+	 * (ParallelSteps): the server decorates in the order the LOD trees assume (GenOrder's), not in whatever order the
+	 * chunk locks let through - a tree's neighbours' trees and the ground they change (snowy spruces turn it to snow
+	 * block) decide where it can stand. Replaying the server's own order: lavender forest trunks at the same column 51 ->
+	 * 99%. Read per step
+	 */
+	public volatile boolean orderedFeatures = true;
 	/** LODs cast shadows in shaderpacks with a dh_shadow program, where no real chunk is (IrisDhPath.renderShadow) */
 	public volatile boolean lodShadows = true;
 	/**
@@ -309,7 +317,7 @@ public final class EhConfig {
 	 */
 	public volatile boolean exactTrees = true;
 	/** how far the world's own trees reach (chunks, roughly: the edge is the finest LOD ring's, made ragged) */
-	public volatile int exactTreeChunks = 64;
+	public volatile int exactTreeChunks = 256;
 	/**
 	 * R125: the edge between the finest ring with the world's own trees and the next one is ragged - nodes of the coarser
 	 * level reach into the finer square at random, deeper the fewer - not a straight square line where trees and voxel
@@ -447,6 +455,12 @@ public final class EhConfig {
 	 */
 	public volatile boolean deferUploads = false;
 	/**
+	 * R152: new meshes change the draw set at most this often (ms; camera moves and fades at once). Each draw set costs
+	 * the render thread ~1.3 ms while flying (re-covering the root around the player); 25 ms was ~38 of them a second.
+	 * 50: flight 1% low 88 -> 95.5 fps, average 333 -> 352 (5 interleaved pairs, every pair better); 100 no better
+	 */
+	public volatile int drawSetUploadMs = 50;
+	/**
 	 * R128: the render thread's Java priority (0: left as it is, 5 normal, 7 above normal on Windows, 10 highest). At
 	 * normal it shared cores with the integrated server, Sodium's builders and the game's other normal threads while
 	 * flying over new land: now and then preempted for a few ms - the longest frames. Bliss flight at the 60 cap,
@@ -523,6 +537,7 @@ public final class EhConfig {
 		integer("forestThreads", v -> forestThreads = clamp(v, -1, 64), () -> forestThreads);
 		bool("genOrder", v -> genOrder = v, () -> genOrder);
 		bool("parallelSteps", v -> parallelSteps = v, () -> parallelSteps);
+		bool("orderedFeatures", v -> orderedFeatures = v, () -> orderedFeatures);
 		bool("lodShadows", v -> lodShadows = v, () -> lodShadows);
 		bool("lodShadowFallback", v -> lodShadowFallback = v, () -> lodShadowFallback);
 		bool("shadowBuilds", v -> shadowBuilds = v, () -> shadowBuilds);
@@ -608,6 +623,8 @@ public final class EhConfig {
 		bool("quadCulling", v -> quadCulling = v, () -> quadCulling);
 		bool("deferDrawSet", v -> deferDrawSet = v, () -> deferDrawSet);
 		bool("deferUploads", v -> deferUploads = v, () -> deferUploads);
+		setters.put("drawSetUploadMs", v -> drawSetUploadMs = Math.max(0, Math.min(1000, Integer.parseInt(v.trim()))));
+		getters.put("drawSetUploadMs", () -> Integer.toString(drawSetUploadMs));
 		setters.put("renderPriority", v -> renderPriority = Math.max(0, Math.min(10, Integer.parseInt(v.trim()))));
 		getters.put("renderPriority", () -> Integer.toString(renderPriority));
 		setters.put("flushPoints", v -> flushPoints = Integer.parseInt(v.trim()));
@@ -682,7 +699,7 @@ public final class EhConfig {
 	 * the settings file's format version. Every key is written out, so an old file holds the defaults of its day as if
 	 * they were choices: keys whose default changed because of measurements are moved to the new default once
 	 */
-	private static final int CONFIG_VERSION = 3;
+	private static final int CONFIG_VERSION = 4;
 
 	public void load() {
 		Path f = file();
@@ -719,6 +736,11 @@ public final class EhConfig {
 					// older defaults, and deep underground everything past the carved levels was a hole (Bliss: its sky)
 					bigGlobeCaveLevels = 3;
 					ExtremeHorizons.LOG.info("settings file from an older version: bigGlobeCaveLevels moved to the new default (3)");
+				}
+				if (version < 4 && exactTreeChunks == 64) {
+					// R147: the world's own trees (ordered) reach 256 chunks - levels 0-2 at quality 64 - the files had 64
+					exactTreeChunks = 256;
+					ExtremeHorizons.LOG.info("settings file from an older version: exactTreeChunks moved to the new default (256)");
 				}
 			} catch (IOException e) {
 				ExtremeHorizons.LOG.warn("could not read {}", f, e);

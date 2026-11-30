@@ -5,7 +5,7 @@
 <h1 align="center">Extreme Horizons</h1>
 
 <p align="center">
-  <img alt="Minecraft 26.1" src="https://img.shields.io/badge/Minecraft-26.1-5b8731?style=flat-square">
+  <img alt="Minecraft 26.1 and 26.1.2" src="https://img.shields.io/badge/Minecraft-26.1%20%7C%2026.1.2-5b8731?style=flat-square">
   <img alt="Fabric" src="https://img.shields.io/badge/loader-Fabric-c6bba5?style=flat-square">
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-e76f00?style=flat-square">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3d8bd9?style=flat-square">
@@ -15,7 +15,7 @@
 > [!TIP]
 > This mod is a small project I want to maintain with Claude. The reason behind me releasing this is not because I want to make money (I don't think modding is profitable anyways). I'm releasing this mod so everybody, including me, has lots of different alternatives of LOD mods to try to match their taste and have a bigger overall choice. I'm not planning to compete with human made mods because mine is genuinely nothing compared to human written code. I am also writing this because I want to address the AI controversy. Even though I use AI assistants on a daily basis to help me make my own small projects, I do not believe projects like mine should make money instead of projects that have real people using tons (way more than I did) of their valuable time and knowledge just for a minecraft mod. This is why the project is free and open-source as I want to show people projects that I find pretty cool and have a small community of people giving feedback and helping this project have fewer issues and more improvements. However if you don't want to be associated with this mod, leave this page as it is your choice and it's completely understandable.
 
-Extreme Horizons is a level-of-detail (LOD) mod for Minecraft 26.1 on Fabric. It draws the terrain past your render
+Extreme Horizons is a level-of-detail (LOD) mod for Minecraft 26.1 and 26.1.2 on Fabric. It draws the terrain past your render
 distance as voxels with real block textures, out to the whole world. The default view is 4,096 chunks (65,536 blocks)
 in every direction, and the slider goes up to 4,194,304 chunks, which reaches the world border.
 
@@ -38,8 +38,8 @@ It was built for frame rate first. Without a shader pack, the full default view 
 
 ## Install
 
-1. Install Fabric Loader 0.18.4 or newer for Minecraft 26.1, and Fabric API.
-2. Download `extremehorizons-1.0.0.jar` from [Releases](../../releases) and put it in your `mods` folder.
+1. Install Fabric Loader 0.18.4 or newer for Minecraft 26.1 or 26.1.2, and Fabric API.
+2. Download the newest `extremehorizons-<version>.jar` from [Releases](../../releases) and put it in your `mods` folder.
 3. Start the game. F7 opens the settings, F6 turns the LODs on and off.
 
 You need Java 25 (Minecraft 26.1 needs it anyway) and a GPU with OpenGL 4.5, which means a GTX 900, RX 400 or anything
@@ -49,8 +49,8 @@ newer. On an older GPU the mod writes a line to the log and stays off.
 
 | Mod | Why |
 |---|---|
-| [Sodium](https://modrinth.com/mod/sodium) 0.8.x | Faster rendering of the real chunks. The LODs are hidden exactly where Sodium drew a chunk. |
-| [Iris](https://modrinth.com/mod/iris) 1.10.x | Shader packs (see below). |
+| [Sodium](https://modrinth.com/mod/sodium) 0.8.9 (26.1) or 0.9.x (26.1.2) | Faster rendering of the real chunks. The LODs are hidden exactly where Sodium drew a chunk. |
+| [Iris](https://modrinth.com/mod/iris) 1.10.x (26.1) or 1.11.x (26.1.2) | Shader packs (see below). |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | A settings button in the mod list. |
 | [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast) and [BadOptimizations](https://modrinth.com/mod/badoptimizations) | Together they gave 2 to 6% more fps with Extreme Horizons running (RTX 4060, 1440p). |
 | Any zoom mod, like [Zoomify](https://modrinth.com/mod/zoomify) or [Ok Zoomer](https://modrinth.com/mod/ok-zoomer) | Zooming in sharpens the LODs where you look. The spyglass does it too. |
@@ -58,6 +58,8 @@ newer. On an older GPU the mod writes a line to the log and stays off.
 Some mods don't work with it:
 
 - With [C2ME](https://modrinth.com/mod/c2me-fabric) (0.3.7 alpha) or [Moonrise](https://modrinth.com/mod/moonrise-opt) (1.0.3) installed, building LODs fails.
+- [Terralith](https://modrinth.com/datapack/terralith) isn't supported yet. With it installed, the game opens on a screen
+  that says so and no world can be played. Support is close.
 - [Structure Layout Optimizer](https://modrinth.com/mod/structure-layout-optimizer) changes how structures are laid
   out, so the LODs show different villages and ruins than the ones you find when you get there.
 - [Lithium](https://modrinth.com/mod/lithium) works, but it cost 4 to 8% fps in our tests. It does make server-side
@@ -194,7 +196,7 @@ The terrain data comes from four places, nearest first:
    to 0.3%. Trees differ more (4 to 16% of tree columns), but vanilla isn't repeatable there either: the same seed
    generated twice differs in 12% of tree columns.
 3. Seed generation: a fast approximation from the world's noise, for everything farther out. For modded biomes it learns
-   the surface blocks and trees from exact generation, so a Terralith biome gets its own blocks.
+   the surface blocks and trees from exact generation, so a modded biome gets its own blocks.
 4. Structures: villages, temples and the rest are placed onto the predicted ground from the world's own structure
    pieces.
 

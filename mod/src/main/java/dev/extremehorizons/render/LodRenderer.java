@@ -236,6 +236,13 @@ public final class LodRenderer {
 	private final int maskTexture;
 	private final int maskBuffer;
 	private final int coverTexture, coverBuffer;
+	/**
+	 * R147: per block column of the mask's chunks (by absolute chunk position modulo MASK_SIZE, 256 per chunk), the real
+	 * world's highest block + 1 - minY (0 unknown): the shaderpack path drops LOD fragments above it where a real chunk
+	 * is drawn beyond the pack's fade radius (VanillaCoverage.ABOVE_ONLY)
+	 */
+	private final int topTexture, topBuffer;
+	public static final int TOP_COLUMNS = 256;
 	public static final int MASK_SIZE = 128;
 	// views of our buffers for programs that cannot use SSBOs (shaderpack programs): texture buffers
 	private int quadsView, sectionsView, materialRectsView, materialInfoView, biomesView;
@@ -407,6 +414,13 @@ public final class LodRenderer {
 		}
 		coverTexture = GL45.glCreateTextures(GL31.GL_TEXTURE_BUFFER);
 		GL45.glTextureBuffer(coverTexture, GL30.GL_R32UI, coverBuffer);
+		topBuffer = GL45.glCreateBuffers();
+		GL45.glNamedBufferStorage(topBuffer, (long) MASK_SIZE * MASK_SIZE * TOP_COLUMNS * 2, GL45.GL_DYNAMIC_STORAGE_BIT);
+		try (MemoryStack st = MemoryStack.stackPush()) {
+			GL45.glClearNamedBufferData(topBuffer, GL30.GL_R16UI, GL30.GL_RED_INTEGER, GL11.GL_UNSIGNED_SHORT, st.calloc(4));
+		}
+		topTexture = GL45.glCreateTextures(GL31.GL_TEXTURE_BUFFER);
+		GL45.glTextureBuffer(topTexture, GL30.GL_R16UI, topBuffer);
 
 		slotIdBuffer = GL45.glCreateBuffers();
 		// twice MAX_SLOTS: a command the per-quad cull rewrote names slot + MAX_SLOTS (its quads come from the list)
@@ -538,6 +552,8 @@ public final class LodRenderer {
 	public static volatile boolean debugLight;
 	/** harness: every LOD fragment solid magenta, unlit and unfogged (where LODs show through the real chunks) */
 	public static volatile boolean debugMagenta;
+	/** harness `lodfaces on` (R149): LOD fragments coloured by face direction, ice / water bright, masked programs pale */
+	public static volatile boolean debugFaces;
 	/** harness A/B (R111): the ambient occlusion in the meshes is not drawn (the path without a shaderpack) */
 	public static volatile boolean debugNoAo;
 
@@ -1820,7 +1836,7 @@ public final class LodRenderer {
 		GL20.glUniform4f(s.uniform("uFogColor"), f.fogColor.x, f.fogColor.y, f.fogColor.z, cfg.fog ? f.fogColor.w : 0f);
 		GL20.glUniform4f(s.uniform("uFog"), f.envStart, f.envEnd, f.rdStart, f.rdEnd);
 		GL20.glUniform1i(s.uniform("uTextures"), cfg.textures ? 1 : 0);
-		GL20.glUniform1i(s.uniform("uDebugLevels"), debugMagenta ? 3 : cfg.debugLevels ? 1 : debugLight ? 2 : 0);
+		GL20.glUniform1i(s.uniform("uDebugLevels"), debugMagenta ? 3 : debugFaces ? 4 : cfg.debugLevels ? 1 : debugLight ? 2 : 0);
 		GL20.glUniform1f(s.uniform("uAlphaWater"), 180f / 255f); // (textures off: vanilla's water alpha)
 		GL20.glUniform1f(s.uniform("uAo"), debugNoAo ? 0f : 1f);
 		var shading = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.cardinalLighting() : net.minecraft.world.level.CardinalLighting.DEFAULT;
@@ -1976,6 +1992,10 @@ public final class LodRenderer {
 		return coverBuffer;
 	}
 
+	public int topBuffer() {
+		return topBuffer;
+	}
+
 	public int maskBuffer() {
 		return maskBuffer;
 	}
@@ -2036,6 +2056,6 @@ public final class LodRenderer {
 			GL45.glTextureBuffer(materialRectsView, GL30.GL_RGBA32F, viewMaterialBuffer);
 			GL45.glTextureBuffer(materialInfoView, GL30.GL_RGBA32UI, viewMaterialBuffer);
 		}
-		return new int[] {quadsView, sectionsView, materialRectsView, materialInfoView, biomesView, maskTexture, coverTexture, quadListView};
+		return new int[] {quadsView, sectionsView, materialRectsView, materialInfoView, biomesView, maskTexture, coverTexture, quadListView, topTexture};
 	}
 }

@@ -97,7 +97,26 @@ public final class SeedContext {
 	/** set by the LOD manager: told about biomes whose palette is still a guess */
 	public volatile dev.extremehorizons.gen.exact.@Nullable BiomeLearning learning;
 
+	/** R152: the level (the surface rules' sampler needs its registries and generator) */
+	public final ServerLevel level;
+	private volatile @Nullable RuleCache ruleCache;
+
+	/** R152: the surface rules' top blocks per column, shared by the trees' stamp worlds (made when first asked for) */
+	public RuleCache ruleCache() {
+		RuleCache c = ruleCache;
+		if (c == null) {
+			synchronized (this) {
+				c = ruleCache;
+				if (c == null) {
+					c = ruleCache = new RuleCache();
+				}
+			}
+		}
+		return c;
+	}
+
 	private SeedContext(ServerLevel level, NoiseBasedChunkGenerator gen) {
+		this.level = level;
 		this.randomState = level.getChunkSource().randomState();
 		this.router = randomState.router();
 		this.biomeSource = gen.getBiomeSource();
@@ -145,6 +164,11 @@ public final class SeedContext {
 
 	/** benchmark switch: cell blending for fine levels (on in normal use) */
 	public static volatile boolean blendEnabled = true;
+
+	/** harness (autoslots, R152): slots of the per-column caches of y-free density subtrees */
+	public static void setAutoSlots(int n) {
+		DensityWrap.setAutoSlots(n);
+	}
 	private volatile boolean autoLogged;
 	/** harness: samplers made (one per thread that samples) and the time making them took */
 	public final java.util.concurrent.atomic.LongAdder samplerNanos = new java.util.concurrent.atomic.LongAdder(), samplersMade = new java.util.concurrent.atomic.LongAdder();
@@ -323,6 +347,23 @@ public final class SeedContext {
 				keys[i] = key;
 				values[i] = value;
 			}
+		}
+
+		/** harness: everything searched again */
+		void clear() {
+			for (Object l : locks) {
+				synchronized (l) {
+					java.util.Arrays.fill(keys, Long.MIN_VALUE);
+				}
+			}
+		}
+	}
+
+	/** harness (R152f): the shared surface cache emptied (A/B runs over the same ground) */
+	public void clearSurfaceCache() {
+		surfaceCache.clear();
+		for (ColumnSampler cs : allSamplers) {
+			cs.clearL1();
 		}
 	}
 
@@ -514,23 +555,177 @@ public final class SeedContext {
 			if (key == Long.MIN_VALUE) {
 				return surface0(x, z, precision);
 			}
+			// R152: this thread's own small cache first (no lock): the trees' stamp worlds ask for the same columns over and
+			// over (a chunk's 3 x 3, the next chunk's 3 x 3 overlapping it) - the shared cache's striped locks were the
+			// most of a tree chunk's 2.4 ms of ground
+			int l1 = (int) ((key * 0x9E3779B97F4A7C15L) >>> 51);
+			if (l1Keys[l1] == key) {
+				surfaceHits++;
+				return l1Values[l1];
+			}
 			int v = ctx.surfaceCache.get(key);
 			if (v != Integer.MIN_VALUE) {
 				surfaceHits++; // (night 2: the sampler's own count - a shared LongAdder here was 2% of a worker's time)
+				l1Keys[l1] = key;
+				l1Values[l1] = v;
 				return v;
 			}
 			surfaceMisses++;
-			v = surface0(x, z, precision);
+			v = hinted && precision <= HINT_MAX_PRECISION && !ctx.hasCeiling && !ctx.floatingIslands ? surfaceHinted(x, z, precision) : surface0(x, z, precision);
 			ctx.surfaceCache.put(key, v);
+			l1Keys[l1] = key;
+			l1Values[l1] = v;
 			return v;
 		}
+
+		/**
+		 * R152f: the search started from the surface of a fixed 16-block lattice around the column (bilinear between the
+		 * four lattice columns, each searched as before and cached) - 2 over it, in steps of 4 - instead of 16 over the
+		 * preliminary estimate in steps of 8, for the fine levels. Same rule (from above, the first solid probe, bisected),
+		 * a start that is nearly always right next to the surface: fewer probes. The lattice is the same for every node,
+		 * so a column gets the same answer whichever node asks.
+		 */
+		private int surfaceHinted(int x, int z, int precision) {
+			// (level 3, precision 4: a 32-block lattice searched at that precision, start 4 over, steps of 8)
+			int cell = precision <= 2 ? HINT_CELL : 2 * HINT_CELL, ap = precision <= 2 ? 1 : precision;
+			int ax = Math.floorDiv(x, cell) * cell, az = Math.floorDiv(z, cell) * cell;
+			if (x == ax && z == az) {
+				return surface0(x, z, precision); // (a lattice column itself)
+			}
+			int a = anchor(ax, az, ap), b = anchor(ax + cell, az, ap), c = anchor(ax, az + cell, ap), d = anchor(ax + cell, az + cell, ap);
+			int lo = Math.min(Math.min(a, b), Math.min(c, d)), hi = Math.max(Math.max(a, b), Math.max(c, d));
+			if (lo < ctx.minY || hi - lo > HINT_MAX_SPREAD * cell / HINT_CELL) {
+				hintFallbacks++;
+				return surface0(x, z, precision); // (an edge, a cliff: the lattice says little)
+			}
+			float fx = (x - ax) / (float) cell, fz = (z - az) / (float) cell;
+			float top = a + (b - a) * fx, bottom = c + (d - c) * fx;
+			int hint = Math.round(top + (bottom - top) * fz);
+			hintSearches++;
+			int over = Math.max(2, precision), step = Math.max(4, 2 * precision);
+			if (nearSearch) {
+				return searchNear(x, z, precision, Math.min(ctx.searchTop - 2, Math.max(ctx.minY, hint)), step);
+			}
+			return search(x, z, precision, Math.min(ctx.searchTop - 1, Math.max(ctx.minY, hint + over)), step);
+		}
+
+		/** harness A/B (R152, surfnear): hinted columns probed at the hint first (searchNear) */
+		public static volatile boolean nearSearch = true;
+
+		/**
+		 * R152: the search from a close guess h. The guess is nearly always within a block or two (the lattice is 16
+		 * blocks): one probe precision over it (air?) and one at it (solid?) settle most columns - 2 probes where the
+		 * fixed start 2 over it in steps of 4 took 4. Off the guess: steps of precision, doubling up to maxStep (never
+		 * wider than the old search's steps: a thin roof over a cave is no more likely to be stepped over), then bisected.
+		 * Same rule as search: the first solid probe going down from the first air, to the level's precision.
+		 */
+		private int searchNear(int x, int z, int precision, int h, int maxStep) {
+			int minY = ctx.minY, maxY = ctx.searchTop;
+			int p = Math.max(1, precision);
+			int y = Math.min(maxY - 1, h + p);
+			if (density(x, y, z) > 0) {
+				// solid over the guess: up to the first air
+				int solid = y, step = p;
+				while (true) {
+					step = Math.min(maxStep, step * 2);
+					if (solid >= maxY - 1) {
+						return maxY - 1;
+					}
+					y = Math.min(maxY - 1, solid + step);
+					if (density(x, y, z) <= 0) {
+						return bisect(x, z, precision, solid, y);
+					}
+					solid = y;
+				}
+			}
+			// air over the guess: down to the first solid
+			int air = y, step = p;
+			y = Math.max(minY, air - p);
+			while (true) {
+				if (density(x, y, z) > 0) {
+					return bisect(x, z, precision, y, air);
+				}
+				if (y <= minY) {
+					return minY - 1;
+				}
+				air = y;
+				step = Math.min(maxStep, step * 2);
+				y = Math.max(minY, air - step);
+			}
+		}
+
+		/** solid at solid, air at air (above): halved until they are precision apart; the solid end */
+		private int bisect(int x, int z, int precision, int solid, int air) {
+			while (air - solid > precision) {
+				int mid = Math.floorDiv(air + solid, 2);
+				if (mid == solid) {
+					break;
+				}
+				if (density(x, mid, z) > 0) {
+					solid = mid;
+				} else {
+					air = mid;
+				}
+			}
+			return solid;
+		}
+
+		/** a lattice column's surface: searched as before (never hinted), at full precision, cached */
+		private int anchor(int x, int z, int precision) {
+			long key = SurfaceCache.key(x, z, precision, blend.on);
+			int v = key == Long.MIN_VALUE ? Integer.MIN_VALUE : ctx.surfaceCache.get(key);
+			if (v != Integer.MIN_VALUE) {
+				return v;
+			}
+			v = surface0(x, z, precision);
+			if (key != Long.MIN_VALUE) {
+				ctx.surfaceCache.put(key, v);
+			}
+			return v;
+		}
+
+		/** harness surfdiff (R152f): a column searched both ways, uncached: before, hinted, and their density probes */
+		public int[] surfaceBoth(int x, int z, int precision) {
+			long e0 = densityEvals;
+			int o = surface0(x, z, precision);
+			long e1 = densityEvals;
+			// (the lattice columns first: their searches are not the column's own)
+			int cell = precision <= 2 ? HINT_CELL : 2 * HINT_CELL, ap = precision <= 2 ? 1 : precision;
+			int ax = Math.floorDiv(x, cell) * cell, az = Math.floorDiv(z, cell) * cell;
+			anchor(ax, az, ap);
+			anchor(ax + cell, az, ap);
+			anchor(ax, az + cell, ap);
+			anchor(ax + cell, az + cell, ap);
+			long e2 = densityEvals;
+			int h = surfaceHinted(x, z, precision);
+			long e3 = densityEvals;
+			return new int[] {o, h, (int) (e1 - e0), (int) (e3 - e2)};
+		}
+
+		/** R152: this thread's surface answers (8192 slots, direct-mapped by the shared cache's key) */
+		private final long[] l1Keys = filled(new long[8192]);
+		private final int[] l1Values = new int[8192];
+
+		private static long[] filled(long[] a) {
+			java.util.Arrays.fill(a, Long.MIN_VALUE);
+			return a;
+		}
+
+		/** harness (surfcache clear): this thread's cache emptied too (the next time it searches) */
+		void clearL1() {
+			java.util.Arrays.fill(l1Keys, Long.MIN_VALUE);
+		}
+
+		/** harness A/B (R152f): fine levels' searches start from the lattice's surface (surfaceHinted) */
+		public static volatile boolean hinted = true;
+		static final int HINT_CELL = 16, HINT_MAX_PRECISION = 4, HINT_MAX_SPREAD = 24;
+		public long hintSearches, hintFallbacks;
 
 		private int surface0(int x, int z, int precision) {
 			if (ctx.hasCeiling) {
 				return caveFloor(x, z, precision);
 			}
 			int minY = ctx.minY, maxY = ctx.searchTop;
-			int step = 8;
 			int y;
 			if (ctx.floatingIslands && !debugOldIslandSearch) {
 				// no surface to estimate: from above every island (SeedContext.islandCeil: a step over the highest rock of
@@ -540,6 +735,12 @@ public final class SeedContext {
 				int est = (int) Math.floor(preliminary.compute(point.set(x, 0, z)));
 				y = Math.min(maxY - 1, Math.max(minY, est + 16));
 			}
+			return search(x, z, precision, y, 8);
+		}
+
+		/** from y: climb while solid, step down while air (step blocks at a time), then bisect to precision */
+		private int search(int x, int z, int precision, int y, int step) {
+			int minY = ctx.minY, maxY = ctx.searchTop;
 			// night 2: the climb's last solid probe - the step back down lands on it (known solid: no second probe)
 			int climbed = Integer.MIN_VALUE;
 			while (y < maxY - 1 && density(x, y, z) > 0) {
@@ -717,6 +918,11 @@ public final class SeedContext {
 			return solid;
 		}
 
+		/** the game's preliminary surface level at (x, z) (NoiseChunk.preliminarySurfaceLevel: floored, unquantized here) */
+		public int preliminary(int x, int z) {
+			return (int) Math.floor(preliminary.compute(point.set(x, 0, z)));
+		}
+
 		public Holder<Biome> biome(int x, int y, int z) {
 			int qx = x >> 2, qy = y >> 2, qz = z >> 2;
 			long key = ((long) (qx & 0xFFFFFF) << 40) | ((long) (qz & 0xFFFFFF) << 16) | (qy & 0xFFFF);
@@ -741,6 +947,18 @@ public final class SeedContext {
 		 * Blend the terrain between noise-cell corners like vanilla (exact vanilla terrain, and far fewer noise
 		 * evaluations when sample points are closer together than a cell); worth it up to one point per cell.
 		 */
+		/** R152: whether the terrain is blended now (saved and put back around work for another spacing) */
+		public boolean blended() {
+			return blend.on;
+		}
+
+		public void setBlended(boolean on) {
+			if (on != blend.on) {
+				blend.on = on;
+				blend.epoch++;
+			}
+		}
+
 		public void setSampleSpacing(int blocks) {
 			boolean on = blendEnabled && blocks <= ctx.settings.noiseSettings().getCellWidth();
 			if (on != blend.on) {

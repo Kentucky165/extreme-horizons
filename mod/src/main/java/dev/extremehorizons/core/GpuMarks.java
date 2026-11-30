@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GL33;
 public final class GpuMarks {
 	// in the order they happen in a frame (a segment is the time from the previous written point): the vanilla path's
 	// LOD pass runs before the terrain, the shaderpack path's (dh*) after the opaque terrain
-	public static final String[] POINTS = {"runTick", "packets", "tasks", "textures", "ticked", "preUpdate", "extracted", "start", "levelStart", "shadowStart", "shadowTerrain", "shadowLods", "shadowDone", "mainStart", "lodStart", "lodCull", "lodPrepared", "lodOpaque", "lodWater", "lodClip", "lodComposite", "lodEnd", "opaqueDone", "dhCull", "dhPrepared", "dhPrefill", "dhPrepass", "dhColor", "hizBuilt", "qcull2", "occlusionDone", "translucentStart", "dhWater", "translucentDone", "compositeStart", "levelDone", "end"};
+	public static final String[] POINTS = {"runTick", "packets", "tasks", "textures", "ticked", "preUpdate", "extracted", "start", "levelStart", "shadowStart", "shadowTerrain", "shadowLods", "shadowDone", "mainStart", "lodStart", "lodCull", "lodPrepared", "lodOpaque", "lodWater", "lodClip", "lodComposite", "lodEnd", "opaqueDone", "dhCull", "dhPrepared", "dhPrefill", "dhPrepass", "dhColor", "hizBuilt", "qcull2", "occlusionDone", "translucentStart", "dhWater", "translucentDone", "compositeStart", "levelDone", "frameUploads", "dsCover", "dsArrays", "dsWalls", "dsList", "frameDrawSet", "end"};
 	public static final int RUN_TICK = 0;
 	public static final int PACKETS = 1;
 	public static final int TASKS = 2;
@@ -47,7 +47,15 @@ public final class GpuMarks {
 	public static final int TRANSLUCENT_DONE = 33;
 	public static final int COMPOSITE_START = 34;
 	public static final int LEVEL_DONE = 35;
-	public static final int END = 36;
+	// R152: the LOD's work at the frame's end (LodManager.drawSetAtFrameEnd): the uploads taken in, then the draw set
+	public static final int FRAME_UPLOADS = 36;
+	/** inside the draw set (LodManager.computeDrawSet): roots covered, drawn nodes' slot arrays, edge walls, draw list sent */
+	public static final int DS_COVER = 37;
+	public static final int DS_ARRAYS = 38;
+	public static final int DS_WALLS = 39;
+	public static final int DS_LIST = 40;
+	public static final int FRAME_DRAW_SET = 41;
+	public static final int END = 42;
 	private static final int N = POINTS.length;
 	private static final int RING = 8;
 	private static final int CAP = 1 << 16;
@@ -103,6 +111,13 @@ public final class GpuMarks {
 		} finally {
 			// after the timestamp query: it goes to the GPU with this flush (not the next point's)
 			FramePacer.flushPoint(32);
+		}
+	}
+
+	/** a point that is no flush point (R152 frame-end marks): nothing at all unless recording */
+	public static void markOnly(int point) {
+		if (on) {
+			mark0(point);
 		}
 	}
 

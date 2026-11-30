@@ -48,7 +48,7 @@ public final class SodiumCompat {
 			if (mgr == null) {
 				return false;
 			}
-			var sections = ((dev.extremehorizons.mixin.sodium.RenderSectionManagerAccessor) mgr).eh$sections();
+			var sections = Sections.of(mgr);
 			java.util.Arrays.fill(out, (byte) 0);
 			for (int cz = ccz - radius; cz <= ccz + radius; cz++) {
 				int z = cz - originZ;
@@ -127,7 +127,7 @@ public final class SodiumCompat {
 			}
 			// a column is drawn as soon as one of its sections is; the LOD may only step aside once the sections that
 			// make up its surface are built, else a mountain top (still being meshed) vanishes into sky for a moment
-			var sections = ((dev.extremehorizons.mixin.sodium.RenderSectionManagerAccessor) mgr).eh$sections();
+			var sections = Sections.of(mgr);
 			var level = net.minecraft.client.Minecraft.getInstance().level;
 			if (level == null) {
 				return true;
@@ -217,7 +217,7 @@ public final class SodiumCompat {
 			int sections = Math.min(words * 32, drawnWords * 64);
 			var wr = net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer.instanceNullable();
 			var mgr = wr == null ? null : ((dev.extremehorizons.mixin.sodium.SodiumWorldRendererAccessor) wr).eh$manager();
-			var built = mgr == null || debugNoEmptyCover ? null : ((dev.extremehorizons.mixin.sodium.RenderSectionManagerAccessor) mgr).eh$sections();
+			var built = mgr == null || debugNoEmptyCover ? null : Sections.of(mgr);
 			int frame = coverFrame++;
 			for (int c = 0; c < size * size; c++) {
 				int o = c * words;
@@ -283,7 +283,7 @@ public final class SodiumCompat {
 				return "no renderer";
 			}
 			var mgr = ((dev.extremehorizons.mixin.sodium.SodiumWorldRendererAccessor) wr).eh$manager();
-			var sections = ((dev.extremehorizons.mixin.sodium.RenderSectionManagerAccessor) mgr).eh$sections();
+			var sections = Sections.of(mgr);
 			var level = net.minecraft.client.Minecraft.getInstance().level;
 			StringBuilder sb = new StringBuilder();
 			for (int sy = level.getMaxSectionY(); sy >= level.getMinSectionY(); sy--) {
@@ -299,7 +299,7 @@ public final class SodiumCompat {
 
 		/** every section from just below the column's lowest surface point to its highest block has its first build */
 		private static boolean surfaceBuilt(net.minecraft.client.multiplayer.ClientLevel level,
-			it.unimi.dsi.fastutil.longs.Long2ReferenceMap<net.caffeinemc.mods.sodium.client.render.chunk.RenderSection> sections, int cx, int cz) {
+			Sections sections, int cx, int cz) {
 			long range = surfaceRange(level, cx, cz);
 			if (range == Long.MIN_VALUE) {
 				return false;
@@ -477,10 +477,10 @@ public final class SodiumCompat {
 	}
 
 	/** Sodium built the section and it has no faces (all water, or all air): nothing of it is ever drawn */
-	private static boolean builtEmpty(it.unimi.dsi.fastutil.longs.Long2ReferenceMap<net.caffeinemc.mods.sodium.client.render.chunk.RenderSection> sections,
+	private static boolean builtEmpty(Sections sections,
 		int cx, int sy, int cz) {
 		var s = sections.get(net.minecraft.core.SectionPos.asLong(cx, sy, cz));
-		return s != null && s.isBuilt() && (s.getFlags() & net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionFlags.MASK_HAS_BLOCK_GEOMETRY) == 0;
+		return s != null && s.isBuilt() && (Sections.flags(s) & net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionFlags.MASK_HAS_BLOCK_GEOMETRY) == 0;
 	}
 
 	public static void chunkUnloaded(int cx, int cz) {
@@ -493,4 +493,85 @@ public final class SodiumCompat {
 		EMPTY_AGAIN.remove(net.minecraft.world.level.ChunkPos.pack(cx, cz));
 	}
 
+	/**
+	 * Sodium's render sections by packed SectionPos, whichever Sodium is installed: 0.8 keeps them in a map
+	 * (v08.RenderSectionManagerSectionsAccessor) and a section knows its own flags; 0.9 keeps them in a SectionStorage
+	 * and the flags in the section's region. 0.9's members are looked up once by name (this jar is compiled against
+	 * 0.8); if a later Sodium renames them, lookups answer "no section" and the coverage falls back to its timeout.
+	 */
+	@FunctionalInterface
+	interface Sections {
+		net.caffeinemc.mods.sodium.client.render.chunk.RenderSection get(long sectionPos);
+
+		static Sections of(Object manager) {
+			if (dev.extremehorizons.core.ModVersions.SODIUM_09) {
+				return V09.of(manager);
+			}
+			var map = ((dev.extremehorizons.mixin.sodium.v08.RenderSectionManagerSectionsAccessor) manager).eh$sections();
+			return map::get;
+		}
+
+		static int flags(net.caffeinemc.mods.sodium.client.render.chunk.RenderSection s) {
+			return dev.extremehorizons.core.ModVersions.SODIUM_09 ? V09.flags(s) : s.getFlags();
+		}
+	}
+
+	private static final class V09 {
+		private static final java.lang.invoke.MethodHandle STORAGE, GET_CURRENT, SECTION_FLAGS;
+		private static final Sections NONE = pos -> null;
+
+		static {
+			java.lang.invoke.MethodHandle storage = null, get = null, flags = null;
+			try {
+				var lookup = java.lang.invoke.MethodHandles.lookup();
+				Class<?> mgr = net.caffeinemc.mods.sodium.client.render.chunk.RenderSectionManager.class;
+				Class<?> section = net.caffeinemc.mods.sodium.client.render.chunk.RenderSection.class;
+				Class<?> storageType = Class.forName("net.caffeinemc.mods.sodium.client.render.chunk.storage.SectionStorage");
+				Class<?> region = net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion.class;
+				var priv = java.lang.invoke.MethodHandles.privateLookupIn(mgr, lookup);
+				storage = priv.findGetter(mgr, "renderSections", storageType)
+					.asType(java.lang.invoke.MethodType.methodType(Object.class, Object.class));
+				get = lookup.findVirtual(storageType, "getCurrent", java.lang.invoke.MethodType.methodType(section, long.class))
+					.asType(java.lang.invoke.MethodType.methodType(section, Object.class, long.class));
+				flags = lookup.findVirtual(region, "getSectionFlags", java.lang.invoke.MethodType.methodType(int.class, int.class));
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				dev.extremehorizons.ExtremeHorizons.LOG.warn("Sodium {}: render section lookup unavailable ({}); real-chunk coverage falls back to its timeout",
+					dev.extremehorizons.core.ModVersions.sodium(), e.toString());
+				storage = get = flags = null;
+			}
+			STORAGE = storage;
+			GET_CURRENT = get;
+			SECTION_FLAGS = flags;
+		}
+
+		static Sections of(Object manager) {
+			if (STORAGE == null) {
+				return NONE;
+			}
+			final Object storage;
+			try {
+				storage = (Object) STORAGE.invokeExact(manager);
+			} catch (Throwable t) {
+				return NONE;
+			}
+			return pos -> {
+				try {
+					return (net.caffeinemc.mods.sodium.client.render.chunk.RenderSection) GET_CURRENT.invokeExact(storage, pos);
+				} catch (Throwable t) {
+					return null;
+				}
+			};
+		}
+
+		static int flags(net.caffeinemc.mods.sodium.client.render.chunk.RenderSection s) {
+			if (SECTION_FLAGS == null) {
+				return -1; // unknown: treated as "has geometry", the safe side
+			}
+			try {
+				return (int) SECTION_FLAGS.invokeExact(s.getRegion(), s.getSectionIndex());
+			} catch (Throwable t) {
+				return -1;
+			}
+		}
+	}
 }

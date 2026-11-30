@@ -134,6 +134,10 @@ public final class GreedyMesher {
 		// plant per padded row along x), and only those go through visit(). Walking all 32^3 voxels 6 times was ~15% of
 		// a node (water: every voxel next to water). The same visit() in the same order: the same quads
 		boolean fast = !caves && !forceSlow && dev.extremehorizons.core.EhConfig.get().fastMesh;
+		// R149: frozen water on chunk borders (levels 0-2: the real chunks' edge is a chunk border) - iceCurtains()
+		boolean curtains = vol.level <= 2 && !debugNoIceCurtains;
+		int vs = 1 << vol.level;
+		int nodeX0 = vol.nodeX << Levels.sectionBlockShift(vol.level), nodeZ0 = vol.nodeZ << Levels.sectionBlockShift(vol.level);
 		if (fast) {
 			buildRows(data, cls, yBase);
 		}
@@ -170,6 +174,9 @@ public final class GreedyMesher {
 							any |= visit(data, cls, cv, caves, capStone, yBase, axis, face, nStep, edge, u, v, w);
 						}
 					}
+				}
+				if (curtains && axis != 1 && (((axis == 0 ? nodeX0 : nodeZ0) + (positive ? w + 1 : w) * vs) & 15) == 0) {
+					any |= iceCurtains(data, cls, yBase, axis, nStep, w);
 				}
 				if ((any & 1) != 0) {
 					if (debugStats) {
@@ -631,6 +638,80 @@ public final class GreedyMesher {
 			}
 		}
 		return any;
+	}
+
+	/** harness A/B (R149): no frozen-water curtains on chunk borders (as before) */
+	public static volatile boolean debugNoIceCurtains;
+
+	/**
+	 * R149: frozen water on a chunk-border plane (the edge of the real chunks is always one) gets a face between its
+	 * columns from the ice down to the floor, ice-coloured - the shaders give an ice side face next to a real chunk the
+	 * dark water colour. Seen through the real ice at the edge of the real chunks the view goes on into the LOD's ice
+	 * and water, which have no faces between their own voxels: the real ice was drawn over the sky there (155/189/254,
+	 * a bright line where the game has the dark water under the ice), except where a node's edge happened to lie
+	 * (skirts). Anywhere else these faces lie under the LOD's own ice, out of sight: one or two quads per border
+	 */
+	private int iceCurtains(int[] data, byte[] cls, int yBase, int axis, int nStep, int w) {
+		MaterialRegistry mats = MaterialRegistry.get();
+		int any = 0;
+		for (int u = 0; u < N; u++) {
+			int x = axis == 0 ? w : u, z = axis == 0 ? u : w;
+			int col = (z + 1) * P + (x + 1);
+			long own = frozenRows(data, cls, mats, col, yBase);
+			if (own == 0) {
+				continue;
+			}
+			long both = own & frozenRows(data, cls, mats, col + nStep, yBase);
+			while (both != 0) {
+				int v = Long.numberOfTrailingZeros(both);
+				both &= both - 1;
+				int m = v * N + u;
+				if (maskO[m] != 0) {
+					continue;
+				}
+				int vox = data[(yBase + v) * PLANE + col];
+				int mat = vox & Voxel.MATERIAL_MASK;
+				int val = (mats.flagsOf(mat) & MaterialRegistry.FLAG_ICE) != 0 ? vox & Voxel.SURFACE_MASK
+					: mats.voxel(SurfacePalette.MAT_ICE, (vox >>> Voxel.BIOME_SHIFT) & 0xFF, 0) & Voxel.SURFACE_MASK;
+				int bio = (val >>> Voxel.BIOME_SHIFT) & 0xFF;
+				if (canon != null && bio != 0 && bio != 0xFF) {
+					val = (val & ~(0xFF << Voxel.BIOME_SHIFT)) | (canonFor(val & Voxel.MATERIAL_MASK, bio) << Voxel.BIOME_SHIFT);
+				}
+				maskO[m] = val | Voxel.SKY_AIR;
+				maskA[m] = 0;
+				any |= 1;
+			}
+		}
+		return any;
+	}
+
+	/** rows 0..N-1 of the section (bits) where column {@code col} is ice or water under ice */
+	private static long frozenRows(int[] data, byte[] cls, MaterialRegistry mats, int col, int yBase) {
+		int rows = data.length / PLANE;
+		// above the section: through its water (at most 64 voxels) to whatever caps it
+		int y = yBase + N, lim = Math.min(rows, y + 64);
+		while (y < lim && classOf(cls, data[y * PLANE + col]) == MaterialRegistry.CLASS_WATER) {
+			y++;
+		}
+		boolean frozen = y < lim && iceVoxel(mats, data[y * PLANE + col]);
+		long bits = 0;
+		for (int v = N - 1; v >= 0; v--) {
+			int vox = data[(yBase + v) * PLANE + col];
+			if (iceVoxel(mats, vox)) {
+				frozen = true;
+				bits |= 1L << v;
+			} else if (frozen && classOf(cls, vox) == MaterialRegistry.CLASS_WATER) {
+				bits |= 1L << v;
+			} else {
+				frozen = false;
+			}
+		}
+		return bits;
+	}
+
+	private static boolean iceVoxel(MaterialRegistry mats, int vox) {
+		int mat = vox & Voxel.MATERIAL_MASK;
+		return mat != 0 && (mats.flagsOf(mat) & MaterialRegistry.FLAG_ICE) != 0;
 	}
 
 	/** R128: biomes written as the first one with the same colours (merging across biome borders); off = as before */

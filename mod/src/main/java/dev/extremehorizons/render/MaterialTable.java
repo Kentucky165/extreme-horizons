@@ -48,6 +48,12 @@ public final class MaterialTable {
 	/** lava and fluids drawn like it (MaterialRegistry.FLAG_FLUID_TOP): faces marked by the mesher end 1/9 block lower */
 	public static final int FLAG_FLUID_SURFACE = 1 << 22;
 	/**
+	 * ice (R148): translucent in the world - drawn over the water under it, its texture 3/4 opaque - but an opaque voxel in
+	 * the LODs; the shaders mix dark water (0.15 x the biome's water colour: deep water under ice is nearly unlit) into
+	 * it by the texture's alpha (opaque it is a whiter sheet than the real ice; over 177/255 water a bluer one)
+	 */
+	public static final int FLAG_ICE = 1 << 30;
+	/**
 	 * vec4 top, side, bottom, side overlay sprite rects; uvec4 info (flags|tints, fixed tint, emission, DH material);
 	 * uvec4 average colours (top, side, bottom, overlay). The overlay is a second full-face layer drawn over the side
 	 * (grass block: the biome-tinted grass fringe over the dirt side); rect 0 = none.
@@ -164,6 +170,10 @@ public final class MaterialTable {
 			int tTop = TINT_NONE, tSide = TINT_NONE, tBottom = TINT_NONE, tOverlay = TINT_NONE;
 			int fixed = 0xFFFFFF;
 			int flags = (mats.flagsOf(id) & MaterialRegistry.FLAG_FLUID_TOP) != 0 ? FLAG_FLUID_SURFACE : 0;
+			boolean ice = s.is(Blocks.ICE) || s.is(Blocks.FROSTED_ICE);
+			if (ice) {
+				flags |= FLAG_ICE;
+			}
 			try {
 				if (s.is(Blocks.WATER)) {
 					TextureAtlasSprite w = atlas.getSprite(Identifier.withDefaultNamespace("block/water_still"));
@@ -327,7 +337,7 @@ public final class MaterialTable {
 			putRect(b, rOver, overlay);
 			b.putInt(flags | tTop << 4 | tSide << 8 | tBottom << 12 | tOverlay << 16);
 			// R128: which of the biome's colours this material shows (GreedyMesher merges faces of biomes alike in those)
-			mats.setTintModes(id, 1 << tTop | 1 << tSide | 1 << tBottom | 1 << tOverlay);
+			mats.setTintModes(id, 1 << tTop | 1 << tSide | 1 << tBottom | 1 << tOverlay | (ice ? 1 << TINT_WATER : 0));
 			b.putInt(fixed);
 			b.putInt(Math.min(15, s.getLightEmission()) | (emissive(s) ? 16 : 0));
 			b.putInt(dhMaterial(s, blockIds));

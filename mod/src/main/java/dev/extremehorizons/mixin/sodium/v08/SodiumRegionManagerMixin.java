@@ -1,4 +1,4 @@
-package dev.extremehorizons.mixin.sodium;
+package dev.extremehorizons.mixin.sodium.v08;
 
 import dev.extremehorizons.core.LodHooks;
 import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegionManager;

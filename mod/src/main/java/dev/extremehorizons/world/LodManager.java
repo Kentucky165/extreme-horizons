@@ -263,6 +263,7 @@ public final class LodManager {
 		r.frameEndWork(() -> {
 			if (uploads) {
 				processResults(r, EhConfig.get());
+				dev.extremehorizons.core.GpuMarks.markOnly(dev.extremehorizons.core.GpuMarks.FRAME_UPLOADS);
 			}
 			if (drawDue()) {
 				drawDirty = false;
@@ -277,7 +278,7 @@ public final class LodManager {
 	}
 
 	private boolean drawDue() {
-		return drawDirty || drawDirtyUploads && System.nanoTime() - lastDrawSetNanos > 25_000_000L;
+		return drawDirty || drawDirtyUploads && System.nanoTime() - lastDrawSetNanos > EhConfig.get().drawSetUploadMs * 1_000_000L;
 	}
 
 	/** harness: how long the last deferred draw set took */
@@ -327,6 +328,12 @@ public final class LodManager {
 	private volatile float lookX, lookZ;
 	private long frame;
 	private final IntArrayList drawSlots = new IntArrayList();
+	/** R149: dark walls where caves meet the loaded chunks' edge */
+	private final EdgeWalls edgeWalls = new EdgeWalls();
+
+	public String edgeWallStats() {
+		return edgeWalls.stats();
+	}
 	private final ObjectArrayList<LodNode> drawNodes = new ObjectArrayList<>();
 
 	// stats
@@ -351,6 +358,9 @@ public final class LodManager {
 		final it.unimi.dsi.fastutil.longs.LongArrayList keys = new it.unimi.dsi.fastutil.longs.LongArrayList();
 		int[] slots = new int[0];
 		int slotCount;
+		/** R152: nodes.get(i).slots as it was when covered (the draw set copies these: reading them off ~20k nodes, one
+		 * cache miss each, was 0.9 ms of every draw set while flying) */
+		int[][] slotArrays = new int[0][];
 		/** the cells drawn last time and the nodes drawn outside them (above CELL_LEVEL); valid when cellInfo */
 		final ObjectArrayList<CellDraw> cellsDrawn = new ObjectArrayList<>();
 		final ObjectArrayList<LodNode> upper = new ObjectArrayList<>();
@@ -425,9 +435,16 @@ public final class LodManager {
 		if (rd.slots.length < sc) {
 			rd.slots = new int[sc + (sc >> 2)];
 		}
+		int cnt = drawNodes.size() - mark;
+		if (rd.slotArrays.length < cnt) {
+			rd.slotArrays = new int[cnt + (cnt >> 2)][];
+		} else {
+			java.util.Arrays.fill(rd.slotArrays, cnt, rd.slotArrays.length, null); // (no stale meshes held)
+		}
 		int p = 0;
 		for (int i = mark; i < drawNodes.size(); i++) {
 			LodNode n = drawNodes.get(i);
+			rd.slotArrays[i - mark] = n.slots;
 			rd.nodes.add(n);
 			rd.keys.add(n.key);
 			if (n.slots != null) {
@@ -562,6 +579,12 @@ public final class LodManager {
 		if (rd.slots.length < sc) {
 			rd.slots = new int[sc + (sc >> 2)];
 		}
+		int cnt = end - mark;
+		if (rd.slotArrays.length < cnt) {
+			rd.slotArrays = new int[cnt + (cnt >> 2)][];
+		} else {
+			java.util.Arrays.fill(rd.slotArrays, cnt, rd.slotArrays.length, null);
+		}
 		int p = 0;
 		seg = 0;
 		for (int i = mark; i < end;) {
@@ -570,10 +593,12 @@ public final class LodManager {
 				c.inSet = true;
 				rd.cellsDrawn.add(c);
 				rd.keys.addElements(rd.keys.size(), c.keys.elements(), 0, c.keys.size());
+				System.arraycopy(c.slotArrays, 0, rd.slotArrays, i - mark, c.nodes.size());
 				System.arraycopy(c.slots, 0, rd.slots, p, c.slotCount);
 				p += c.slotCount;
 				i += c.nodes.size();
 			} else {
+				rd.slotArrays[i - mark] = drawNodes.get(i).slots;
 				LodNode n = drawNodes.get(i++);
 				rd.keys.add(n.key);
 				if (n.slots != null) {
@@ -606,6 +631,8 @@ public final class LodManager {
 	private long lastEvictMs;
 	/** harness: roots covered again / kept, draw sets checked against a whole one and how many differed */
 	public long rootsCovered, rootsKept, drawChecks, drawCheckDiffs;
+	/** harness (debugDrawCheck): draw sets whose copied slot arrays were checked against the nodes', and how many differed */
+	public long slotArrayChecks, slotArrayDiffs;
 	/** harness: draw set parts, total and worst ns: cover, slots + upload, retired meshes freed, eviction */
 	public final long[] drawPartNs = new long[4], drawPartMax = new long[4];
 
@@ -657,6 +684,8 @@ public final class LodManager {
 		final it.unimi.dsi.fastutil.longs.LongArrayList keys = new it.unimi.dsi.fastutil.longs.LongArrayList();
 		int[] slots = new int[0];
 		int slotCount;
+		/** its nodes' slots arrays, in node order (R152) */
+		int[][] slotArrays = new int[0][];
 		boolean arrays;
 		/** the nodes before this root pass recomputed it (their drawn flags are settled after the pass) */
 		ObjectArrayList<LodNode> old = new ObjectArrayList<>();
@@ -679,13 +708,18 @@ public final class LodManager {
 		}
 		c.keys.clear();
 		int sc = 0;
+		if (c.slotArrays.length < c.nodes.size()) {
+			c.slotArrays = new int[c.nodes.size() + (c.nodes.size() >> 2)][];
+		}
 		for (int i = 0; i < c.nodes.size(); i++) {
 			LodNode n = c.nodes.get(i);
 			c.keys.add(n.key);
+			c.slotArrays[i] = n.slots;
 			if (n.slots != null) {
 				sc += n.slots.length;
 			}
 		}
+		java.util.Arrays.fill(c.slotArrays, c.nodes.size(), c.slotArrays.length, null);
 		if (c.slots.length < sc) {
 			c.slots = new int[sc + (sc >> 2)];
 		}
@@ -783,6 +817,8 @@ public final class LodManager {
 		this.scout = exact != null && seed != null && structures == null ? new StructureScout(exact.level(), seed) : null;
 		this.treeLayer = exact != null && seed != null && !seed.hasCeiling && !seed.floatingIslands && EhConfig.get().exactTrees && EhConfig.get().trees
 			? new dev.extremehorizons.gen.structure.TreeLayer(exact.level(), seed) : null;
+		// R152: the LOD terrain's ground of a biome from chunks decorated as the trees are (surface features included)
+		dev.extremehorizons.gen.RuleGround.tops = treeLayer == null ? null : treeLayer::sampleTops;
 		this.scoutPool = Executors.newSingleThreadExecutor(r -> {
 			Thread t = new Thread(r, "EH Structure scout");
 			t.setDaemon(true);
@@ -939,6 +975,7 @@ public final class LodManager {
 		if (structures != null) {
 			structures.close();
 		}
+		dev.extremehorizons.gen.RuleGround.tops = null;
 		if (treeLayer != null) {
 			treeLayer.close();
 		}
@@ -1292,6 +1329,39 @@ public final class LodManager {
 		return exactTreeTop(quality > 0 ? quality : qualityNow);
 	}
 
+	/** harness A/B (R149): the world's own trees for every level 0-2 node however far (a zoom's too), as before */
+	public static volatile boolean debugZoomExactTrees;
+	private long seedTreesCheckMs;
+
+	/**
+	 * R149, seed worlds: a node built with the stand-in trees because it lay past the exact trees' reach (a zoom's far
+	 * nodes) is built again with the world's own once the camera is within reach of it
+	 */
+	private void processSeedTreesFar() {
+		long now = System.currentTimeMillis();
+		if (now - seedTreesCheckMs < 1000 || forestWaiting.isEmpty() || zoomActive && zoomReadyNanos == 0) {
+			return; // (not while a zoom streams in: its stand-ins first, everywhere)
+		}
+		seedTreesCheckMs = now;
+		double lim = (double) EhConfig.get().exactTreeChunks * 16;
+		var it = forestWaiting.iterator();
+		while (it.hasNext()) {
+			LodNode n = it.next();
+			if (n.state != LodNode.BUILT || !n.treesFar || nodes.get(n.key) != n) {
+				it.remove();
+				continue;
+			}
+			if (nearestBlocks(n) <= lim && n.wanted) {
+				it.remove();
+				n.treesFar = false;
+				n.treesUpgrade = true;
+				n.skipCache = true; // (its save has the stand-ins)
+				dirtyFirst.put(n.key, 0L);
+				dirtyLast.put(n.key, 0L);
+			}
+		}
+	}
+
 	/** harness A/B (R125): the hashed trees everywhere, as before */
 	public static volatile boolean debugHashedTrees;
 
@@ -1302,11 +1372,16 @@ public final class LodManager {
 		long lim = (long) EhConfig.get().exactTreeChunks * 16;
 		long reach = (long) (q / 2) * Levels.SECTION;
 		int l = 0;
-		while (l < 1 && (reach << 1) <= lim) {
+		while (l < dev.extremehorizons.gen.structure.TreeLayer.MAX_LEVEL && (reach << 1) <= lim) {
 			reach <<= 1;
 			l++;
 		}
 		return l;
+	}
+
+	/** harness: the exact generator (null without an integrated server) */
+	public @Nullable ExactGenerator exactGenerator() {
+		return exact;
 	}
 
 	public dev.extremehorizons.gen.structure.@Nullable TreeLayer treeLayer() {
@@ -1334,6 +1409,17 @@ public final class LodManager {
 		n.guessed = null;
 		if (seed != null) {
 			boolean xt = n.level <= exactTreeTop();
+			// R149: the world's own trees only within exactTreeChunks of the camera - the rings never put these levels
+			// farther, a zoom does: there its nodes decided the trees chunk by chunk from nothing (94% of a far zoom's
+			// time: 26 s until a 10x zoom at 5000 blocks was detailed). Out there the stand-in trees, built again with the
+			// world's own once the camera comes within reach (treesFar, processSeedTreesFar)
+			// (a zoom's nodes nearer than that too, first: shown with the stand-ins at once, the world's own trees once the
+			// zoom is in - those nearer nodes decided their trees chunk by chunk as well, and a split shows only when all
+			// four children are ready: the middle of the view, at 3000-4000 blocks, stayed coarse to the end)
+			boolean far = xt && !debugZoomExactTrees && (nearestBlocks(n) > (double) EhConfig.get().exactTreeChunks * 16
+				|| n.zoomOnly && !n.treesUpgrade);
+			n.treesFar = far;
+			xt &= !far;
 			SeedNodeGenerator.generate(seed, n.level, n.x, n.z, vol, xt);
 			if (xt) {
 				// the world's own trees (R125), before the structures: a house's box clears what grew there
@@ -1547,6 +1633,9 @@ public final class LodManager {
 	public void frame(LodRenderer r, LodRenderer.Frame f) {
 		frame++;
 		camX = f.camX;
+		// R147: ordered trees count the server's order from the camera
+		dev.extremehorizons.gen.structure.TreeLayer.anchorX = f.camX;
+		dev.extremehorizons.gen.structure.TreeLayer.anchorZ = f.camZ;
 		camY = f.camY;
 		camZ = f.camZ;
 		lookX = f.lookX;
@@ -1580,6 +1669,10 @@ public final class LodManager {
 		processForestPending();
 		updateCaves(f.caveMode);
 		updateBackstop(r, f, cfg);
+		// R149: tunnels leaving the loaded chunks end in dark rock, not in the LODs seen through from inside (EdgeWalls)
+		if (edgeWalls.update(r, f, f.caveMode == 0)) {
+			drawDirty = true;
+		}
 		planExact(cfg);
 		// moving: the game's own chunk loading needs the cores, LOD threads step back (CpuBudget)
 		long nowMove = System.currentTimeMillis();
@@ -1604,7 +1697,7 @@ public final class LodManager {
 		// deferred (EhConfig.deferDrawSet): drawSetAtFrameEnd works it out once the frame's GPU work is sent; here only
 		// while there is no draw list at all yet
 		deferringDraw = cfg.deferDrawSet;
-		if ((!deferringDraw || !drawSetOnce) && (drawDirty || drawDirtyUploads && nowDraw - lastDrawSetNanos > 25_000_000L)) {
+		if ((!deferringDraw || !drawSetOnce) && (drawDirty || drawDirtyUploads && nowDraw - lastDrawSetNanos > cfg.drawSetUploadMs * 1_000_000L)) {
 			drawDirty = false;
 			drawDirtyUploads = false;
 			lastDrawSetNanos = nowDraw;
@@ -1822,6 +1915,7 @@ public final class LodManager {
 				nodes.put(k, n);
 			}
 			n.wanted = true;
+			n.zoomOnly = false;
 			n.wave = waveOf.get(k);
 			if (n.state == LodNode.NEW) {
 				enqueue(n);
@@ -1839,6 +1933,7 @@ public final class LodManager {
 			if (n != null) {
 				n.wave = waveOf.get(k);
 				n.wanted = true;
+				n.zoomOnly = false;
 			}
 		}
 		LongArrayList removed = p.removed();
@@ -1968,6 +2063,7 @@ public final class LodManager {
 				nodes.put(key, n);
 			}
 			n.wanted = true;
+			n.zoomOnly = !desired.contains(key);
 			if (n.state == LodNode.NEW) {
 				enqueue(n);
 			} else if (n.state == LodNode.QUEUED) {
@@ -2591,7 +2687,7 @@ public final class LodManager {
 	// 6: R108 redstone parts drawn (levels 0-2)
 	// 7: R109 the cap's wall along node edges (every level with a cave line), R110 kelp, R111 ambient occlusion (level 0)
 	// 8: R113 the cave line under water lies under the sea floor (every level, where chunks are stored over deep water)
-	static final String LOD_OUTPUT = "lod-output-12"; // 9: R121 snow on predicted trees; 10: R123 / R124 water and ground at the far levels; 11: R125 the world's own trees (levels 0-1); 12: R128 faces merged across biomes that look alike (same pixels, fewer quads: far water -20..-47%)
+	static final String LOD_OUTPUT = "lod-output-18"; // 18: R152 trees on the surface rules' ground with every step's features, plants at level 0, ground of modded biomes from the rules; 17: R149 frozen-water curtains on chunk borders, overhangs over cliffs; 16: R148 ice shows the biome's water (faces no longer merged across water colours); 15: R147 ordered trees out to level 2, coarse tree voxels by the half rule; 14: R147 shattered terrain (windswept savanna) as floating rock; 13: R146 thin snow folded into the ground at the coarse levels; 9: R121 snow on predicted trees; 10: R123 / R124 water and ground at the far levels; 11: R125 the world's own trees (levels 0-1); 12: R128 faces merged across biomes that look alike (same pixels, fewer quads: far water -20..-47%)
 	/** dimensions with a roof (the nether): their own, so a nether-only change rebuilds no overworld saves */
 	// 4: R79 far nether decoration; 5: R80 explored nether no longer cave (holes); 6: R89 exact tiles kept whole (were stone under the roof)
 	// 7: R111 ambient occlusion (level 0)
@@ -2604,7 +2700,10 @@ public final class LodManager {
 	// 7: R102 (see LOD_OUTPUT)
 	// 8: R108 (see LOD_OUTPUT)
 	// 9 / end 4: R109-R111 (see LOD_OUTPUT)
-	static final String LOD_OUTPUT_STRUCTURES = "lod-output-14-structures", LOD_OUTPUT_END_STRUCTURES = "lod-output-8-end-structures"; // end 8: R135 (see LOD_OUTPUT_END)
+	// 15: R146 thin snow folded at every level + R147 shattered terrain as floating rock (see LOD_OUTPUT; 1.0.1 left this at 14)
+	// 18: R149 (see LOD_OUTPUT)
+	// 19: R152 (see LOD_OUTPUT)
+	static final String LOD_OUTPUT_STRUCTURES = "lod-output-19-structures", LOD_OUTPUT_END_STRUCTURES = "lod-output-8-end-structures"; // end 8: R135 (see LOD_OUTPUT_END)
 	/**
 	 * saves of older builds that differ from this one's only up to a level: the nodes above it are kept as they are
 	 * (the R86-R88 structure saves again up to the structures' level, not 2: one of them may still be half way through
@@ -3192,6 +3291,7 @@ public final class LodManager {
 
 	private void processForestPending() {
 		if (source == null) {
+			processSeedTreesFar();
 			return;
 		}
 		long now = System.currentTimeMillis();
@@ -3826,6 +3926,7 @@ public final class LodManager {
 		rootZ1 = rz1;
 		drawSlots.clear();
 		drawKeys.clear();
+		drawSlotArrays.clear();
 		for (int z = rz0; z <= rz1; z++) {
 			for (int x = rx0; x <= rx1; x++) {
 				long rk = Levels.nodeKey(rl, x, z);
@@ -3843,6 +3944,7 @@ public final class LodManager {
 				}
 				drawSlots.addElements(drawSlots.size(), rd.slots, 0, rd.slotCount);
 				drawKeys.addElements(drawKeys.size(), rd.keys.elements(), 0, rd.keys.size());
+				drawSlotArrays.addElements(drawSlotArrays.size(), rd.slotArrays, 0, rd.nodes.size());
 			}
 		}
 		dirtyRoots.clear();
@@ -3920,14 +4022,28 @@ public final class LodManager {
 				full ? "whole tree: " + why : "incremental", dirtyCount, rootDraw.size(), drawNodes.size());
 		}
 		tPart = drawPart(0, tPart);
+		dev.extremehorizons.core.GpuMarks.markOnly(dev.extremehorizons.core.GpuMarks.DS_COVER);
 		lastDrawNodes = drawNodes.size();
 		// R129: the sections each drawn node is drawn with now (its slots array at this moment): a node rebuilt before the
 		// next draw set gets new slots, but the draw list keeps drawing these until then - the coverage flags must go on
 		// these (VanillaCoverage), or the drawn ones lost theirs: the LOD's water over real water for a frame, flashes of
 		// paler chunk-shaped squares while flying
-		drawSlotArrays.clear();
-		for (int i = 0; i < drawNodes.size(); i++) {
-			drawSlotArrays.add(drawNodes.get(i).slots);
+		// (drawSlotArrays: copied root by root above, in drawNodes' order - R152)
+		if (cfg.debugDrawCheck) {
+			// R152: the copied slot arrays are the drawn nodes' own (the same array objects)
+			int bad = drawSlotArrays.size() != drawNodes.size() ? 1 : 0;
+			for (int i = 0; bad == 0 && i < drawNodes.size(); i++) {
+				if (drawSlotArrays.get(i) != drawNodes.get(i).slots) {
+					bad = i + 2;
+				}
+			}
+			slotArrayChecks++;
+			if (bad != 0) {
+				slotArrayDiffs++;
+				if (slotArrayDiffs <= 5) {
+					ExtremeHorizons.LOG.info("draw check: slot arrays differ ({} arrays, {} nodes, first at {})", drawSlotArrays.size(), drawNodes.size(), bad - 2);
+				}
+			}
 		}
 		lastDrawSections = drawSlots.size();
 		if (backstopOn && backstopSlot >= 0) {
@@ -3937,9 +4053,14 @@ public final class LodManager {
 				drawSlots.add(floorSlot);
 			}
 		}
+		dev.extremehorizons.core.GpuMarks.markOnly(dev.extremehorizons.core.GpuMarks.DS_ARRAYS);
+		edgeWalls.addSlots(drawSlots);
+		dev.extremehorizons.core.GpuMarks.markOnly(dev.extremehorizons.core.GpuMarks.DS_WALLS);
 		r.setDrawList(drawSlots);
+		dev.extremehorizons.core.GpuMarks.markOnly(dev.extremehorizons.core.GpuMarks.DS_LIST);
 		tPart = drawPart(1, tPart);
 		freeRetired(r);
+		edgeWalls.freeRetired(r);
 		tPart = drawPart(2, tPart);
 		if (zoomActive && zoomPlanApplied) {
 			if (zoomCentreReadyNanos == 0 && allReady(zoomPlan.centre)) {
@@ -4353,9 +4474,9 @@ public final class LodManager {
 			nodes.size(), desired.size(), inFlight.get(), built, built == 0 ? 0 : buildNanos.get() / 1e6 / built,
 			lastDrawNodes, lastDrawSections, r == null ? 0 : r.arena().used(), r == null ? 0 : r.arena().used() * 8 / 1048576.0,
 			uploadedQuads, seed == null && source == null ? " (no seed generation)" : "")
-			+ String.format(Locale.ROOT, " | band %d (%d full again) | budget %s | draw roots %d covered %d kept, checked %d (%d differ), ms total/worst: cover %.0f/%.1f slots %.0f/%.1f retired %.0f/%.1f evict %.0f/%.1f",
+			+ String.format(Locale.ROOT, " | band %d (%d full again) | budget %s | draw roots %d covered %d kept, checked %d (%d differ), slot arrays checked %d (%d differ), ms total/worst: cover %.0f/%.1f slots %.0f/%.1f retired %.0f/%.1f evict %.0f/%.1f",
 				bandBuilds.get(), bandRetries.get(), dev.extremehorizons.core.CpuBudget.stats() + " cells " + cellsCovered + " covered " + cellsReused + " reused", rootsCovered,
-				rootsKept, drawChecks, drawCheckDiffs,
+				rootsKept, drawChecks, drawCheckDiffs, slotArrayChecks, slotArrayDiffs,
 				drawPartNs[0] / 1e6, drawPartMax[0] / 1e6, drawPartNs[1] / 1e6, drawPartMax[1] / 1e6, drawPartNs[2] / 1e6, drawPartMax[2] / 1e6,
 				drawPartNs[3] / 1e6, drawPartMax[3] / 1e6) + rebuildStats()
 			+ (store == null ? "" : String.format(Locale.ROOT, " | real chunks ingested %d", ingested.get()))

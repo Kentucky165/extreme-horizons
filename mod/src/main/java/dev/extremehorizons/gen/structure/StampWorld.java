@@ -3,6 +3,7 @@ package dev.extremehorizons.gen.structure;
 import dev.extremehorizons.data.MaterialRegistry;
 import dev.extremehorizons.gen.SeedContext;
 import dev.extremehorizons.gen.SurfacePalette;
+import dev.extremehorizons.gen.SurfaceRuleSampler;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
@@ -81,6 +82,21 @@ public final class StampWorld {
 	final boolean exactNear;
 	static final int NEAR = 3;
 	private final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap lattice = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+	/**
+	 * R152 (trees): the ground's blocks from the world's surface rules (null: the biome palettes). The rules' blocks of
+	 * the top RULE_DEPTH blocks of a column are kept per chunk once run (the ores and scans of Terralith's surface
+	 * features read the same blocks over and over: 11,000 rule runs a chunk, half its time, when only the top 8 were
+	 * kept), and under RULE_DEPTH it is the dimension's stone
+	 */
+	@Nullable SurfaceRuleSampler rules;
+	static final int RULE_DEPTH = 16, RULE_CACHE = RULE_DEPTH;
+	/** harness (treelegacy): the heightmaps as before R152 */
+	public static volatile boolean legacyHeights;
+	/** harness A/B (R152, treesettled on|off): the live heightmaps below a ground top a feature replaced (settled) */
+	public static volatile boolean settledGround = true;
+	/** blocks the surface rules were run for, and the time that took */
+	int ruleBlocks;
+	long ruleNanos;
 
 	StampWorld(ServerLevel level, SeedContext seed, FastStructureGen gen, BlockState body, BlockState fluid, BoundingBox writable, boolean exactGround) {
 		this(level, seed, gen, body, fluid, writable, exactGround, false);
@@ -197,7 +213,7 @@ public final class StampWorld {
 	}
 
 	/** one chunk's written blocks and the predicted ground under them */
-	public static final class Chunk extends ProtoChunk {
+	public static final class Chunk extends ProtoChunk implements SurfaceRuleSampler.Heights {
 		private static final int UNKNOWN = Integer.MAX_VALUE, NONE = Integer.MIN_VALUE;
 		final StampWorld world;
 		final int cx, cz;
@@ -211,8 +227,15 @@ public final class StampWorld {
 		private int @Nullable [] bottom;
 		private final BlockState[] top = new BlockState[256], filler = new BlockState[256];
 		private final byte[] depth = new byte[256];
-		/** the highest written block that is not air / that blocks motion, per column (NONE: nothing written) */
-		private final int[] topNotAir = new int[256], topMotion = new int[256];
+		/**
+		 * the highest written block per column and heightmap kind (NONE: nothing written): not air (WORLD_SURFACE), blocks
+		 * motion (OCEAN_FLOOR), blocks motion or holds fluid (MOTION_BLOCKING), that but no leaves (MOTION_BLOCKING_NO_LEAVES).
+		 * R152: the last two were one (blocks motion): under a canopy MOTION_BLOCKING_NO_LEAVES stood on the leaves - the
+		 * leaf litter of Terralith's trees (place_on_ground) never found the ground, drew no random number for its block,
+		 * and every later tree of the chunk's feature went elsewhere (Siberian orange trees 51% at the world's spots)
+		 */
+		private final int[] topNotAir = new int[256], topSolid = new int[256], topMotion = new int[256], topNoLeaves = new int[256];
+		private static final int K_NOT_AIR = 0, K_SOLID = 1, K_MOTION = 2, K_NO_LEAVES = 3;
 
 		Chunk(StampWorld world, int cx, int cz) {
 			super(new ChunkPos(cx, cz), UpgradeData.EMPTY, emptySections(world.level), new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), world.level,
@@ -223,7 +246,9 @@ public final class StampWorld {
 			blocks.defaultReturnValue(-1L);
 			Arrays.fill(ground, UNKNOWN);
 			Arrays.fill(topNotAir, NONE);
+			Arrays.fill(topSolid, NONE);
 			Arrays.fill(topMotion, NONE);
+			Arrays.fill(topNoLeaves, NONE);
 			setPersistedStatus(ChunkStatus.SURFACE);
 		}
 
@@ -280,10 +305,87 @@ public final class StampWorld {
 					return world.air;
 				}
 			}
+			SurfaceRuleSampler sr = world.rules;
+			if (sr != null) {
+				int d = g - y;
+				if (d >= RULE_DEPTH) {
+					return world.body;
+				}
+				if (d < RULE_CACHE) {
+					BlockState[] rc = ruled;
+					if (rc == null) {
+						rc = ruled = new BlockState[256 * RULE_CACHE];
+					}
+					BlockState s = rc[col * RULE_CACHE + d];
+					if (s == null) {
+						if (d < dev.extremehorizons.gen.RuleCache.DEPTH) {
+							// (the column's top blocks: shared by every stamp world - the 3 x 3 chunks of nine tree chunks)
+							var shared = world.seed.ruleCache();
+							int x = (cx << 4) + (col & 15), z = (cz << 4) + (col >> 4);
+							int v = shared.get(x, z, d);
+							if (v != 0) {
+								s = Block.stateById(v - 1);
+							} else {
+								s = rule(sr, col, y, g);
+								shared.put(x, z, d, Block.getId(s) + 1);
+							}
+						} else {
+							s = rule(sr, col, y, g);
+						}
+						rc[col * RULE_CACHE + d] = s;
+					}
+					return s;
+				}
+				return world.body;
+			}
 			if (top[col] == null) {
 				palette(col, g);
 			}
 			return y == g ? top[col] : y >= g - depth[col] ? filler[col] : world.body;
+		}
+
+		/** the surface rules' block at (col, y) under ground g (the dimension's stone where no rule applies) */
+		private BlockState rule(SurfaceRuleSampler sr, int col, int y, int g) {
+			int x = (cx << 4) + (col & 15), z = (cz << 4) + (col >> 4);
+			int water = world.hasFluid && g < world.sea - 1 ? world.sea : Integer.MIN_VALUE;
+			world.ruleBlocks++;
+			long t0 = System.nanoTime();
+			BlockState s = sr.at(this, x, y, z, g - y + 1, water);
+			world.ruleNanos += System.nanoTime() - t0;
+			return s != null ? s : world.body;
+		}
+
+		private BlockState @Nullable [] ruled;
+		private LevelChunkSection @Nullable [] views;
+
+		/**
+		 * R152: a section of this chunk as features that work on sections see it (OreFeature through BulkSectionAccess:
+		 * Terralith sculpts its cliffs and deserts with ores in RAW_GENERATION) - reads and writes go to the chunk's own
+		 * blocks and ground. The sections underneath are one empty set shared by every stamp chunk of every thread: an
+		 * ore took their lock (ThreadingDetector) for one chunk, wanted it again for the next one and waited on itself
+		 * for ever - the LOD workers stopped
+		 */
+		@Override
+		public LevelChunkSection getSection(int index) {
+			LevelChunkSection[] v = views;
+			if (v == null) {
+				v = views = new LevelChunkSection[world.level.getSectionsCount()];
+			}
+			if (index < 0 || index >= v.length) {
+				return super.getSection(Math.max(0, Math.min(index, v.length - 1)));
+			}
+			LevelChunkSection s = v[index];
+			if (s == null) {
+				s = v[index] = new ViewSection(this, (world.level.getMinSectionY() + index) << 4);
+			}
+			return s;
+		}
+
+		/** SurfaceRuleSampler.Heights: the game's WORLD_SURFACE_WG of the predicted ground (water counted) */
+		@Override
+		public int surfaceHeight(int localX, int localZ) {
+			int g = ground(localZ << 4 | localX);
+			return world.hasFluid && g < world.sea - 1 ? world.sea - 1 : g;
 		}
 
 		@Override
@@ -329,34 +431,53 @@ public final class StampWorld {
 			long old = blocks.put(y << 8 | col, (long) world.piece << 32 | Block.getId(state));
 			world.written++;
 			int wy = pos.getY();
-			if (!state.isAir()) {
-				if (wy > topNotAir[col]) {
-					topNotAir[col] = wy;
-				}
-				if (state.blocksMotion() && wy > topMotion[col]) {
-					topMotion[col] = wy;
-				}
-			} else {
-				if (wy == topNotAir[col]) {
-					topNotAir[col] = rescan(col, wy - 1, false);
-				}
-				if (wy == topMotion[col]) {
-					topMotion[col] = rescan(col, wy - 1, true);
-				}
-			}
+			track(topNotAir, K_NOT_AIR, col, wy, state);
+			track(topSolid, K_SOLID, col, wy, state);
+			track(topMotion, K_MOTION, col, wy, state);
+			track(topNoLeaves, K_NO_LEAVES, col, wy, state);
 			return old != -1L ? Block.stateById((int) old) : terrain(col, wy);
 		}
 
+		private static boolean counts(BlockState s, int kind) {
+			return switch (kind) {
+				case K_NOT_AIR -> !s.isAir();
+				case K_SOLID -> s.blocksMotion();
+				case K_MOTION -> s.blocksMotion() || !s.getFluidState().isEmpty();
+				default -> (s.blocksMotion() || !s.getFluidState().isEmpty()) && !(s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock);
+			};
+		}
+
+		private void track(int[] top, int kind, int col, int wy, BlockState state) {
+			if (counts(state, kind)) {
+				if (wy > top[col]) {
+					top[col] = wy;
+				}
+			} else if (wy == top[col]) {
+				top[col] = rescan(col, wy - 1, kind);
+			}
+		}
+
+		/**
+		 * the ground top g as a heightmap of the kind sees it: g itself unless a feature wrote a block there that does not
+		 * count; then down through what was written to the first block that counts (the terrain under it does)
+		 */
+		private int settled(int col, int g, int kind) {
+			for (int y = g; y >= world.minY; y--) {
+				long v = blocks.get((y - world.minY) << 8 | col);
+				if (v == -1L || counts(Block.stateById((int) v), kind)) {
+					return y;
+				}
+			}
+			return world.minY - 1;
+		}
+
 		/** the highest written block at or under {@code from} that counts, down to the ground */
-		private int rescan(int col, int from, boolean motion) {
+		private int rescan(int col, int from, int kind) {
 			int g = ground(col);
 			for (int y = from; y > g && y >= world.minY; y--) {
 				long v = blocks.get((y - world.minY) << 8 | col);
-				if (v != -1L) {
-					BlockState s = Block.stateById((int) v);
-					if (motion ? s.blocksMotion() : !s.isAir()) {
-						return y;
-					}
+				if (v != -1L && counts(Block.stateById((int) v), kind)) {
+					return y;
 				}
 			}
 			return NONE;
@@ -368,8 +489,34 @@ public final class StampWorld {
 			int col = (z & 15) << 4 | (x & 15);
 			int g = ground(col);
 			boolean floor = type == Heightmap.Types.OCEAN_FLOOR_WG || type == Heightmap.Types.OCEAN_FLOOR;
+			if (settledGround && !legacyHeights && type != Heightmap.Types.WORLD_SURFACE_WG && type != Heightmap.Types.OCEAN_FLOOR_WG) {
+				// R152: the ground's own top replaced by what does not count (Terralith's desert pools: water where the sand
+				// was; the game's surface lakes dig and fill): the live heightmaps go down to what still counts there - the
+				// desert spires' moss (OCEAN_FLOOR, "water there") found air over the water and grew nowhere, nor its palms
+				g = settled(col, g, switch (type) {
+					case WORLD_SURFACE -> K_NOT_AIR;
+					case OCEAN_FLOOR -> K_SOLID;
+					case MOTION_BLOCKING -> K_MOTION;
+					default -> K_NO_LEAVES;
+				});
+			}
 			int base = !floor && world.hasFluid && g < world.sea - 1 ? world.sea - 1 : g;
-			return Math.max(base, type == Heightmap.Types.WORLD_SURFACE_WG || type == Heightmap.Types.WORLD_SURFACE ? topNotAir[col] : topMotion[col]);
+			// R152: the worldgen heightmaps (_WG) are the terrain's as the surface step left it - a chunk being decorated
+			// is still at CARVERS, whose heightmaps after are the final ones: the features' blocks never reach the _WG
+			// ones. Here they counted every tree and plant: Terralith's shield trees (WORLD_SURFACE_WG) were tried on
+			// the canopies and the grass and failed (92 trunks of 120), vanilla's grass patches started on the leaves
+			if (legacyHeights) {
+				// (harness: before R152 - every kind but WORLD_SURFACE on what blocks motion, the features' blocks in _WG)
+				return Math.max(base, type == Heightmap.Types.WORLD_SURFACE_WG || type == Heightmap.Types.WORLD_SURFACE ? topNotAir[col] : topSolid[col]);
+			}
+			int top = switch (type) {
+				case WORLD_SURFACE_WG, OCEAN_FLOOR_WG -> NONE;
+				case WORLD_SURFACE -> topNotAir[col];
+				case OCEAN_FLOOR -> topSolid[col];
+				case MOTION_BLOCKING -> topMotion[col];
+				case MOTION_BLOCKING_NO_LEAVES -> topNoLeaves[col];
+			};
+			return Math.max(base, top);
 		}
 
 		@Override
@@ -400,6 +547,56 @@ public final class StampWorld {
 	}
 
 	/** the world generation view of a stamp world */
+	/** R152: one section of a stamp chunk for code that works on sections: its blocks are the chunk's (Chunk.getSection) */
+	static final class ViewSection extends LevelChunkSection {
+		private final Chunk chunk;
+		private final int y0;
+		private final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+
+		ViewSection(Chunk chunk, int y0) {
+			super(chunk.world.level.palettedContainerFactory());
+			this.chunk = chunk;
+			this.y0 = y0;
+		}
+
+		private BlockPos at(int x, int y, int z) {
+			return p.set((chunk.cx << 4) + x, y0 + y, (chunk.cz << 4) + z);
+		}
+
+		@Override
+		public BlockState getBlockState(int x, int y, int z) {
+			return chunk.getBlockState(at(x, y, z));
+		}
+
+		@Override
+		public FluidState getFluidState(int x, int y, int z) {
+			return chunk.getFluidState(at(x, y, z));
+		}
+
+		@Override
+		public BlockState setBlockState(int x, int y, int z, BlockState state) {
+			return setBlockState(x, y, z, state, true);
+		}
+
+		@Override
+		public BlockState setBlockState(int x, int y, int z, BlockState state, boolean checkThreading) {
+			BlockPos pos = at(x, y, z).immutable();
+			if (!chunk.world.writable.isInside(pos)) {
+				return chunk.getBlockState(pos);
+			}
+			BlockState old = chunk.setBlockState(pos, state, 0);
+			return old == null ? Blocks.AIR.defaultBlockState() : old;
+		}
+
+		@Override
+		public void acquire() {
+		}
+
+		@Override
+		public void release() {
+		}
+	}
+
 	public static final class Region extends WorldGenRegion {
 		private final StampWorld world;
 

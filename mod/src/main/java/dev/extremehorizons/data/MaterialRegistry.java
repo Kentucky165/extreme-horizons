@@ -79,6 +79,8 @@ public final class MaterialRegistry {
 	 * ninth of a block over the real lava: a step along the edge of the real chunks across every lava sea (R89)
 	 */
 	public static final int FLAG_FLUID_TOP = 32;
+	/** ice / frosted ice (R149): the mesher hangs dark-water curtains under it on chunk borders (GreedyMesher.iceCurtains) */
+	public static final int FLAG_ICE = 64;
 	/** the block's light emission (0-15) in flag bits 24-27 */
 	public static final int EMISSION_SHIFT = 24;
 
@@ -689,6 +691,9 @@ public final class MaterialRegistry {
 		}
 		if (c.is(BlockTags.LEAVES)) {
 			f |= FLAG_LEAVES;
+		}
+		if (c.is(Blocks.ICE) || c.is(Blocks.FROSTED_ICE)) {
+			f |= FLAG_ICE;
 		}
 		if (c.getLightEmission() > 0) {
 			f |= FLAG_EMISSIVE | Math.min(15, c.getLightEmission()) << EMISSION_SHIFT;

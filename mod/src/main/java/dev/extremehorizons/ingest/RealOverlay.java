@@ -24,6 +24,8 @@ import java.util.Arrays;
  */
 public final class RealOverlay {
 	private static final int P = NodeVolume.P;
+	/** harness A/B (R146): thin snow kept as a block of its own at the coarse levels, as before */
+	public static volatile boolean debugNoSnowFold;
 
 	/** per-thread scratch, sized to the volume height */
 	private static final class Scratch {
@@ -307,6 +309,8 @@ public final class RealOverlay {
 		byte[] cls = MaterialRegistry.get().classes();
 		MaterialRegistry mats = MaterialRegistry.get();
 		int stone = MaterialRegistry.get().voxel(SurfacePalette.MAT_STONE, 0, 0);
+		int snowId = mats.snowLayerId();
+		boolean snowFold = !debugNoSnowFold && snowId != 0;
 		// levels 1 and 2 only: an 8- or 16-block cube for a plant a block thick is no likeness
 		boolean thinKept = s == 2 || s == 4;
 		int thinCube = thinKept ? MaterialRegistry.get().voxel(MaterialRegistry.get().thinStandIn(), 0, 0) : 0;
@@ -477,6 +481,8 @@ public final class RealOverlay {
 							inFull = true;
 							break;
 						}
+						boolean snowAbove = false;
+						int aboveAir = Voxel.SKY_AIR;
 						for (int r = 0; r < n; r++) {
 							int value = col[r * 2];
 							int top = col[r * 2 + 1];
@@ -490,6 +496,20 @@ public final class RealOverlay {
 							if (mat >= cls.length) {
 								classesKnown = false;
 							}
+							// thin snow on solid ground folds into the ground's top block, at every level (R146): what SnowTops does to
+							// level 0 after the fact. Kept as a block of its own, the layer lies a block above the ground: wherever the
+							// ground reaches a coarse voxel's top, the layer fell into the voxel above (mostly air: dropped) and the voxel
+							// showed its bare top block. On mountains that is most of the slope: grey stone treads in a grid pattern
+							// where the real slope is white everywhere, and the layer counted as a whole block of ground besides
+							if (snowFold && mat == snowId && r + 1 < n) {
+								int bm = col[(r + 1) * 2] & Voxel.MATERIAL_MASK;
+								if (bm != 0 && bm != snowId && bm < cls.length && cls[bm] == MaterialRegistry.CLASS_OPAQUE) {
+									addAir(sc, bottom, top, aboveAir, s, voxelBottom, h); // lit like the air over it
+									snowAbove = true;
+									continue;
+								}
+							}
+							aboveAir = k == MaterialRegistry.CLASS_AIR ? value : Voxel.SKY_AIR;
 							if (thinKept && mat != 0 && (mats.flagsOf(mat) & MaterialRegistry.FLAG_THIN) != 0) {
 								addCount(sc.thin, bottom, top, s, voxelBottom, h);
 								int tr0 = Math.max(0, Math.floorDiv(bottom, s) - voxelBottom), tr1 = Math.min(h - 1, Math.floorDiv(top, s) - voxelBottom);
@@ -497,7 +517,13 @@ public final class RealOverlay {
 									sc.thinMat[tp] = mat;
 								}
 							}
-							if (k == MaterialRegistry.CLASS_OPAQUE) {
+							if (k == MaterialRegistry.CLASS_OPAQUE && snowAbove) {
+								snowAbove = false;
+								if (top > bottom) {
+									addSolid(sc, bottom, top - 1, value, s, voxelBottom, h);
+								}
+								addSolid(sc, top, top, (value & ~Voxel.MATERIAL_MASK) | mats.snowyOf(mat), s, voxelBottom, h);
+							} else if (k == MaterialRegistry.CLASS_OPAQUE) {
 								addSolid(sc, bottom, top, value, s, voxelBottom, h);
 							} else if (k == MaterialRegistry.CLASS_WATER) {
 								addWater(sc, bottom, top, value, s, voxelBottom, h);

@@ -60,6 +60,11 @@ public final class SurfacePalette {
 		this.logOverride = log;
 	}
 
+	/** R152 (RuleGround): this palette with other ground blocks (the trees and the rest kept) */
+	public SurfacePalette withGround(int top, int filler, int floor, int steep) {
+		return new SurfacePalette(top, filler, floor, steep, fillerDepth, special, freezes, snowCaps, trees, treeDensity, leavesOverride, logOverride);
+	}
+
 	/** a palette learned from exact-generated chunks (see BiomeLearning) */
 	public static SurfacePalette learned(int top, int filler, int floor, int steep, boolean freezes, int trees, float density, int leaves, int log) {
 		return new SurfacePalette(top, filler, floor, steep, 3, SPECIAL_NONE, freezes, false, trees, density, leaves, log);

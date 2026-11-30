@@ -32,6 +32,15 @@ public final class SeedNodeGenerator {
 		final int[] bottom = new int[P * P];
 		/** floating rock over ground (Terralith's mirage isles, skylands): the ground's top under it, else MIN_VALUE */
 		final int[] ground = new int[P * P];
+		/** R149 overhangs: columns from the cliff's edge (-1 not looked at, MAX_VALUE tried), the hollow's middle, a queue */
+		final int[] ohDepth = new int[P * P];
+		final int[] ohMid = new int[P * P];
+		final int[] ohQueue = new int[P * P];
+		/** R149: heights one column past the grid on each side (i = -1, i = P, j = -1, j = P) */
+		final int[] ohMargin = new int[4 * P];
+		/** R149: the sky light of the air under an overhang (15 under floating rock) */
+		final int[] hollowSky = new int[P * P];
+		public long overhangProbes, overhangColumns;
 		/** floating islands: the sky light (0..15) of the air under each rock column (islandShade) */
 		final int[] shade = new int[P * P];
 		/** islandShade: light * 2 per column of the node and the margin around it; margin cells looked up (0 no, 1 open, 2 rock) */
@@ -214,7 +223,7 @@ public final class SeedNodeGenerator {
 		Holder<Biome> lastBiome = null;
 		int lastIndex = 0;
 		SurfacePalette lastPalette = null;
-		boolean lastGuessed = false;
+		boolean lastGuessed = false, lastMatters = true;
 		for (int j = 0; j < P; j++) {
 			int wz = z0 + (j - 1) * s + half;
 			for (int i = 0; i < P; i++) {
@@ -279,7 +288,10 @@ public final class SeedNodeGenerator {
 							h = t;
 							b = sampler.biome(wx, Math.max(h, sea - 1), wz);
 						}
-					} else if (!sampler.solidAt(wx, h - 6, wz) || !sampler.solidAt(wx, h - 14, wz)) {
+					} else if (!sampler.solidAt(wx, h - 6, wz) || !sampler.solidAt(wx, h - 14, wz) || !sampler.solidAt(wx, h - 3, wz)
+						|| !sampler.solidAt(wx, h - 10, wz) || !sampler.solidAt(wx, h - 20, wz)) {
+						// (R147: an overhang's slab over a hill close under it had rock at both -6 and -14 and became a wall
+						// down to the hill; three more probes, in these biomes only)
 						int ib = sampler.bottom(wx, wz, h, precision);
 						if (ib > ctx.minY + 2) {
 							int g = sampler.surfaceBelow(wx, wz, ib - 2, precision);
@@ -296,13 +308,20 @@ public final class SeedNodeGenerator {
 					// (three map lookups by the biome's name per column: the same biome as the column before, nearly always)
 					lastBiome = b;
 					lastIndex = biomes.indexOf(b);
-					lastPalette = SurfacePalette.of(b);
+					lastPalette = RuleGround.palette(ctx, b, SurfacePalette.of(b), wx, wz);
 					lastGuessed = SurfacePalette.isGuessed(b);
+					// R152: what the learned palette would change in this node: nothing, when the ground is the rules'
+					// (RuleGround) and the trees are the world's own (exactTrees: no hashed ones but cacti and chorus) -
+					// then no rebuild when it is learned (Terralith: 4,500 rebuilds of near nodes in the first 200 s)
+					lastMatters = !exactTrees || !RuleGround.covers(b) || lastPalette.trees == Vegetation.CACTUS || lastPalette.trees == Vegetation.CHORUS
+						|| lastPalette.special != SurfacePalette.SPECIAL_NONE;
 				}
 				sc.biome[c] = lastIndex;
 				sc.palette[c] = lastPalette;
 				if (lastGuessed) {
-					vol.guessed.set(sc.biome[c]);
+					if (lastMatters) {
+						vol.guessed.set(sc.biome[c]);
+					}
 					var learning = ctx.learning;
 					if (learning != null) {
 						learning.sawGuessed(b, wx, wz);
@@ -311,6 +330,10 @@ public final class SeedNodeGenerator {
 			}
 		}
 		sc.columns += P * P;
+		java.util.Arrays.fill(sc.hollowSky, 15);
+		if (!debugNoOverhangs && !ctx.floatingIslands && !ctx.hasCeiling && s <= OVERHANG_MAX_VOXEL) {
+			overhangs(ctx, sampler, sc, s, x0, z0, half, precision);
+		}
 		final boolean shaded = ctx.floatingIslands && !debugOldIslandLight;
 		if (shaded) {
 			islandShade(ctx, sampler, sc, s, x0, z0, precision);
@@ -438,6 +461,13 @@ public final class SeedNodeGenerator {
 					int pgt = Math.min(gt - voxelBase + 1, topPadded);
 					for (int py = 0; py <= pgt; py++) {
 						data[idx + py * NodeVolume.PLANE] = py == pgt ? gTopV : (py >= pgt - fillerVoxels ? gFillV : stoneVoxel);
+					}
+					if (sc.hollowSky[c] < 15) {
+						// (R149: a cave's mouth under a cliff - the air goes darker inwards, as the game's sky light does)
+						int hollow = Voxel.of(0, 0, sc.hollowSky[c], 0);
+						for (int py = Math.max(0, pgt + 1); py < pb && py <= topPadded; py++) {
+							data[idx + py * NodeVolume.PLANE] = hollow;
+						}
 					}
 					if (gUnder) {
 						// the sea under the rock, up to its surface or the rock's underside
@@ -622,6 +652,130 @@ public final class SeedNodeGenerator {
 		h ^= h >>> 29;
 		return h;
 	}
+	/** harness A/B (R149): no overhang probes along cliffs (one solid column under every top, as before) */
+	public static volatile boolean debugNoOverhangs;
+	/** R149: overhangs looked for up to this voxel size (blocks); coarser voxels cannot show them */
+	static final int OVERHANG_MAX_VOXEL = 8;
+	/** R149: how far in from a cliff's edge a hollow is followed (blocks): deeper the game's sky light is gone */
+	static final int OVERHANG_INWARD = 16;
+
+	/**
+	 * R149: overhangs in every biome. A column whose neighbour stands much lower is a cliff's edge: the air in front of
+	 * it is open down to that neighbour's ground (or water), so air found in this column at those heights is open too -
+	 * an overhang, or a cave's mouth seen from outside. Searched from the top, such a column was rock down to the ground
+	 * (a noise cave under a cliff over a lake: a striped grey wall down to the water where the game has a cave's mouth
+	 * under a slab). Probed every few blocks down the face; where one is air the column becomes ground, air (or water)
+	 * and the slab, as aerial() does. Then inwards: a neighbour with air at the hollow's height is part of it, up to
+	 * OVERHANG_INWARD blocks in, its air darker the deeper it lies (hollowSky)
+	 */
+	private static void overhangs(SeedContext ctx, SeedContext.ColumnSampler sampler, Scratch sc, int s, int x0, int z0, int half, int precision) {
+		final int minY = ctx.minY, sea = ctx.seaLevel;
+		final int drop = Math.max(6, 2 * s); // a cliff: a neighbour this much lower
+		final int step = Math.max(5, s); // (a mouth lower than this does not show from where coarse voxels are drawn)
+		final int maxDepth = Math.max(1, OVERHANG_INWARD / s);
+		int[] depth = sc.ohDepth, mid = sc.ohMid, queue = sc.ohQueue;
+		java.util.Arrays.fill(depth, -1);
+		int qn = 0;
+		long probes = 0;
+		// The two outer rings (the border columns and the ones beside them) are another node's border columns as well, and
+		// both nodes must decide them alike: where one made a column hollow and the other not, neither drew the wall between
+		// them (the sky through the hill in one-column slits). There only the edge rule, which needs nothing but the
+		// column's own neighbours (one ring of heights past the grid, the edge columns'); the spreading inwards stays out
+		final int[] margin = sc.ohMargin;
+		for (int k = 0; k < P; k++) {
+			margin[k] = sampler.surface(x0 - 2 * s + half, z0 + (k - 1) * s + half, precision); // i = -1
+			margin[P + k] = sampler.surface(x0 + P * s - s + half, z0 + (k - 1) * s + half, precision); // i = P
+			margin[2 * P + k] = sampler.surface(x0 + (k - 1) * s + half, z0 - 2 * s + half, precision); // j = -1
+			margin[3 * P + k] = sampler.surface(x0 + (k - 1) * s + half, z0 + P * s - s + half, precision); // j = P
+		}
+		for (int j = 0; j < P; j++) {
+			for (int i = 0; i < P; i++) {
+				int c = j * P + i;
+				int h = sc.height[c];
+				if (h < minY || sc.ground[c] != Integer.MIN_VALUE || sc.bottom[c] != Integer.MIN_VALUE) {
+					continue;
+				}
+				int lo = Math.min(h, Math.min(i > 0 ? sc.height[c - 1] : margin[j], i < P - 1 ? sc.height[c + 1] : margin[P + j]));
+				lo = Math.min(lo, Math.min(j > 0 ? sc.height[c - P] : margin[2 * P + i], j < P - 1 ? sc.height[c + P] : margin[3 * P + i]));
+				if (h - lo < drop) {
+					continue;
+				}
+				int wx = x0 + (i - 1) * s + half, wz = z0 + (j - 1) * s + half;
+				// down the face to the ground in front (under water: a few blocks under the surface - deeper is the sea's)
+				int floor = Math.max(minY + 1, lo < sea - 1 ? Math.max(lo + 1, sea - 4) : lo + 1);
+				int found = Integer.MIN_VALUE;
+				for (int y = h - 3, n = 0; y >= floor && n < 12; y -= step, n++) {
+					probes++;
+					if (!sampler.solidAt(wx, y, wz)) {
+						found = y;
+						break;
+					}
+				}
+				if (found == Integer.MIN_VALUE) {
+					depth[c] = Integer.MAX_VALUE;
+					continue;
+				}
+				if (hollow(ctx, sampler, sc, c, wx, wz, h, found, precision, 0, s)) {
+					depth[c] = 0;
+					queue[qn++] = c;
+				} else {
+					depth[c] = Integer.MAX_VALUE;
+				}
+			}
+		}
+		// inwards, nearest first (breadth first)
+		for (int q = 0; q < qn; q++) {
+			int c = queue[q];
+			int d = depth[c];
+			if (d >= maxDepth) {
+				continue;
+			}
+			int i = c % P, j = c / P;
+			for (int k = 0; k < 4; k++) {
+				int ni = i + (k == 0 ? -1 : k == 1 ? 1 : 0), nj = j + (k == 2 ? -1 : k == 3 ? 1 : 0);
+				if (ni < 2 || nj < 2 || ni >= P - 2 || nj >= P - 2) {
+					continue;
+				}
+				int n = nj * P + ni;
+				int h = sc.height[n];
+				if (depth[n] != -1 || h < minY || sc.ground[n] != Integer.MIN_VALUE || sc.bottom[n] != Integer.MIN_VALUE || h <= mid[c] + 2) {
+					continue;
+				}
+				int wx = x0 + (ni - 1) * s + half, wz = z0 + (nj - 1) * s + half;
+				probes++;
+				if (!sampler.solidAt(wx, mid[c], wz) && hollow(ctx, sampler, sc, n, wx, wz, h, mid[c], precision, d + 1, s)) {
+					depth[n] = d + 1;
+					queue[qn++] = n;
+				} else {
+					depth[n] = Integer.MAX_VALUE;
+				}
+			}
+		}
+		sc.overhangProbes += probes;
+		sc.overhangColumns += qn;
+	}
+
+	/** column c has air at {@code air}: the slab over it, the ground under it - accepted when the air is 3+ blocks tall */
+	private static boolean hollow(SeedContext ctx, SeedContext.ColumnSampler sampler, Scratch sc, int c, int wx, int wz, int h, int air, int precision,
+		int depth, int s) {
+		int ib = sampler.bottom(wx, wz, h, precision);
+		if (ib <= air) {
+			return false; // another pocket nearer the top: not this hollow's slab
+		}
+		int g = sampler.surfaceBelow(wx, wz, ib - 2, precision);
+		if (g < ctx.minY || g >= air || ib - g < 3) {
+			return false;
+		}
+		sc.ground[c] = g;
+		sc.bottom[c] = ib;
+		// light from the mouth: 14 just under the edge, one less per block in (the game's sky light under a roof)
+		sc.hollowSky[c] = Math.max(0, 14 - depth * s);
+		// (the open part: over the water under a cliff over a lake)
+		int lowOpen = Math.max(g, ctx.seaLevel - 1);
+		sc.ohMid[c] = lowOpen < ib - 1 ? (lowOpen + ib) >> 1 : (g + ib) >> 1;
+		return true;
+	}
+
 	/** harness A/B: snow on the predicted trees' leaves (R121) */
 	public static volatile boolean snowOnTrees = true;
 	/** harness A/B: trees placed as before (anywhere, canopy only over flat columns) */
@@ -637,7 +791,11 @@ public final class SeedNodeGenerator {
 	public static boolean aerial(Holder<Biome> b) {
 		return AERIAL.computeIfAbsent(b, h -> ((Holder<Biome>) h).unwrapKey().map(k -> {
 			String p = k.identifier().getPath();
-			return p.contains("mirage") || p.contains("skyland") || p.contains("floating") || p.contains("sky_island") || p.contains("levitat");
+			// R147: vanilla's windswept savanna is the "shattered" terrain - rock spires, overhangs and loose floating
+			// pieces. Searched as one solid column from its highest rock, every overhang and floating piece became a wall
+			// or a pillar down to the ground: tall grey cliffs in stripes where the world has lower, broken hills
+			return p.contains("mirage") || p.contains("skyland") || p.contains("floating") || p.contains("sky_island") || p.contains("levitat")
+				|| p.contains("windswept_savanna") || p.contains("shattered");
 		}).orElse(false));
 	}
 

@@ -1,4 +1,4 @@
-package dev.extremehorizons.mixin.sodium;
+package dev.extremehorizons.mixin.sodium.v08;
 
 import dev.extremehorizons.compat.IrisCompat;
 import dev.extremehorizons.core.EhConfig;

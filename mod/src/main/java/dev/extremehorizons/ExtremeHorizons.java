@@ -14,6 +14,34 @@ public final class ExtremeHorizons implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// R150: a setup this version cannot run with opens the game on a screen saying what to do, not a crash
+		dev.extremehorizons.ui.StartupProblemScreen.install();
+		LOG.info("hook check: {} mixins, {} members, {} calls into Sodium / Iris in {} ms - {}", dev.extremehorizons.core.HookCheck.mixins,
+			dev.extremehorizons.core.HookCheck.members, dev.extremehorizons.core.HookCheck.links, dev.extremehorizons.core.HookCheck.nanos / 1_000_000,
+			dev.extremehorizons.core.HookCheck.failed != null ? "could not run (" + dev.extremehorizons.core.HookCheck.failed + "), hooks left on"
+				: !dev.extremehorizons.core.HookCheck.problems.isEmpty() ? dev.extremehorizons.core.HookCheck.problems.size() + " do not fit: the mod is off" : "all fit");
+		for (String u : dev.extremehorizons.core.HookCheck.unsupported) {
+			LOG.error("not supported yet: {} - the mod is off (only Big Globe and Tectonic are supported world generation mods)", u);
+		}
+		for (String w : dev.extremehorizons.core.HookCheck.warnings) {
+			LOG.info("hook check (version-guarded code, not blocking): {}", w);
+		}
+		if (dev.extremehorizons.core.HookCheck.blocked()) {
+			for (String p : dev.extremehorizons.core.HookCheck.problems) {
+				LOG.error("does not fit: {}", p);
+			}
+			Harness.init(); // (the harness can still take its pictures)
+			return;
+		}
+		try {
+			init();
+		} catch (Throwable t) {
+			LOG.error("Extreme Horizons failed to start", t);
+			dev.extremehorizons.core.HookCheck.add("startup: " + t);
+		}
+	}
+
+	private void init() {
 		dev.extremehorizons.compat.iris.ShaderPackFixes.log = s -> LOG.info(s);
 		EhConfig.get().load();
 		dev.extremehorizons.core.ThreadPriorities.start();
@@ -40,6 +68,7 @@ public final class ExtremeHorizons implements ClientModInitializer {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.extremehorizons.world.PregenBand::tick);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(dev.extremehorizons.core.GenOrder::tick);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> dev.extremehorizons.world.PregenBand.releaseAll());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> dev.extremehorizons.core.ParallelSteps.clearOrder());
 		dev.extremehorizons.ui.EhCommands.register();
 		dev.extremehorizons.ui.EhKeys.register();
 		Harness.init();
