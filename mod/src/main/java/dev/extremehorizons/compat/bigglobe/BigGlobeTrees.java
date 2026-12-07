@@ -91,10 +91,10 @@ final class BigGlobeTrees {
 	/** Big Globe's snow line (snow_y; its trees snow over as far as it is above the ground); null: no snow */
 	private final @Nullable MethodHandle snowY;
 	private final ThreadLocal<ScriptedColumn> column;
-	private final ConcurrentHashMap<Long, Tree[]> chunks = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Tree[]> chunks = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private static final Tree[] NONE = new Tree[0];
 	/** per chunk its bushes (level 0 only) */
-	private final ConcurrentHashMap<Long, Tree[]> bushChunks = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Tree[]> bushChunks = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	private BigGlobeTrees(BigGlobeScriptedChunkGenerator gen, long seed, int sea, MethodHandle foliage, MethodHandle rawFoliage, MethodHandle river,
 		MethodHandle palette, MethodHandle surface, @Nullable MethodHandle snowY) {

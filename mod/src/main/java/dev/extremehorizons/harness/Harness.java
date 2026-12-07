@@ -1068,6 +1068,18 @@ public final class Harness {
 				log("LOD water hidden: " + a[1]);
 				return true;
 			};
+			case "adaptive" -> mc -> {
+				// adaptive <slack> <nodes> | stats: the unzoomed refinement (D, adaptiveDetail) - its slack and node budget, or
+				// what it has split / wants / has ready now
+				var m = dev.extremehorizons.world.LodManager.get();
+				if (a[1].equals("stats")) {
+					result("adaptive " + (m == null ? "-" : m.zoomStats()));
+				} else {
+					dev.extremehorizons.world.ZoomRefiner.setAdaptive(Double.parseDouble(a[1]), Integer.parseInt(a[2]));
+					log("adaptive slack " + a[1] + " nodes " + a[2]);
+				}
+				return true;
+			};
 			case "nodecol" -> mc -> {
 				// nodecol <x> <z> [levels]: the LOD voxel column at that block as each level's node gets it - generated from
 				// the seed, then with the stored real chunks laid over it: runs from the top (material, world y range, sky)
@@ -3959,7 +3971,7 @@ public final class Harness {
 													continue;
 												}
 												for (int ci = 0; ci < 256; ci++) {
-													int[] col = c.columns[ci];
+													int[] col = c.column(ci);
 													if (col == null) {
 														continue;
 													}
@@ -5000,7 +5012,7 @@ public final class Harness {
 						for (var sn : snaps) {
 							var rc = dev.extremehorizons.ingest.ChunkIngestor.convert(sn);
 							for (int c = 0; c < 256; c++) {
-								runs += rc.columns[c].length / 2;
+								runs += rc.column(c).length / 2;
 								depth += c == 0 ? rc.bytes() : 0;
 							}
 						}

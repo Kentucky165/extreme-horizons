@@ -125,7 +125,7 @@ public final class StructureLayer {
 	private final BlockState body, fluid;
 	private final SetInfo[] sets;
 	private final Map<Structure, Integer> indexInStep = new java.util.IdentityHashMap<>();
-	private final ConcurrentHashMap<Long, Entry> entries = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Entry> entries = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private final AtomicLong bytes = new AtomicLong();
 	private final long bytesMax = Math.max(96L << 20, Runtime.getRuntime().maxMemory() / 24);
 	private final Set<String> reported = ConcurrentHashMap.newKeySet();
@@ -681,6 +681,12 @@ public final class StructureLayer {
 				boolean inSea = hasSea && wy < seaLevel;
 				int wv = mats.voxel(id, biome[c], inSea ? Math.max(0, 15 - (seaLevel - 1 - wy)) : 15);
 				data[idx] = inSea ? wv | Voxel.WATER_AT_SEA << Voxel.BLOCK_SHIFT : wv;
+			} else if (mats.classOf(id) == MaterialRegistry.CLASS_PLANT) {
+				// D: a plant is drawn with its own light: the light of the air it takes the place of (full sky where it
+				// replaces something solid) - with 0 the structure's flowers, vines and crops were drawn black
+				int old = data[idx];
+				int light = mats.classOf(Voxel.material(old)) == MaterialRegistry.CLASS_OPAQUE ? Voxel.SKY_AIR : old & Voxel.LIGHT_MASK;
+				data[idx] = (mats.voxel(id, biome[c], 0) & Voxel.SURFACE_MASK) | light;
 			} else {
 				data[idx] = mats.voxel(id, biome[c], 0);
 			}

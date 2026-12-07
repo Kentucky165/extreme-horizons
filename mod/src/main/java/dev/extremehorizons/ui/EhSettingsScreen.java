@@ -255,6 +255,8 @@ public final class EhSettingsScreen extends Screen {
 					list.add(slider("Compute", "Lower runs smoother, LODs load slower", "compute", pct, c.compute,
 						v -> new String[] {v + "%", v == 0 ? "lowest" : v == 100 ? "max" : ""}));
 					list.add(toggle("Zoom detail", "Zooming in sharpens what you look at", "zoomDetail", () -> EhConfig.get().zoomDetail));
+					list.add(toggle("Mountain detail", "Extra detail where far terrain looks blocky", "adaptiveDetail",
+						() -> EhConfig.get().adaptiveDetail));
 					list.add(toggle("Shaderpack support", "LODs drawn through the pack’s own lighting", "shaderIntegration",
 						() -> EhConfig.get().shaderIntegration));
 					info = "LODs are built in the background.\nIf the game stutters while they build, lower the compute.";

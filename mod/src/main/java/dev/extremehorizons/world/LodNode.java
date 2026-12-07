@@ -60,6 +60,8 @@ public final class LodNode {
 	public volatile boolean cacheMiss;
 	/** level cross-fade (render thread): LodManager.FADE_IN / FADE_OUT / 0, and when it started (ms) */
 	public int fadeMode;
+	/** render thread: on LodManager's fading list (a flag: the list was searched for every fade started) */
+	public boolean inFading;
 	/**
 	 * which wave builds it (LodManager): 0 = the final rings, else its levels above a final node it stands in for
 	 * (the coarse wave over the whole view first, then the finer ones outwards from the camera)

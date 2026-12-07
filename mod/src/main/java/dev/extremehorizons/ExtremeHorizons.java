@@ -45,6 +45,7 @@ public final class ExtremeHorizons implements ClientModInitializer {
 		dev.extremehorizons.compat.iris.ShaderPackFixes.log = s -> LOG.info(s);
 		EhConfig.get().load();
 		dev.extremehorizons.core.ThreadPriorities.start();
+		dev.extremehorizons.core.GcGovernor.start();
 		// real chunks: read each loaded chunk once its light has arrived, convert it off-thread
 		ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
 			LodManager lm = LodManager.get();

@@ -56,7 +56,7 @@ public final class ExactGenerator {
 	/** learns modded biomes' palettes from what this generator makes */
 	public volatile @org.jspecify.annotations.Nullable BiomeLearning learning;
 	/** structure starts per chunk: depend only on seed and position, shared by every tile that needs them */
-	private final ConcurrentHashMap<Long, Map<Structure, StructureStart>> starts = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Map<Structure, StructureStart>> starts = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	public ExactGenerator(ServerLevel level, dev.extremehorizons.gen.@org.jspecify.annotations.Nullable SeedContext probe) {
 		this.level = level;
@@ -323,6 +323,10 @@ public final class ExactGenerator {
 			StructureManager sm = structures[i];
 			step("carvers", () -> generator.applyCarvers(region, seed, randomState, noiseBiomes, sm, c));
 			c.setPersistedStatus(ChunkStatus.CARVERS);
+			// the noise chunk's last use: the tile's chunks wait for their neighbours' features (NoiseChunkReleaseMixin)
+			if (dev.extremehorizons.core.EhConfig.get().releaseNoiseChunks) {
+				((dev.extremehorizons.mixin.access.ChunkAccessNoiseAccessor) c).eh$setNoiseChunk(null);
+			}
 		}
 		t = lap(5, t);
 		Integer[] order = new Integer[n];

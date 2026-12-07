@@ -1,0 +1,27 @@
+# S4 Bloop fixes, written by hand. Bloop blends its real terrain into the Distant Horizons colour over the last 32 blocks
+# before the render distance (deferred21: program/dh.fsh) - DH draws its LODs under the real chunks too. Extreme
+# Horizons draws no LOD behind real terrain (its depth starts as the real terrain's), so that colour was empty there:
+# a black band along every shore and slope within 32 blocks of the edge. Where the real terrain is drawn it stays.
+@@ fix program/dh.fsh bloop-edge-blend
+    color.rgb = mix(color, DH, blend);
+@@ with
+    // Extreme Horizons: no LOD behind drawn real terrain - the real terrain stays where it is drawn
+    if (z < 1.0) blend = 0.0;
+    color.rgb = mix(color, DH, blend);
+@@ end
+
+# W Bloop's translucent composite (program/fog_translucent.fsh) has its Distant Horizons branch behind
+# "#elif DISTANT_HORIZONS" - the define is empty, so the driver takes the plain branch: pixels with no real scene sat at
+# the far plane, the LOD sea got the fog of the sky (pale) and its water layer was added a second time. A hard pale edge
+# where the real sea ends, along the real chunks (with Distant Horizons the same). The branch also named its second
+# position fragPos10 (fragPos1 undeclared there): both fixed, the branch the pack meant now runs.
+@@ fix program/fog_translucent.fsh bloop-dh-composite-elif bloop-dh-composite
+#elif DISTANT_HORIZONS
+@@ with
+#elif defined DISTANT_HORIZONS // Extreme Horizons: the define is empty
+@@ end
+@@ fix program/fog_translucent.fsh bloop-dh-composite-pos1 bloop-dh-composite
+    vec3 fragPos10 = toScreenSpace_alt(refData.uvRefracted, refData.depth1, z1DH, false);
+@@ with
+    vec3 fragPos1 = toScreenSpace_alt(refData.uvRefracted, refData.depth1, z1DH, false); // Extreme Horizons: was fragPos10
+@@ end

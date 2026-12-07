@@ -239,8 +239,8 @@ final class DhProgram {
 		Map<PatchShaderType, String> t = TransformPatcher.patchDHTerrain(name,
 			source.getVertexSource().orElseThrow(), source.getTessControlSource().orElse(null), source.getTessEvalSource().orElse(null),
 			source.getGeometrySource().orElse(null), source.getFragmentSource().orElseThrow(), pipeline.getTextureMap());
-		String vs = t.get(PatchShaderType.VERTEX);
-		String fs = t.get(PatchShaderType.FRAGMENT);
+		String vs = dhTextureApi(t.get(PatchShaderType.VERTEX));
+		String fs = dhTextureApi(t.get(PatchShaderType.FRAGMENT));
 		boolean extraStages = t.get(PatchShaderType.GEOMETRY) != null || t.get(PatchShaderType.TESS_CONTROL) != null || t.get(PatchShaderType.TESS_EVAL) != null;
 		// real block textures on opaque LODs: needs the varying that carries the vertex colour to the fragment stage
 		String colorVar = !translucent && !depthOnly && !extraStages ? colorVarying(vs, fs) : null;
@@ -790,9 +790,20 @@ final class DhProgram {
 		uniform usamplerBuffer eh_top;
 		uniform int eh_coverMinSY;
 		// the real scene (terrain, entities so far) has something on this pixel: a real chunk is drawn in this direction
-		// (sceneOnlyCuts). Never in the shadow pass (the camera's depth means nothing there)
+		// (sceneOnlyCuts). Never in the shadow pass (the camera's depth means nothing there).
+		// S2: LOD water also when its own column is a drawn real chunk. Through water the real floor behind the surface
+		// can lie past the pack's own real-terrain cut (Mellow: far - 16) while the real water surface is still drawn;
+		// the depth said "nothing here", the pack's LOD water cut was skipped and the LOD water lay under the real water
+		// from ~0.7 of the render distance on - a lighter band across every sea (both versions)
+		bool eh_realAt(vec2 d);
 		bool eh_sceneHere() {
-			return EH_SHADOW_KEEP && eh_sceneDepthAB.y != 0.0 && texelFetch(eh_sceneDepth, ivec2(gl_FragCoord.xy), 0).r < 1.0;
+			if (!EH_SHADOW_KEEP) {
+				return false;
+			}
+			if (eh_sceneDepthAB.y != 0.0 && texelFetch(eh_sceneDepth, ivec2(gl_FragCoord.xy), 0).r < 1.0) {
+				return true;
+			}
+			return EH_KEEP_UNDERWATER == 0 && eh_maskSize > 0 && eh_realAt(vec2(0.0));
 		}
 		// a side face on the edge of the real chunks: its block's column or the one it faces is a drawn real chunk
 		// (R148: LOD ice there is only seen through the real ice). Any section: those beside the real chunks are not
@@ -1059,14 +1070,71 @@ final class DhProgram {
 	 * returns the colour; iterationT: DH_noise() leaves it; Solas: the albedoNoise add goes.
 	 */
 	private static final Pattern FAKE_TEXTURE_FN = Pattern.compile("vec4\\s+applyNoise\\s*\\(\\s*(?:in\\s+)?vec4\\s+(\\w+)[^)]*\\)\\s*\\{");
-	private static final Pattern FAKE_TEXTURE_VOID = Pattern.compile("void\\s+DH_noise\\s*\\([^)]*\\)\\s*\\{");
+	/** (S4: Bloop's applyNoise_full(inout vec3 colour, ...) too) */
+	private static final Pattern FAKE_TEXTURE_VOID = Pattern.compile("void\\s+(?:DH_noise|applyNoise_full)\\s*\\([^)]*\\)\\s*\\{");
 	private static final Pattern FAKE_TEXTURE_ADD = Pattern.compile("(?m)^[ \\t]*\\w+\\.rgb\\s*=\\s*clamp\\s*\\(\\s*\\w+\\.rgb\\s*\\+\\s*albedoNoise\\b[^;]*;");
+
+	/**
+	 * S1: the same stand-in by name in other packs - a colour in, the colour times a random shade out. Mellow:
+	 * vec3 dh_noise(vec3 PlayerPos, vec3 Color), 8 cells a block (DH_NOISE_SIZE 8): 64 random light / dark specks on
+	 * every LOD block face over the real texture, the dots all over far mountains. Any function of that kind of name
+	 * that returns the type of one of its colour parameters gives that parameter back unchanged
+	 */
+	private static final Pattern FAKE_TEXTURE_NAMED = Pattern.compile(
+		"\\b(vec3|vec4)\\s+((?i:dh_?noise|dh_?noise_?texture|apply_?dh_?noise|dh_?albedo_?noise|fake_?texture))\\s*\\(([^)]*)\\)\\s*\\{");
+	private static final Pattern PARAM = Pattern.compile("(?:\\b(?:in|const)\\s+)*\\b(vec3|vec4|float|vec2|int|bool|mat3)\\s+(\\w+)\\s*$");
+
+	/**
+	 * S4: Distant Horizons 3's LOD texture functions. Packs made for it (Noble: DH_TEXTURES) call dh_hasTexture() and
+	 * dh_sampleTexture(), which DH puts into its programs - not there, the pack's LOD program did not compile and Noble
+	 * had no LODs at all (overlay path). Here the vertex colour the pack reads already is the textured colour (the
+	 * colour varying's copy, patchFragment): "no extra texture", so the pack keeps it as it is
+	 */
+	private static final Pattern DH_TEXTURE_CALL = Pattern.compile("\\bdh_(?:hasTexture|sampleTexture)\\s*\\(");
+	private static final Pattern DH_TEXTURE_DEF = Pattern.compile("\\b(?:bool|vec4)\\s+dh_(?:hasTexture|sampleTexture)\\s*\\(");
+	private static final Pattern VERSION_OR_EXTENSION = Pattern.compile("(?m)^[ \\t]*#(?:version|extension)[^\\n]*\\n");
+
+	static String dhTextureApi(String s) {
+		if (s == null || !DH_TEXTURE_CALL.matcher(s).find() || DH_TEXTURE_DEF.matcher(s).find()) {
+			return s;
+		}
+		// after the #version and the last #extension (nothing but the preprocessor may come before those)
+		Matcher v = VERSION_OR_EXTENSION.matcher(s);
+		int at = 0;
+		while (v.find()) {
+			at = v.end();
+		}
+		return s.substring(0, at) + "bool dh_hasTexture() { return false; }\nvec4 dh_sampleTexture() { return vec4(0.5, 0.5, 0.5, 0.0); }\n"
+			+ s.substring(at);
+	}
 
 	static String stripFakeTexture(String s) {
 		s = FAKE_TEXTURE.matcher(s).replaceAll("");
 		s = FAKE_TEXTURE_FN.matcher(s).replaceAll("$0 return vec4($1.rgb, 1.0);");
 		s = FAKE_TEXTURE_VOID.matcher(s).replaceAll("$0 return;");
-		return FAKE_TEXTURE_ADD.matcher(s).replaceAll("");
+		s = FAKE_TEXTURE_ADD.matcher(s).replaceAll("");
+		Matcher m = FAKE_TEXTURE_NAMED.matcher(s);
+		StringBuilder out = new StringBuilder();
+		int last = 0;
+		while (m.find()) {
+			String type = m.group(1), colour = null, sameType = null;
+			for (String p : m.group(3).split(",")) {
+				Matcher pm = PARAM.matcher(p.trim());
+				if (pm.find() && pm.group(1).equals(type)) {
+					sameType = pm.group(2);
+					if (pm.group(2).toLowerCase(java.util.Locale.ROOT).matches(".*(col|albedo).*")) {
+						colour = pm.group(2);
+					}
+				}
+			}
+			String keep = colour != null ? colour : sameType;
+			out.append(s, last, m.end());
+			if (keep != null) {
+				out.append(" return ").append(keep).append(';');
+			}
+			last = m.end();
+		}
+		return out.append(s, last, s.length()).toString();
 	}
 
 	/**

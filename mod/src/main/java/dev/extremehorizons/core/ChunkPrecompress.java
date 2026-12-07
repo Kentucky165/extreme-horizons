@@ -24,7 +24,7 @@ public final class ChunkPrecompress {
 	 * (chunks around it saved again and again) 100,000 tags with their bytes sat here - the 10 GB heap full after a
 	 * minute, 1.7 s freezes. Now the newer save's entry takes the older one's place
 	 */
-	private static final ConcurrentHashMap<Long, Packed> PACKED = new ConcurrentHashMap<>();
+	private static final dev.extremehorizons.core.ChunkKeyMap<Packed> PACKED = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	private static long key(CompoundTag tag) {
 		return net.minecraft.world.level.ChunkPos.pack(tag.getIntOr("xPos", 0), tag.getIntOr("zPos", 0));

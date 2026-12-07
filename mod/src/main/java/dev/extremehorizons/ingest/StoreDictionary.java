@@ -316,30 +316,13 @@ public final class StoreDictionary {
 		o.stamp = c.stamp;
 		o.full = c.full;
 		System.arraycopy(c.cut, 0, o.cut, 0, 256);
-		for (int i = 0; i < 256; i++) {
-			int[] col = c.columns[i];
-			if (col == null) {
-				continue;
-			}
-			int[] t = col.clone();
-			for (int k = 0; k < t.length; k += 2) {
-				t[k] = out(t[k]);
-			}
-			o.columns[i] = t;
-		}
+		o.copyRunsMapped(c, this::out);
 		return o;
 	}
 
 	/** {@code c} (just read) back in runtime ids, in place */
 	RealChunk fromStore(RealChunk c) {
-		for (int[] col : c.columns) {
-			if (col == null) {
-				continue;
-			}
-			for (int k = 0; k < col.length; k += 2) {
-				col[k] = in(col[k]);
-			}
-		}
+		c.mapRuns(this::in);
 		return c;
 	}
 }

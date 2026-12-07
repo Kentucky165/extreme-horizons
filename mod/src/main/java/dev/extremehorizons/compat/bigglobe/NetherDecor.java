@@ -79,7 +79,7 @@ final class NetherDecor {
 	private final int minY, maxY;
 	private final Raw raw;
 	/** per chunk: its decoration, computed once (a bounded cache: a long flight starts over) */
-	private final ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<Result>> results = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<java.util.concurrent.CompletableFuture<Result>> results = new dev.extremehorizons.core.ChunkKeyMap<>();
 	/**
 	 * the finished results, least recently used first, and their size (bytes, roughly): bounded by a 32nd of the heap
 	 * (~315 MB of 10 GB). It used to drop every result past 8192 chunks - the level-1 ring alone is ~21k, so its
@@ -89,7 +89,7 @@ final class NetherDecor {
 	private long lruBytes;
 	private static final long LRU_BYTES_MAX = Math.max(64L << 20, Runtime.getRuntime().maxMemory() / 32);
 	/** harness: chunks decorated before (evicted since) */
-	private final Set<Long> ever = ConcurrentHashMap.newKeySet();
+	private final dev.extremehorizons.core.ChunkKeySet ever = new dev.extremehorizons.core.ChunkKeySet();
 	static final java.util.concurrent.atomic.LongAdder REDONE = new java.util.concurrent.atomic.LongAdder();
 
 	private void touch(long k) {
@@ -115,7 +115,7 @@ final class NetherDecor {
 			}
 		}
 	}
-	private final Set<Long> queued = ConcurrentHashMap.newKeySet();
+	private final dev.extremehorizons.core.ChunkKeySet queued = new dev.extremehorizons.core.ChunkKeySet();
 	volatile boolean failed;
 
 	/** harness: chunks decorated, time in it (ns), blocks placed, blocks placed outside their chunk by chunk distance */

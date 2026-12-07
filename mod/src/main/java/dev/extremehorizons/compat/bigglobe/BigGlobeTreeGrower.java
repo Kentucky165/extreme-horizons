@@ -48,7 +48,7 @@ final class BigGlobeTreeGrower {
 	private final MethodHandle surface, riverWater;
 	private final int sea;
 	/** column surface / water top, shared by every tree (they are fixed by the seed) */
-	private final java.util.concurrent.ConcurrentHashMap<Long, double[]> surfaceCache = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<double[]> surfaceCache = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private final ThreadLocal<BigGlobeExactTrees.Columns> threadColumns;
 
 	private BigGlobeTreeGrower(BigGlobeExactTrees trees, ServerLevel level, MethodHandle surface, @Nullable MethodHandle riverWater, int sea) {

@@ -1,0 +1,11 @@
+# Mellow fixes, written by hand. Mellow hands the real water over to the LOD water at far - 16 blocks (plus a dithered
+# 8), and starts the LOD water another far / 32 blocks (6 at render distance 12) before that - "needed because of depth
+# imprecision", for Distant Horizons' depth. In that band both water surfaces are drawn, one over the other: a thin
+# bright ring on every sea around the player. Extreme Horizons' LOD depth is exact there: the LOD water starts where
+# the real water stops (the real water program's own test, the same dither), no band.
+@@ fix program/dh_water.fsh mellow-water-overlap
+    if (!transition_to_dh(PlayerPos, true, Dither)) {
+@@ with
+    // Extreme Horizons: the LOD water starts where the real water stops (no doubled band)
+    if (!transition_to_dh(PlayerPos, false, Dither)) {
+@@ end

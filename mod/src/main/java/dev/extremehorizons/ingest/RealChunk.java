@@ -18,8 +18,20 @@ import java.io.IOException;
  */
 public final class RealChunk {
 	public static final int VERSION = 2;
+	private static final int[] NO_RUNS = new int[0];
 	public final int cx, cz;
-	public final int[][] columns = new int[256][];
+	/**
+	 * while it is being made: the columns one by one ({value0, top0, value1, top1, ...}). {@link #seal} packs them
+	 * into one array and drops these
+	 */
+	public int @org.jspecify.annotations.Nullable [] @org.jspecify.annotations.Nullable [] columns = new int[256][];
+	/**
+	 * every column's runs back to back: column c is runs[start[c] .. start[c + 1]). One array a chunk instead of 257:
+	 * G1 copies the objects it keeps one by one in its pauses, and the stored chunks (thousands, coming and going while
+	 * flying) were a good part of a 20-40 ms pause about once a second
+	 */
+	private int[] runs = NO_RUNS;
+	private int[] start = new int[257];
 	public final int[] cut = new int[256];
 	public long stamp;
 	/** runs reach the bottom of the world (version 2), not just the cut */
@@ -32,6 +44,77 @@ public final class RealChunk {
 
 	public static int index(int x, int z) {
 		return (z << 4) | x;
+	}
+
+	/** packs the columns made one by one into the runs array (the chunk is read from other threads only after this) */
+	public void seal() {
+		int[][] cols = columns;
+		if (cols == null) {
+			return;
+		}
+		int n = 0;
+		for (int[] col : cols) {
+			n += col == null ? 0 : col.length;
+		}
+		int[] r = new int[n];
+		int[] st = new int[257];
+		int o = 0;
+		for (int c = 0; c < 256; c++) {
+			st[c] = o;
+			int[] col = cols[c];
+			if (col != null) {
+				System.arraycopy(col, 0, r, o, col.length);
+				o += col.length;
+			}
+		}
+		st[256] = o;
+		runs = r;
+		start = st;
+		columns = null;
+	}
+
+	/** made in one piece (ChunkIngestor): runs and the 257 column starts */
+	public void setRuns(int[] r, int[] st) {
+		runs = r;
+		start = st;
+		columns = null;
+	}
+
+	/** all runs ({value, top} pairs; column c from {@link #from} to {@link #to}) */
+	public int[] runs() {
+		return runs;
+	}
+
+	public int from(int c) {
+		return start[c];
+	}
+
+	public int to(int c) {
+		return start[c + 1];
+	}
+
+	/** a copy of column c's runs (harness and logs) */
+	public int[] column(int c) {
+		return java.util.Arrays.copyOfRange(runs, start[c], start[c + 1]);
+	}
+
+	/** these runs with every value mapped (StoreDictionary: runtime ids <-> stored ids); the column bounds are shared */
+	void copyRunsMapped(RealChunk src, java.util.function.IntUnaryOperator map) {
+		int[] r = src.runs.clone();
+		for (int k = 0; k < r.length; k += 2) {
+			r[k] = map.applyAsInt(r[k]);
+		}
+		runs = r;
+		start = src.start;
+		columns = null;
+	}
+
+	/** every value mapped in place (a chunk just read, before anyone else sees it) */
+	void mapRuns(java.util.function.IntUnaryOperator map) {
+		int[] r = runs;
+		for (int k = 0; k < r.length; k += 2) {
+			r[k] = map.applyAsInt(r[k]);
+		}
 	}
 
 	public static final int EDGE_WEST = 1, EDGE_EAST = 2, EDGE_NORTH = 4, EDGE_SOUTH = 8;
@@ -61,14 +144,12 @@ public final class RealChunk {
 
 	/** an air run (material 0) reaching below the cave line in column c */
 	private boolean caveIn(int c) {
-		int[] col = columns[c];
-		if (col == null) {
-			return false;
-		}
-		int n = col.length / 2;
+		int[] col = runs;
+		int b = start[c];
+		int n = (start[c + 1] - b) / 2;
 		for (int r = 0; r < n; r++) {
-			int bottom = r + 1 < n ? col[(r + 1) * 2 + 1] + 1 : Integer.MIN_VALUE;
-			if (bottom <= cut[c] && (col[r * 2] & 0xFFFF) == 0) {
+			int bottom = r + 1 < n ? col[b + (r + 1) * 2 + 1] + 1 : Integer.MIN_VALUE;
+			if (bottom <= cut[c] && (col[b + r * 2] & 0xFFFF) == 0) {
 				return true;
 			}
 		}
@@ -80,31 +161,22 @@ public final class RealChunk {
 		if (full != o.full || !java.util.Arrays.equals(cut, o.cut)) {
 			return false;
 		}
-		for (int c = 0; c < 256; c++) {
-			if (!java.util.Arrays.equals(columns[c], o.columns[c])) {
-				return false;
-			}
-		}
-		return true;
+		return java.util.Arrays.equals(start, o.start) && java.util.Arrays.equals(runs, o.runs);
 	}
 
 	public int bytes() {
-		int n = 64;
-		for (int[] c : columns) {
-			n += c == null ? 4 : 16 + c.length * 4;
-		}
-		return n;
+		return 64 + 16 + 257 * 4 + 16 + runs.length * 4;
 	}
 
 	public void write(DataOutputStream out) throws IOException {
 		out.writeByte(full ? VERSION : 1);
 		out.writeLong(stamp);
+		int[] col = runs;
 		for (int c = 0; c < 256; c++) {
-			int[] col = columns[c];
 			out.writeShort(cut[c]);
-			int n = col == null ? 0 : col.length;
-			out.writeShort(n / 2);
-			for (int i = 0; i < n; i++) {
+			int b = start[c], e = start[c + 1];
+			out.writeShort((e - b) / 2);
+			for (int i = b; i < e; i++) {
 				out.writeInt(col[i]);
 			}
 		}
@@ -127,6 +199,7 @@ public final class RealChunk {
 			}
 			r.columns[c] = col;
 		}
+		r.seal();
 		return r;
 	}
 }

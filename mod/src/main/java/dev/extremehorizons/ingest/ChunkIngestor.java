@@ -198,6 +198,7 @@ public final class ChunkIngestor {
 				out.cut[c] = minY - 1;
 			}
 			out.full = true;
+			out.seal();
 			return out;
 		}
 		int topY = minY + (top + 1) * 16 - 1;
@@ -334,17 +335,20 @@ public final class ChunkIngestor {
 		}
 
 		// pass 2: runs from the top of the highest non-empty section down to the bottom of the world
-		IntArrayList runs = new IntArrayList(32);
+		// every column's runs into one list (the chunk keeps one array: RealChunk.runs), column c from start[c]
+		IntArrayList runs = new IntArrayList(2048);
+		int[] start = new int[257];
 		for (int z = 0; z < 16; z++) {
 			for (int x = 0; x < 16; x++) {
 				int c = RealChunk.index(x, z);
 				int cut = out.cut[c];
 				int colTint = tint != null ? tint[(z >> 2) * 4 + (x >> 2)] : -1;
-				runs.clear();
+				int begin = runs.size(); // (c counts up: z outer, x inner)
+				start[c] = begin;
 				for (int wy = topY; wy > cut; wy--) {
 					int value = valueAt(s, x, wy, z, surface[c], mats, biomes, ids, bids, colTint);
 					boolean air = (value & Voxel.MATERIAL_MASK) == 0;
-					if (runs.isEmpty()) {
+					if (runs.size() == begin) {
 						runs.add(value);
 						runs.add(wy);
 					} else {
@@ -359,17 +363,17 @@ public final class ChunkIngestor {
 					}
 				}
 				// caves: an air run is split once, so its top block (lighting the ceiling) keeps its own light
-				int airRuns = !runs.isEmpty() && (runs.getInt(runs.size() - 2) & Voxel.MATERIAL_MASK) == 0 ? 2 : 0;
+				int airRuns = runs.size() != begin && (runs.getInt(runs.size() - 2) & Voxel.MATERIAL_MASK) == 0 ? 2 : 0;
 				for (int wy = deep ? cut : minY - 1; wy >= minY; wy--) {
 					int row = wy - minY;
 					int value;
-					if (!keepHidden && bit(opq, row, c) && !exposed(opq, row, x, z) && !runs.isEmpty()) {
+					if (!keepHidden && bit(opq, row, c) && !exposed(opq, row, x, z) && runs.size() != begin) {
 						value = runs.getInt(runs.size() - 2); // hidden rock: no new run
 					} else {
 						value = valueAt(s, x, wy, z, surface[c], mats, biomes, ids, bids, colTint);
 					}
 					boolean air = (value & Voxel.MATERIAL_MASK) == 0;
-					if (runs.isEmpty()) {
+					if (runs.size() == begin) {
 						runs.add(value);
 						runs.add(wy);
 					} else {
@@ -389,14 +393,15 @@ public final class ChunkIngestor {
 					}
 					airRuns = air ? Math.max(airRuns, 1) : 0;
 				}
-				if (runs.isEmpty()) {
+				if (runs.size() == begin) {
 					runs.add(Voxel.SKY_AIR);
 					runs.add(topY);
 				}
-				out.columns[c] = runs.toIntArray();
 			}
 		}
+		start[256] = runs.size();
 		out.full = deep;
+		out.setRuns(runs.toIntArray(), start);
 		return out;
 	}
 

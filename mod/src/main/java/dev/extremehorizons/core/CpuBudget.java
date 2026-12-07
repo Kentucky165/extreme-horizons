@@ -113,7 +113,7 @@ public final class CpuBudget {
 
 	/** the LOD class's share now: its limit less the game's own busy threads, a quarter of the budget at least */
 	private static int lodLimitNow() {
-		int limit = lodLimit;
+		int limit = Math.min(lodLimit, GcGovernor.cap());
 		if (!EhConfig.get().cpuAdaptive) {
 			return limit;
 		}
@@ -282,6 +282,6 @@ public final class CpuBudget {
 
 	/** stats: permits in use (all, LOD class), the LOD class's share */
 	public static String stats() {
-		return IN_USE.get() + "/" + PERMITS + " (lod " + LOD_IN_USE.get() + "/" + lodLimitNow() + " of " + lodLimit + ", keeps " + reserveNow() + ", game " + external + ")";
+		return IN_USE.get() + "/" + PERMITS + " (lod " + LOD_IN_USE.get() + "/" + lodLimitNow() + " of " + lodLimit + ", keeps " + reserveNow() + ", game " + external + ", " + GcGovernor.stats() + ")";
 	}
 }

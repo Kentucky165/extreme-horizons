@@ -50,19 +50,19 @@ public final class ParallelSteps {
 	/** steps waiting for a busy chunk, keyed by that chunk. guarded by itself */
 	private static final Long2ObjectOpenHashMap<List<Attempt>> WAITING = new Long2ObjectOpenHashMap<>();
 	/** R152 (orderedFeatures): the FEATURES steps handed in and not done yet, per level, by chunk */
-	private static final java.util.concurrent.ConcurrentHashMap<Object, java.util.concurrent.ConcurrentHashMap<Long, Attempt>> FEATURES_PENDING =
+	private static final java.util.concurrent.ConcurrentHashMap<Object, ChunkKeyMap<Attempt>> FEATURES_PENDING =
 		new java.util.concurrent.ConcurrentHashMap<>();
 
-	private static java.util.concurrent.ConcurrentHashMap<Long, Attempt> pending(Object level) {
-		return FEATURES_PENDING.computeIfAbsent(level, k -> new java.util.concurrent.ConcurrentHashMap<>());
+	private static ChunkKeyMap<Attempt> pending(Object level) {
+		return FEATURES_PENDING.computeIfAbsent(level, k -> new ChunkKeyMap<>());
 	}
 
 	/** R152: chunks whose FEATURES step finished here lately (when; pruned past 60 s), per level */
-	private static final java.util.concurrent.ConcurrentHashMap<Object, java.util.concurrent.ConcurrentHashMap<Long, Long>> FEATURES_DONE =
+	private static final java.util.concurrent.ConcurrentHashMap<Object, ChunkKeyMap<Long>> FEATURES_DONE =
 		new java.util.concurrent.ConcurrentHashMap<>();
 
-	private static java.util.concurrent.ConcurrentHashMap<Long, Long> done(Object level) {
-		return FEATURES_DONE.computeIfAbsent(level, k -> new java.util.concurrent.ConcurrentHashMap<>());
+	private static ChunkKeyMap<Long> done(Object level) {
+		return FEATURES_DONE.computeIfAbsent(level, k -> new ChunkKeyMap<>());
 	}
 
 	private static void markDone(Object level, long chunk) {

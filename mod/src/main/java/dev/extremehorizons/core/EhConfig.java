@@ -243,6 +243,8 @@ public final class EhConfig {
 	 * the whole tree each time. debugDrawCheck: each incremental draw set is checked against a whole one (harness)
 	 */
 	public volatile boolean incrementalDraw = true;
+	/** P3: the incremental draw set also keeps whole blocks (2048 blocks wide: their cells and the nodes above them) */
+	public volatile boolean drawBlocks = true;
 	/** GreedyMesher: only the voxels next to another class are looked at (bit rows), off = every voxel (harness meshcheck) */
 	public volatile boolean fastMesh = true;
 	/** band builds give Big Globe's columns the band's height range too (its per-column work spans that range) */
@@ -268,6 +270,10 @@ public final class EhConfig {
 	public volatile int pregenLoading = 1;
 	/** the LOD threads' share shrinks by the game's own busy world generation threads (CpuBudget.external) */
 	public volatile boolean cpuAdaptive = true;
+	/** the LOD threads' share shrinks while a stalling collector (ZGC) runs short of heap (GcGovernor) */
+	public volatile boolean gcGovernor = true;
+	/** a chunk's noise chunk is let go once its carvers are done (NoiseChunkReleaseMixin, ExactGenerator) */
+	public volatile boolean releaseNoiseChunks = true;
 	/** standing still, exact generation leaves the band's area to the band (the real chunks themselves) */
 	public volatile boolean exactSkipBand = true;
 	/** the band's finished chunks stay ticketed for half a minute (PregenBand.held): their neighbourhood is saved once */
@@ -472,6 +478,12 @@ public final class EhConfig {
 	 * on-screen voxel size as unzoomed, and runs exact generation where the view is aimed
 	 */
 	public volatile boolean zoomDetail = true;
+	/**
+	 * D: unzoomed, the nodes in view whose voxels stand out on screen anyway (mountains, cliffs - the box of their
+	 * heights is tall on screen) are split into finer ones, within a node budget, built after the rings: more detail
+	 * where blocky terrain shows, none spent on flat ground or behind the camera
+	 */
+	public volatile boolean adaptiveDetail = true;
 	/** debug (harness): compare every re-ingested chunk with its stored version (generation determinism checks) */
 	public volatile boolean debugCompareIngest = false;
 	/** debug: colour LOD faces by level */
@@ -545,6 +557,7 @@ public final class EhConfig {
 		bool("lodBand", v -> lodBand = v, () -> lodBand);
 		bool("lodWaves", v -> lodWaves = v, () -> lodWaves);
 		bool("incrementalDraw", v -> incrementalDraw = v, () -> incrementalDraw);
+		bool("drawBlocks", v -> drawBlocks = v, () -> drawBlocks);
 		bool("fastMesh", v -> fastMesh = v, () -> fastMesh);
 		bool("lodBandParams", v -> lodBandParams = v, () -> lodBandParams);
 		bool("lodRealOnly", v -> lodRealOnly = v, () -> lodRealOnly);
@@ -562,6 +575,8 @@ public final class EhConfig {
 		integer("pregenMoving", v -> pregenMoving = clamp(v, 0, 64), () -> pregenMoving);
 		integer("pregenLoading", v -> pregenLoading = clamp(v, 0, 64), () -> pregenLoading);
 		bool("cpuAdaptive", v -> cpuAdaptive = v, () -> cpuAdaptive);
+		bool("gcGovernor", v -> gcGovernor = v, () -> gcGovernor);
+		bool("releaseNoiseChunks", v -> releaseNoiseChunks = v, () -> releaseNoiseChunks);
 		bool("pregenHoldTickets", v -> pregenHoldTickets = v, () -> pregenHoldTickets);
 		bool("exactSkipBand", v -> exactSkipBand = v, () -> exactSkipBand);
 		bool("fastVanillaNoise", v -> dev.extremehorizons.gen.FastNoise.vanillaOn = v, () -> dev.extremehorizons.gen.FastNoise.vanillaOn);
@@ -620,6 +635,7 @@ public final class EhConfig {
 		getters.put("shaderCoverage", () -> Float.toString(shaderCoverage));
 		bool("occlusionCulling", v -> occlusionCulling = v, () -> occlusionCulling);
 		bool("zoomDetail", v -> zoomDetail = v, () -> zoomDetail);
+		bool("adaptiveDetail", v -> adaptiveDetail = v, () -> adaptiveDetail);
 		bool("quadCulling", v -> quadCulling = v, () -> quadCulling);
 		bool("deferDrawSet", v -> deferDrawSet = v, () -> deferDrawSet);
 		bool("deferUploads", v -> deferUploads = v, () -> deferUploads);

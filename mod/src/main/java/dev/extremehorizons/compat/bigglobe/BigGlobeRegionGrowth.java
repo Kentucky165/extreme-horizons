@@ -291,7 +291,7 @@ final class BigGlobeRegionGrowth implements BigGlobeForest.TreeSource {
 		return new Result(rx, rz, minY, spawns.toArray(new BigGlobeExactTrees.Spawn[0]), packed, stateIndex, owner, palette.toArray(new BlockState[0]));
 	}
 
-	private final java.util.concurrent.ConcurrentHashMap<Long, List<BigGlobeTreeGrower.Block>> bushCache = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<List<BigGlobeTreeGrower.Block>> bushCache = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	/** chunk (cx, cz)'s bushes (grown alone: they are small, and placed in the feature step); any thread */
 	List<BigGlobeTreeGrower.Block> bushes(int cx, int cz) {

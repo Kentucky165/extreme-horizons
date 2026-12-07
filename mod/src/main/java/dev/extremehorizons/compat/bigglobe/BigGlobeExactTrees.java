@@ -78,7 +78,7 @@ final class BigGlobeExactTrees {
 	private static final java.util.Set<String> FOLIAGE = java.util.Set.of("bigglobe:overworld/bushes", "bigglobe:overworld/medium_foliage",
 		"bigglobe:overworld/river_sugar_cane", "bigglobe:overworld/flowers", "bigglobe:overworld/small_foliage");
 	/** per chunk: the seed of its shared random right after the trees dispatcher (computeSpawns) */
-	private final java.util.concurrent.ConcurrentHashMap<Long, Long> afterTreesSeed = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Long> afterTreesSeed = new dev.extremehorizons.core.ChunkKeyMap<>();
 	/** harness: time in the foliage pass */
 	static final java.util.concurrent.atomic.LongAdder FOLIAGE_NANOS = new java.util.concurrent.atomic.LongAdder(), FOLIAGE_CHUNKS = new java.util.concurrent.atomic.LongAdder();
 
@@ -184,7 +184,7 @@ final class BigGlobeExactTrees {
 		return false;
 	}
 
-	private final java.util.concurrent.ConcurrentHashMap<Long, List<Spawn>> spawnCache = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<List<Spawn>> spawnCache = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	/** the trees (and bushes) Big Globe plants in chunk (cx, cz), computed once; any thread */
 	List<Spawn> spawns(int cx, int cz) {
@@ -411,7 +411,7 @@ final class BigGlobeExactTrees {
 	}
 
 	/** per chunk: the structures Big Globe's feature-time overriders see there (read only, shared) */
-	private final java.util.concurrent.ConcurrentHashMap<Long, ScriptStructures[]> structureCache = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<ScriptStructures[]> structureCache = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	private ChunkWorld chunkWorld(WorldOrChunk world, int cx, int cz) {
 		return chunkWorld(world, cx, cz, new Permuter(Permuter.permute(gen.columnSeed, new net.minecraft.world.level.ChunkPos(cx, cz))));

@@ -73,8 +73,8 @@ public final class LodCache {
 
 	private final Path dir;
 	private final StoreDictionary dict;
-	private final ConcurrentHashMap<Long, Region> regions = new ConcurrentHashMap<>();
-	private final ConcurrentHashMap<Long, Object> pending = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Region> regions = new dev.extremehorizons.core.ChunkKeyMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Object> pending = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "EH LOD Save");
 		t.setDaemon(true);
@@ -332,10 +332,10 @@ public final class LodCache {
 	}
 
 	private void drainAll() {
-		for (var e : pending.entrySet()) {
-			long key = e.getKey();
-			Object v = e.getValue();
-			if (!pending.remove(key, v)) {
+		for (var it = pending.keys(); it.hasNext();) {
+			long key = it.nextLong();
+			Object v = pending.get(key);
+			if (v == null || !pending.remove(key, v)) {
 				continue; // replaced meanwhile: the newer one comes next
 			}
 			try {

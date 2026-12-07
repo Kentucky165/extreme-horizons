@@ -71,7 +71,7 @@ public final class LodManager {
 	public static final int WAVE_COARSE = 3, WAVE_MID = 2;
 	private static final double WAVE_LAG = 1.0;
 	/** per built node (Big Globe): its lowest and highest ground, world y (the band of its descendants) */
-	private final java.util.concurrent.ConcurrentHashMap<Long, Long> nodeBands = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Long> nodeBands = new dev.extremehorizons.core.ChunkKeyMap<>();
 	/** nodes with finer wanted nodes under them (cover() descends there) */
 	private LongOpenHashSet refinedKeys = new LongOpenHashSet();
 	/** the coarsest level cover() starts from */
@@ -138,6 +138,11 @@ public final class LodManager {
 	// zoom: finer nodes inside a zoomed view (any zoom mod / spyglass), exact generation where the view is aimed
 	private volatile ZoomRefiner.Plan zoomPlan = ZoomRefiner.Plan.NONE;
 	private volatile boolean zoomActive;
+	/**
+	 * D: the refinement runs unzoomed (adaptive detail): built after the rings, the draw set stays incremental (plan
+	 * changes mark their nodes dirty), no exact generation aimed at anything
+	 */
+	private volatile boolean zoomAdaptive;
 	private boolean zoomPlanApplied;
 	private double zoomFactor = 1;
 	private volatile ZoomRefiner.@Nullable Plan zoomPending;
@@ -150,7 +155,7 @@ public final class LodManager {
 	private final ExecutorService ringPool;
 	private final java.util.concurrent.atomic.AtomicBoolean sortBusy = new java.util.concurrent.atomic.AtomicBoolean();
 	/** world y range (lo << 32 | hi) of every built node's faces, for the zoom thread */
-	private final java.util.concurrent.ConcurrentHashMap<Long, Long> nodeRanges = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Long> nodeRanges = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private boolean zoomDirty;
 	/** which node owns each GPU section slot (visibility feedback) */
 	private final LodNode[] slotOwner = new LodNode[LodRenderer.MAX_SLOTS];
@@ -399,7 +404,7 @@ public final class LodManager {
 
 	/** render thread: root (rl, x, z) covered again; its old nodes not drawn any more leave the draw set */
 	private void coverRoot(RootDraw rd, int rl, int x, int z, long nowMs, boolean full) {
-		boolean cellsUsable = !cellsOff && !zoomActive && EhConfig.get().incrementalDraw;
+		boolean cellsUsable = !cellsOff && !(zoomActive && !zoomAdaptive) && EhConfig.get().incrementalDraw;
 		if (cellsUsable && !full && rd.cellInfo) {
 			coverRootCells(rd, rl, x, z, nowMs);
 			return;
@@ -408,6 +413,7 @@ public final class LodManager {
 		segStart.clear();
 		segCell.clear();
 		recomputedCells.clear();
+		recomputedBlocks.clear();
 		recordSegs = cellsUsable;
 		cover(rl, x, z);
 		recordSegs = false;
@@ -460,8 +466,22 @@ public final class LodManager {
 			c.inSet = false;
 		}
 		recomputedCells.clear();
+		for (int i = 0; i < recomputedBlocks.size(); i++) {
+			BlockDraw b = recomputedBlocks.get(i);
+			b.recomputed = false;
+			setSubs(b.oldSubs, false);
+			b.oldSubs.clear();
+			b.oldUpper.clear();
+			setSubs(b.subs, false);
+			b.inSet = false;
+		}
+		recomputedBlocks.clear();
 		for (int i = 0; i < rd.cellsDrawn.size(); i++) {
-			rd.cellsDrawn.get(i).inSet = false;
+			CellDraw c = rd.cellsDrawn.get(i);
+			c.inSet = false;
+			if (c instanceof BlockDraw b) {
+				setSubs(b.subs, false);
+			}
 		}
 		rd.cellsDrawn.clear();
 		rd.upper.clear();
@@ -472,6 +492,9 @@ public final class LodManager {
 				if (seg < segStart.size() && segStart.getInt(seg) == i) {
 					CellDraw c = segCell.get(seg++);
 					c.inSet = true;
+					if (c instanceof BlockDraw b) {
+						setSubs(b.subs, true);
+					}
 					rd.cellsDrawn.add(c);
 					i += c.nodes.size();
 				} else {
@@ -483,39 +506,56 @@ public final class LodManager {
 		segCell.clear();
 	}
 
+	private static void setSubs(ObjectArrayList<CellDraw> subs, boolean inSet) {
+		for (int k = 0; k < subs.size(); k++) {
+			subs.get(k).inSet = inSet;
+		}
+	}
+
 	/**
 	 * A root covered again with its cells: the cells that did not change are copied as they are (nodes, keys, sections),
 	 * only the nodes of changed cells and above the cells are walked. At detail 64 a near root holds ~20k nodes: walking
-	 * them all for every dirty root was 5-7 ms frames while flying
+	 * them all for every dirty root was 5-7 ms frames while flying. P3: the same one level up - the blocks that did not
+	 * change are copied whole, a changed one walks its nodes above its cells
 	 */
 	private void coverRootCells(RootDraw rd, int rl, int x, int z, long nowMs) {
 		int mark = drawNodes.size();
 		segStart.clear();
 		segCell.clear();
 		recomputedCells.clear();
+		recomputedBlocks.clear();
 		recordSegs = true;
 		cover(rl, x, z);
 		recordSegs = false;
 		long stamp = ++drawStamp;
 		int end = drawNodes.size();
-		// A: what is drawn now and was not (nodes above the cells, cells new to the set or recomputed): stamped, flags on
+		// A: what is drawn now and was not (nodes above the cells and blocks, cells and blocks new to the set or
+		// recomputed, and within those their cells new to the set or recomputed): stamped, flags on
 		ObjectArrayList<LodNode> upperNow = new ObjectArrayList<>();
 		int seg = 0, sc = 0;
 		for (int i = mark; i < end;) {
 			if (seg < segStart.size() && segStart.getInt(seg) == i) {
 				CellDraw c = segCell.get(seg++);
 				c.visit = stamp;
-				if (!c.inSet || c.recomputed) {
-					for (int k = 0; k < c.nodes.size(); k++) {
-						LodNode n = c.nodes.get(k);
-						n.drawStamp = stamp;
-						if (!n.inDraw) {
-							n.inDraw = true;
-							n.drawnSinceMs = nowMs;
+				if (c instanceof BlockDraw b) {
+					if (!b.inSet || b.recomputed) {
+						b.settled = true;
+						for (int k = 0; k < b.subs.size(); k++) {
+							CellDraw s = b.subs.get(k);
+							s.visit = stamp;
+							if (!s.inSet || s.recomputed) {
+								stampOn(s.nodes, stamp, nowMs);
+							}
 						}
+						stampOn(b.upper, stamp, nowMs);
 					}
+					blockArrays(b);
+				} else {
+					if (!c.inSet || c.recomputed) {
+						stampOn(c.nodes, stamp, nowMs);
+					}
+					cellArrays(c);
 				}
-				cellArrays(c);
 				sc += c.slotCount;
 				i += c.nodes.size();
 			} else {
@@ -531,22 +571,13 @@ public final class LodManager {
 				}
 			}
 		}
-		// B: what was drawn and is not any more: the old nodes above the cells, recomputed cells' old nodes, cells left out
-		for (int i = 0; i < rd.upper.size(); i++) {
-			LodNode n = rd.upper.get(i);
-			if (n.drawStamp != stamp) {
-				n.inDraw = false;
-			}
-		}
+		// B: what was drawn and is not any more: the old nodes above the cells and blocks, recomputed cells' old nodes,
+		// recomputed blocks' old nodes and cells, cells and blocks left out
+		stampOff(rd.upper, stamp);
 		for (int i = 0; i < recomputedCells.size(); i++) {
 			CellDraw c = recomputedCells.get(i);
 			if (c.inSet) {
-				for (int k = 0; k < c.old.size(); k++) {
-					LodNode n = c.old.get(k);
-					if (n.drawStamp != stamp) {
-						n.inDraw = false;
-					}
-				}
+				stampOff(c.old, stamp);
 			}
 			c.old.clear();
 			c.recomputed = false;
@@ -555,19 +586,33 @@ public final class LodManager {
 			}
 		}
 		recomputedCells.clear();
+		for (int i = 0; i < recomputedBlocks.size(); i++) {
+			BlockDraw b = recomputedBlocks.get(i);
+			if (b.inSet) {
+				stampOff(b.oldUpper, stamp);
+				for (int k = 0; k < b.oldSubs.size(); k++) {
+					CellDraw s = b.oldSubs.get(k);
+					if (s.visit != stamp && s.inSet) {
+						stampOff(s.nodes, stamp);
+						s.inSet = false;
+					}
+				}
+			}
+			b.oldSubs.clear();
+			b.oldUpper.clear();
+			b.recomputed = false;
+			if (b.visit != stamp) {
+				b.inSet = false;
+			}
+		}
+		recomputedBlocks.clear();
 		for (int i = 0; i < rd.cellsDrawn.size(); i++) {
 			CellDraw c = rd.cellsDrawn.get(i);
 			if (c.visit != stamp && c.inSet) {
-				for (int k = 0; k < c.nodes.size(); k++) {
-					LodNode n = c.nodes.get(k);
-					if (n.drawStamp != stamp) {
-						n.inDraw = false;
-					}
-				}
-				c.inSet = false;
+				leaveSet(c, stamp);
 			}
 		}
-		// the root's arrays: whole cells copied, the nodes above them one by one
+		// the root's arrays: whole cells and blocks copied, the nodes above them one by one
 		rd.cellsDrawn.clear();
 		rd.upper.clear();
 		rd.upper.addAll(upperNow);
@@ -591,6 +636,10 @@ public final class LodManager {
 			if (seg < segStart.size() && segStart.getInt(seg) == i) {
 				CellDraw c = segCell.get(seg++);
 				c.inSet = true;
+				if (c instanceof BlockDraw b && b.settled) {
+					b.settled = false;
+					setSubs(b.subs, true);
+				}
 				rd.cellsDrawn.add(c);
 				rd.keys.addElements(rd.keys.size(), c.keys.elements(), 0, c.keys.size());
 				System.arraycopy(c.slotArrays, 0, rd.slotArrays, i - mark, c.nodes.size());
@@ -620,6 +669,10 @@ public final class LodManager {
 			if (n.level <= CELL_LEVEL) {
 				int c = CELL_LEVEL - n.level;
 				cells.remove(Levels.nodeKey(CELL_LEVEL, n.x >> c, n.z >> c)); // its nodes may be evicted now
+			}
+			if (n.level <= BLOCK_LEVEL) {
+				int b = BLOCK_LEVEL - n.level;
+				blocks.remove(Levels.nodeKey(BLOCK_LEVEL, n.x >> b, n.z >> b));
 			}
 		}
 	}
@@ -667,6 +720,10 @@ public final class LodManager {
 				int c = CELL_LEVEL - l;
 				dirtyCells.add(Levels.nodeKey(CELL_LEVEL, Levels.keyX(key) >> c, Levels.keyZ(key) >> c));
 			}
+			if (l <= BLOCK_LEVEL && rootLevel >= BLOCK_LEVEL) {
+				int b = BLOCK_LEVEL - l;
+				dirtyBlocks.add(Levels.nodeKey(BLOCK_LEVEL, Levels.keyX(key) >> b, Levels.keyZ(key) >> b));
+			}
 		}
 	}
 
@@ -677,7 +734,7 @@ public final class LodManager {
 	 */
 	private static final int CELL_LEVEL = 4;
 
-	private static final class CellDraw {
+	private static class CellDraw {
 		ObjectArrayList<LodNode> nodes = new ObjectArrayList<>();
 		boolean result;
 		/** its nodes' keys and sections, in order (a root drawn again copies these, it does not walk the nodes) */
@@ -695,9 +752,123 @@ public final class LodManager {
 		long visit;
 	}
 
+	/**
+	 * P3: a block - the cover of a node at BLOCK_LEVEL kept like a cell, with the cells in it. Flying at detail 64 the
+	 * near roots were dirty in nearly every draw set (nodes of levels 5-8 built as the rings move) and each one walked
+	 * its ~2-3k nodes above the cells again: 4-6 ms. A block is walked again only when something under it changed
+	 */
+	private static final class BlockDraw extends CellDraw {
+		/** the cells in its run, where each starts in it, and its nodes outside them (in run order) */
+		ObjectArrayList<CellDraw> subs = new ObjectArrayList<>();
+		final it.unimi.dsi.fastutil.ints.IntArrayList subPos = new it.unimi.dsi.fastutil.ints.IntArrayList();
+		ObjectArrayList<LodNode> upper = new ObjectArrayList<>();
+		/** the cells and nodes it had before this root pass recomputed it (their flags are settled after the pass) */
+		ObjectArrayList<CellDraw> oldSubs = new ObjectArrayList<>();
+		ObjectArrayList<LodNode> oldUpper = new ObjectArrayList<>();
+		/** its flags were set in this root pass (its cells go in the set with it) */
+		boolean settled;
+	}
+
+	private static final int BLOCK_LEVEL = 7;
+	private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<BlockDraw> blocks = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+	private final LongOpenHashSet dirtyBlocks = new LongOpenHashSet();
+	private final ObjectArrayList<BlockDraw> recomputedBlocks = new ObjectArrayList<>();
+	/** a block's cell runs are recorded here while it is walked (the root's list gets the block as one run) */
+	private final it.unimi.dsi.fastutil.ints.IntArrayList blockSegStart = new it.unimi.dsi.fastutil.ints.IntArrayList();
+	private final ObjectArrayList<CellDraw> blockSegCell = new ObjectArrayList<>();
+	public long blocksReused, blocksCovered;
+
+	private static void stampOn(ObjectArrayList<LodNode> list, long stamp, long nowMs) {
+		for (int k = 0; k < list.size(); k++) {
+			LodNode n = list.get(k);
+			n.drawStamp = stamp;
+			if (!n.inDraw) {
+				n.inDraw = true;
+				n.drawnSinceMs = nowMs;
+			}
+		}
+	}
+
+	private static void stampOff(ObjectArrayList<LodNode> list, long stamp) {
+		for (int k = 0; k < list.size(); k++) {
+			LodNode n = list.get(k);
+			if (n.drawStamp != stamp) {
+				n.inDraw = false;
+			}
+		}
+	}
+
+	/** a cell or block of the last draw set left out of this one: its nodes not drawn now leave the set */
+	private static void leaveSet(CellDraw c, long stamp) {
+		if (c instanceof BlockDraw b) {
+			for (int k = 0; k < b.subs.size(); k++) {
+				CellDraw s = b.subs.get(k);
+				if (s.inSet) {
+					stampOff(s.nodes, stamp);
+					s.inSet = false;
+				}
+			}
+			stampOff(b.upper, stamp);
+		} else {
+			stampOff(c.nodes, stamp);
+		}
+		c.inSet = false;
+	}
+
+	/** a block's keys and sections in node order (its cells' copied whole) */
+	private static void blockArrays(BlockDraw b) {
+		if (b.arrays) {
+			return;
+		}
+		int cnt = b.nodes.size(), sc = 0;
+		for (int k = 0; k < b.subs.size(); k++) {
+			CellDraw c = b.subs.get(k);
+			cellArrays(c);
+			sc += c.slotCount;
+		}
+		for (int k = 0; k < b.upper.size(); k++) {
+			int[] ns = b.upper.get(k).slots;
+			if (ns != null) {
+				sc += ns.length;
+			}
+		}
+		b.keys.clear();
+		if (b.slotArrays.length < cnt) {
+			b.slotArrays = new int[cnt + (cnt >> 2)][];
+		} else {
+			java.util.Arrays.fill(b.slotArrays, cnt, b.slotArrays.length, null);
+		}
+		if (b.slots.length < sc) {
+			b.slots = new int[sc + (sc >> 2)];
+		}
+		int p = 0, seg = 0;
+		for (int i = 0; i < cnt;) {
+			if (seg < b.subs.size() && b.subPos.getInt(seg) == i) {
+				CellDraw c = b.subs.get(seg++);
+				int m = c.nodes.size();
+				b.keys.addElements(b.keys.size(), c.keys.elements(), 0, c.keys.size());
+				System.arraycopy(c.slotArrays, 0, b.slotArrays, i, m);
+				System.arraycopy(c.slots, 0, b.slots, p, c.slotCount);
+				p += c.slotCount;
+				i += m;
+			} else {
+				LodNode n = b.nodes.get(i);
+				b.keys.add(n.key);
+				b.slotArrays[i] = n.slots;
+				if (n.slots != null) {
+					System.arraycopy(n.slots, 0, b.slots, p, n.slots.length);
+					p += n.slots.length;
+				}
+				i++;
+			}
+		}
+		b.slotCount = p;
+		b.arrays = true;
+	}
+
 	/** while a root is covered with cells: the runs of drawNodes that are whole cells (start index, cell) */
-	private final it.unimi.dsi.fastutil.ints.IntArrayList segStart = new it.unimi.dsi.fastutil.ints.IntArrayList();
-	private final ObjectArrayList<CellDraw> segCell = new ObjectArrayList<>();
+	private it.unimi.dsi.fastutil.ints.IntArrayList segStart = new it.unimi.dsi.fastutil.ints.IntArrayList();
+	private ObjectArrayList<CellDraw> segCell = new ObjectArrayList<>();
 	private final ObjectArrayList<CellDraw> recomputedCells = new ObjectArrayList<>();
 	private boolean recordSegs;
 
@@ -1339,7 +1510,7 @@ public final class LodManager {
 	 */
 	private void processSeedTreesFar() {
 		long now = System.currentTimeMillis();
-		if (now - seedTreesCheckMs < 1000 || forestWaiting.isEmpty() || zoomActive && zoomReadyNanos == 0) {
+		if (now - seedTreesCheckMs < 1000 || forestWaiting.isEmpty() || zoomActive && !zoomAdaptive && zoomReadyNanos == 0) {
 			return; // (not while a zoom streams in: its stand-ins first, everywhere)
 		}
 		seedTreesCheckMs = now;
@@ -1584,7 +1755,7 @@ public final class LodManager {
 	}
 
 	private double priority(LodNode n) {
-		if (zoomActive) {
+		if (zoomActive && !zoomAdaptive) {
 			// a zoomed view only shows its own narrow cone: that is all that matters while it lasts
 			ZoomRefiner.Plan p = zoomPlan;
 			boolean w = p.wanted.contains(n.key);
@@ -1592,6 +1763,7 @@ public final class LodManager {
 				return p.priority(n, !w);
 			}
 		}
+		boolean adaptiveOnly = zoomActive && zoomAdaptive && !desired.contains(n.key) && zoomPlan.wanted.contains(n.key);
 		double size = Levels.sectionBlocks(n.level);
 		double cx = (n.x + 0.5) * size - camX, cz = (n.z + 0.5) * size - camZ;
 		double d = Math.sqrt(cx * cx + cz * cz);
@@ -1623,6 +1795,9 @@ public final class LodManager {
 		}
 		if (n.upgradePending && n.ready) {
 			p += 1e5; // its quick first version is shown: the exact one after every node not shown yet
+		}
+		if (adaptiveOnly) {
+			p += 5e4; // D: extra detail after every ring node not shown yet (their coarser node is shown meanwhile)
 		}
 		return p;
 	}
@@ -1974,40 +2149,58 @@ public final class LodManager {
 		Minecraft mc = Minecraft.getInstance();
 		int baseFov = mc.options.fov().get();
 		zoomFactor = ZoomRefiner.zoomFactor(f.projBase, baseFov);
-		boolean active = cfg.zoomDetail && zoomFactor >= (zoomActive ? ZoomRefiner.ACTIVATE * 0.9 : ZoomRefiner.ACTIVATE);
+		boolean realZoom = cfg.zoomDetail && zoomFactor >= (zoomActive && !zoomAdaptive ? ZoomRefiner.ACTIVATE * 0.9 : ZoomRefiner.ACTIVATE);
+		// D: unzoomed, the same refinement with its own slack and budget (adaptive detail)
+		boolean adaptive = !realZoom && cfg.adaptiveDetail;
+		boolean active = realZoom || adaptive;
 		f.view.positiveZ(forward).negate().normalize();
 		long now = System.nanoTime();
+		if (zoomActive && active && zoomAdaptive != adaptive) {
+			// the other mode: the old plan goes (its build order and draw set rules were the other mode's)
+			stopZoom(now);
+		}
 		ZoomRefiner.Plan done = zoomPending;
 		if (done != null) {
 			zoomPending = null;
-			if (zoomActive && active) {
+			if (zoomActive && active && zoomRequestAdaptive == zoomAdaptive) {
 				applyZoomPlan(done, now);
 				zoomPlanApplied = true;
 			}
 		}
 		if (!active) {
 			if (zoomActive) {
-				zoomActive = false;
-				zoomRequested = null;
-				applyZoomPlan(ZoomRefiner.Plan.NONE, now);
-				if (r() != null) {
-					r().visOn = false;
-				}
-				visOnSinceMs = 0;
+				stopZoom(now);
 			}
 			zoomDirty = false;
 			return;
 		}
 		if (!zoomActive) {
 			zoomActive = true;
+			zoomAdaptive = adaptive;
 			zoomPlanApplied = false;
 			zoomRequested = null;
 			zoomChangedNanos = now;
 			zoomReadyNanos = 0;
 			zoomCentreReadyNanos = 0;
 		}
-		boolean need = zoomRequested == null || zoomDirty || now - zoomRequestNanos > 250_000_000L
-			|| ZoomRefiner.viewMoved(zoomRequested, camX, camY, camZ, forward, f.projBase);
+		// P1: the adaptive plan less often - its view is wider (ZoomRefiner.ADAPTIVE_MARGIN), it only needs a new plan once the
+		// view has really turned or moved, and at most every ADAPTIVE_EVERY_NS (each new plan can rebuild parts of the draw set)
+		// (and only once the view has held still a moment: moving or turning, the old plan stays - nothing is built,
+		// uploaded or covered again for the detail while the camera moves; it comes in once it stops)
+		double ddx = camX - steadyX, ddy = camY - steadyY, ddz = camZ - steadyZ;
+		if (ddx * ddx + ddy * ddy + ddz * ddz > 0.25 * 0.25 || forward.dot(steadyFwd) < STEADY_COS) {
+			steadySinceNanos = now;
+			steadyX = camX;
+			steadyY = camY;
+			steadyZ = camZ;
+			steadyFwd.set(forward);
+		}
+		boolean steady = now - steadySinceNanos > ADAPTIVE_STEADY_NS;
+		boolean need = zoomAdaptive
+			? zoomRequested == null || steady && now - zoomRequestNanos > ADAPTIVE_EVERY_NS && (zoomDirty || now - zoomRequestNanos > ADAPTIVE_REFRESH_NS
+				|| ZoomRefiner.viewMovedAdaptive(zoomRequested, camX, camY, camZ, forward))
+			: zoomRequested == null || zoomDirty || now - zoomRequestNanos > 250_000_000L
+				|| ZoomRefiner.viewMoved(zoomRequested, camX, camY, camZ, forward, f.projBase);
 		absorbVisibility();
 		if (!need || !zoomBusy.compareAndSet(false, true)) {
 			return;
@@ -2025,10 +2218,13 @@ public final class LodManager {
 		RenderTargetSize size = screenSize(f);
 		ZoomRefiner.Input in = new ZoomRefiner.Input(desired, nodeRanges, camX, camY, camZ, new org.joml.Matrix4f(f.view),
 			new org.joml.Matrix4f(f.projBase), size.w, size.h, Math.tan(Math.toRadians(baseFov) * 0.5), quality, level.getMinY(),
-			level.getMaxY(), seed, level.getSeaLevel(), (double) cfg.distanceChunks() * 16, hidden);
+			level.getMaxY(), seed, level.getSeaLevel(), (double) cfg.distanceChunks() * 16, hidden,
+			zoomAdaptive ? ZoomRefiner.ADAPTIVE_SLACK : ZoomRefiner.SLACK, zoomAdaptive ? ZoomRefiner.ADAPTIVE_NODES : ZoomRefiner.MAX_NODES,
+			zoomAdaptive ? ZoomRefiner.ADAPTIVE_MARGIN : ZoomRefiner.MARGIN, zoomAdaptive && zoomPlanApplied ? zoomPlan.split : new LongOpenHashSet());
 		zoomRequested = new ZoomRefiner.Plan(ZoomRefiner.Plan.NONE.split, ZoomRefiner.Plan.NONE.wanted, ZoomRefiner.Plan.NONE.centre,
 			camX, camY, camZ, new org.joml.Vector3f(forward), 1.0 / Math.abs(f.projBase.m00()), 1.0 / Math.abs(f.projBase.m11()), false, now, 0, 0, 0, -1);
 		zoomRequestNanos = now;
+		zoomRequestAdaptive = zoomAdaptive;
 		zoomDirty = false;
 		zoomPool.execute(() -> {
 			try {
@@ -2043,10 +2239,47 @@ public final class LodManager {
 		});
 	}
 
+	/** P1: the adaptive plan at most this often, and every ADAPTIVE_REFRESH_NS anyway (nodes built since know their heights) */
+	private static final long ADAPTIVE_EVERY_NS = 700_000_000L, ADAPTIVE_REFRESH_NS = 3_000_000_000L, ADAPTIVE_STEADY_NS = 400_000_000L;
+	/** P1: the view counts as held still once it stayed within a quarter block and STEADY_COS (~0.6 degrees) */
+	private static final double STEADY_COS = Math.cos(Math.toRadians(0.6));
+	private double steadyX, steadyY, steadyZ;
+	private final org.joml.Vector3f steadyFwd = new org.joml.Vector3f();
+	private long steadySinceNanos;
+
+	/** the mode a requested plan was made for (D: a plan of the other mode is not applied) */
+	private volatile boolean zoomRequestAdaptive;
+
+	/** render thread: refinement off (or the other mode next): its plan dropped, its nodes let go */
+	private void stopZoom(long now) {
+		applyZoomPlan(ZoomRefiner.Plan.NONE, now);
+		zoomActive = false;
+		zoomAdaptive = false;
+		zoomRequested = null;
+		zoomPlanApplied = false;
+		if (r() != null) {
+			r().visOn = false;
+		}
+		visOnSinceMs = 0;
+	}
+
 	/** render thread: swap in a zoom plan (diff against the current one) */
 	private void applyZoomPlan(ZoomRefiner.Plan p, long now) {
 		ZoomRefiner.Plan old = zoomPlan;
 		zoomPlan = p;
+		if (zoomAdaptive) {
+			// D: the draw set stays incremental - every node whose split changed is covered again (with its root and cell)
+			for (long key : p.split) {
+				if (!old.split.contains(key)) {
+					markDrawDirty(key);
+				}
+			}
+			for (long key : old.split) {
+				if (!p.split.contains(key)) {
+					markDrawDirty(key);
+				}
+			}
+		}
 		focusX = p.aimX;
 		focusZ = p.aimZ;
 		focusDist = p.aimDist;
@@ -2195,9 +2428,9 @@ public final class LodManager {
 			builtNodes.get(), dev.extremehorizons.compat.bigglobe.BigGlobeCompat.LOADED ? dev.extremehorizons.compat.bigglobe.BigGlobeCompat.forestQueue() : "");
 	}
 
-	/** harness: a zoom is on and its first plan is in */
+	/** harness: a zoom is on and its first plan is in (D: a real zoom, not the unzoomed adaptive detail) */
 	public boolean zoomOn() {
-		return zoomActive && zoomPlanApplied;
+		return zoomActive && !zoomAdaptive && zoomPlanApplied;
 	}
 
 	/** every node the current zoom wants is on the GPU (false until the zoom's first plan is in) */
@@ -2982,7 +3215,7 @@ public final class LodManager {
 		DoubleArrayList prio = new DoubleArrayList();
 		boolean bandCovers = cfg.exactSkipBand && cfg.pregen && pregenAllowed() && !moving && speed < 4 && !bigGlobe;
 		// while a zoom is still streaming in, the CPU goes to it (and to exact tiles where it is aimed, below)
-		int tzFirst = zoomActive && !zoomReady() ? t1z + 1 : t0z;
+		int tzFirst = zoomActive && !zoomAdaptive && !zoomReady() ? t1z + 1 : t0z;
 		for (int tz = tzFirst; tz <= t1z; tz++) {
 			for (int tx = t0x; tx <= t1x; tx++) {
 				long key = ChunkPos.pack(tx, tz);
@@ -3020,7 +3253,7 @@ public final class LodManager {
 		// zoomed in: the world's own generator where the view is aimed, nearest to the aim point first, before anything
 		// else (zooming at a far mountain shows its real trees and surface after a few seconds)
 		double fd = focusDist;
-		if (zoomActive && fd > 0) {
+		if (zoomActive && !zoomAdaptive && fd > 0) {
 			double fx = focusX, fz = focusZ;
 			double radius = Math.max(48, Math.min(384, fd * zoomPlan.tanX * 1.1));
 			int f0x = Math.floorDiv((int) Math.floor((fx - radius) / 16), T), f1x = Math.floorDiv((int) Math.floor((fx + radius) / 16), T);
@@ -3662,7 +3895,7 @@ public final class LodManager {
 	private void exactCheck(RealChunk gen, RealChunk real) {
 		int height = 0, material = 0, ground = 0, trees = 0, cutHigh = 0, cutLow = 0;
 		for (int c = 0; c < 256; c++) {
-			int[] g = gen.columns[c], r = real.columns[c];
+			int[] g = gen.column(c), r = real.column(c);
 			if (gen.cut[c] > real.cut[c] + 8) {
 				cutHigh++;
 			} else if (gen.cut[c] < real.cut[c] - 8) {
@@ -3699,20 +3932,20 @@ public final class LodManager {
 			for (int z = 0; z < 16; z++) {
 				for (int x = 0; x < 16; x++) {
 					int c = RealChunk.index(x, z);
-					sb.append(String.format(Locale.ROOT, "%3d:%-4d/%3d:%-4d  ", topSolid(gen.columns[c]), topMaterial(gen.columns[c]),
-						topSolid(real.columns[c]), topMaterial(real.columns[c])));
+					sb.append(String.format(Locale.ROOT, "%3d:%-4d/%3d:%-4d  ", topSolid(gen.column(c)), topMaterial(gen.column(c)),
+						topSolid(real.column(c)), topMaterial(real.column(c))));
 				}
 				sb.append('\n');
 			}
 			for (int z = 0; z < 16; z++) {
 				for (int x = 0; x < 16; x++) {
 					int c = RealChunk.index(x, z);
-					sb.append(String.format(Locale.ROOT, "%3d/%-3d ", groundY(gen.columns[c]), groundY(real.columns[c])));
+					sb.append(String.format(Locale.ROOT, "%3d/%-3d ", groundY(gen.column(c)), groundY(real.column(c))));
 				}
 				sb.append('\n');
 			}
-			sb.append("generated runs of column 0: ").append(java.util.Arrays.toString(gen.columns[0])).append('\n');
-			sb.append("real runs of column 0:      ").append(java.util.Arrays.toString(real.columns[0])).append('\n');
+			sb.append("generated runs of column 0: ").append(java.util.Arrays.toString(gen.column(0))).append('\n');
+			sb.append("real runs of column 0:      ").append(java.util.Arrays.toString(real.column(0))).append('\n');
 			dev.extremehorizons.harness.Harness.dump("exact-check.txt", sb.toString());
 		}
 	}
@@ -3897,15 +4130,18 @@ public final class LodManager {
 		EhConfig cfg = EhConfig.get();
 		// the whole tree again: asked for, zoomed (its plan reaches across roots), no waves (refined() follows the rings'
 		// origins: any move changes every root), or the roots changed level
-		boolean full = coverAll || zoomActive || zoomWasActive || !cfg.lodWaves || !cfg.incrementalDraw || rl != rootDrawLevel;
+		boolean realZoom = zoomActive && !zoomAdaptive;
+		boolean full = coverAll || realZoom || zoomWasActive || !cfg.lodWaves || !cfg.incrementalDraw || rl != rootDrawLevel;
 		if (full) {
 			cells.clear();
 			dirtyCells.clear();
+			blocks.clear();
+			dirtyBlocks.clear();
 		}
-		String why = !full ? null : coverAll ? "asked" : zoomActive || zoomWasActive ? "zoom" : rl != rootDrawLevel ? "root level" : "config";
+		String why = !full ? null : coverAll ? "asked" : realZoom || zoomWasActive ? "zoom" : rl != rootDrawLevel ? "root level" : "config";
 		int dirtyCount = dirtyRoots.size();
 		coverAll = false;
-		zoomWasActive = zoomActive;
+		zoomWasActive = realZoom;
 		rootDrawLevel = rl;
 		long coverMs = System.currentTimeMillis();
 		if (full || rx0 != rootX0 || rz0 != rootZ0 || rx1 != rootX1 || rz1 != rootZ1) {
@@ -4130,6 +4366,14 @@ public final class LodManager {
 						cells.remove(ck);
 					}
 				}
+				if (n.level <= BLOCK_LEVEL) {
+					int bs = BLOCK_LEVEL - n.level;
+					long bk = Levels.nodeKey(BLOCK_LEVEL, n.x >> bs, n.z >> bs);
+					BlockDraw bd = blocks.get(bk);
+					if (bd != null && !bd.inSet) {
+						blocks.remove(bk);
+					}
+				}
 				n.evictListed = false;
 				continue;
 			}
@@ -4184,7 +4428,8 @@ public final class LodManager {
 				r.setSectionFade(s, v);
 			}
 		}
-		if (mode != 0 && !fading.contains(n)) {
+		if (mode != 0 && !n.inFading) {
+			n.inFading = true;
 			fading.add(n);
 		}
 	}
@@ -4195,36 +4440,43 @@ public final class LodManager {
 			return;
 		}
 		long now = System.currentTimeMillis();
-		for (int i = fading.size() - 1; i >= 0; i--) {
+		// (one pass keeping the ones still fading: remove(i) moved the rest of a list of thousands each time)
+		int w = 0;
+		for (int i = 0; i < fading.size(); i++) {
 			LodNode n = fading.get(i);
-			if (now - n.fadeStartMs >= FADE_MS) {
-				if (n.fadeMode == FADE_OUT) {
-					drawDirty = true;
-					markDrawDirty(n.key);
-					if (deferringDraw && drawSetOnce) {
-						// stays in the draw list, fully faded out, until the deferred draw set leaves it out
-						fadeOutsDone.add(n);
-						fading.remove(i);
-						continue;
-					}
-					n.inDraw = false; // off screen now: no new fade-out for it next draw set
+			if (now - n.fadeStartMs < FADE_MS) {
+				fading.set(w++, n);
+				continue;
+			}
+			n.inFading = false;
+			if (n.fadeMode == FADE_OUT) {
+				drawDirty = true;
+				markDrawDirty(n.key);
+				if (deferringDraw && drawSetOnce) {
+					// stays in the draw list, fully faded out, until the deferred draw set leaves it out
+					fadeOutsDone.add(n);
+					continue;
 				}
-				n.fadeMode = 0;
-				if (n.slots != null) {
-					for (int s : n.slots) {
-						r.setSectionFade(s, 0);
-					}
+				n.inDraw = false; // off screen now: no new fade-out for it next draw set
+			}
+			n.fadeMode = 0;
+			if (n.slots != null) {
+				for (int s : n.slots) {
+					r.setSectionFade(s, 0);
 				}
-				fading.remove(i);
 			}
 		}
+		fading.subList(w, fading.size()).clear();
 	}
 
 	private LodRenderer drawRenderer;
 
 	private boolean cover(int l, int x, int z) {
-		if (l != CELL_LEVEL || cellsOff || zoomActive || !EhConfig.get().incrementalDraw) {
+		if (l != CELL_LEVEL && l != BLOCK_LEVEL || cellsOff || zoomActive && !zoomAdaptive || !EhConfig.get().incrementalDraw) {
 			return coverNode(l, x, z);
+		}
+		if (l == BLOCK_LEVEL) {
+			return EhConfig.get().drawBlocks ? coverBlock(x, z) : coverNode(l, x, z);
 		}
 		long key = Levels.nodeKey(l, x, z);
 		CellDraw c = cells.get(key);
@@ -4262,6 +4514,79 @@ public final class LodManager {
 		if (recordSegs) {
 			segStart.add(mark);
 			segCell.add(c);
+		}
+		return r;
+	}
+
+	/** P3: a block's cover - kept whole while nothing under it changed, else walked with its cells kept */
+	private boolean coverBlock(int x, int z) {
+		long key = Levels.nodeKey(BLOCK_LEVEL, x, z);
+		BlockDraw b = blocks.get(key);
+		if (b != null && !dirtyBlocks.contains(key)) {
+			if (recordSegs) {
+				segStart.add(drawNodes.size());
+				segCell.add(b);
+			}
+			drawNodes.addAll(b.nodes);
+			blocksReused++;
+			return b.result;
+		}
+		if (b == null) {
+			b = new BlockDraw();
+			blocks.put(key, b);
+		}
+		int mark = drawNodes.size();
+		// its cells' runs go on a list of its own (the root's list gets the block as one run)
+		it.unimi.dsi.fastutil.ints.IntArrayList outerStart = segStart;
+		ObjectArrayList<CellDraw> outerCell = segCell;
+		boolean nested = outerStart == blockSegStart; // (a block inside a block: never, levels differ)
+		it.unimi.dsi.fastutil.ints.IntArrayList inStart = nested ? new it.unimi.dsi.fastutil.ints.IntArrayList() : blockSegStart;
+		ObjectArrayList<CellDraw> inCell = nested ? new ObjectArrayList<>() : blockSegCell;
+		inStart.clear();
+		inCell.clear();
+		segStart = inStart;
+		segCell = inCell;
+		boolean r = coverNode(BLOCK_LEVEL, x, z);
+		segStart = outerStart;
+		segCell = outerCell;
+		if (recordSegs && !b.recomputed) {
+			// the cells and nodes it had: their drawn flags are settled once the root is done
+			ObjectArrayList<CellDraw> ts = b.oldSubs;
+			b.oldSubs = b.subs;
+			b.subs = ts;
+			ObjectArrayList<LodNode> tu = b.oldUpper;
+			b.oldUpper = b.upper;
+			b.upper = tu;
+			b.recomputed = true;
+			recomputedBlocks.add(b);
+		}
+		b.subs.clear();
+		b.subPos.clear();
+		b.upper.clear();
+		b.nodes.clear();
+		int end = drawNodes.size(), seg = 0;
+		for (int i = mark; i < end;) {
+			if (seg < inStart.size() && inStart.getInt(seg) == i) {
+				CellDraw c = inCell.get(seg++);
+				b.subs.add(c);
+				b.subPos.add(i - mark);
+				i += c.nodes.size();
+			} else {
+				b.upper.add(drawNodes.get(i++));
+			}
+		}
+		for (int i = mark; i < end; i++) {
+			b.nodes.add(drawNodes.get(i));
+		}
+		inStart.clear();
+		inCell.clear();
+		b.arrays = false;
+		b.result = r;
+		dirtyBlocks.remove(key);
+		blocksCovered++;
+		if (recordSegs) {
+			segStart.add(mark);
+			segCell.add(b);
 		}
 		return r;
 	}
@@ -4475,7 +4800,7 @@ public final class LodManager {
 			lastDrawNodes, lastDrawSections, r == null ? 0 : r.arena().used(), r == null ? 0 : r.arena().used() * 8 / 1048576.0,
 			uploadedQuads, seed == null && source == null ? " (no seed generation)" : "")
 			+ String.format(Locale.ROOT, " | band %d (%d full again) | budget %s | draw roots %d covered %d kept, checked %d (%d differ), slot arrays checked %d (%d differ), ms total/worst: cover %.0f/%.1f slots %.0f/%.1f retired %.0f/%.1f evict %.0f/%.1f",
-				bandBuilds.get(), bandRetries.get(), dev.extremehorizons.core.CpuBudget.stats() + " cells " + cellsCovered + " covered " + cellsReused + " reused", rootsCovered,
+				bandBuilds.get(), bandRetries.get(), dev.extremehorizons.core.CpuBudget.stats() + " cells " + cellsCovered + " covered " + cellsReused + " reused, blocks " + blocksCovered + " covered " + blocksReused + " reused", rootsCovered,
 				rootsKept, drawChecks, drawCheckDiffs, slotArrayChecks, slotArrayDiffs,
 				drawPartNs[0] / 1e6, drawPartMax[0] / 1e6, drawPartNs[1] / 1e6, drawPartMax[1] / 1e6, drawPartNs[2] / 1e6, drawPartMax[2] / 1e6,
 				drawPartNs[3] / 1e6, drawPartMax[3] / 1e6) + rebuildStats()

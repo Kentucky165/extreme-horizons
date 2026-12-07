@@ -246,7 +246,7 @@ final class ColumnCheck {
 	/** which blocks of a stored column are rock (opaque), by y - minY; returns the lowest one's index or -1 */
 	private static int rock(dev.extremehorizons.ingest.RealChunk c, int col, boolean[] out, int minY, dev.extremehorizons.data.MaterialRegistry reg) {
 		java.util.Arrays.fill(out, false);
-		int[] runs = c.columns[col];
+		int[] runs = c.column(col);
 		int n = runs.length / 2;
 		for (int k = 0; k < n; k++) {
 			int mat = runs[k * 2] & dev.extremehorizons.data.Voxel.MATERIAL_MASK;
@@ -715,7 +715,7 @@ final class ColumnCheck {
 			}
 			int n = 0;
 			for (int i = 0; i < 256; i++) {
-				n += java.util.Arrays.equals(c.columns[i], o.columns[i]) && c.cut[i] == o.cut[i] ? 0 : 1;
+				n += java.util.Arrays.equals(c.column(i), o.column(i)) && c.cut[i] == o.cut[i] ? 0 : 1;
 			}
 			if (n > 0 || c.full != o.full) {
 				chunks++;

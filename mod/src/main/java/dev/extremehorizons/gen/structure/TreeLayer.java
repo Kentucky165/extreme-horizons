@@ -119,7 +119,7 @@ public final class TreeLayer {
 	private final int[] index;
 	private final PlacedFeature[] features;
 	private final String[] names;
-	private final ConcurrentHashMap<Long, Entry> entries = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Entry> entries = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private final AtomicLong bytes = new AtomicLong();
 	private final long bytesMax = Math.max(64L << 20, Runtime.getRuntime().maxMemory() / 16);
 	private final Set<String> reported = ConcurrentHashMap.newKeySet();
@@ -169,7 +169,7 @@ public final class TreeLayer {
 	public static volatile boolean keepContext;
 	private final LongAdder plantsKept = new LongAdder();
 	public static volatile boolean recordOrder;
-	private static final ConcurrentHashMap<Long, Long> REAL_ORDER = new ConcurrentHashMap<>();
+	private static final dev.extremehorizons.core.ChunkKeyMap<Long> REAL_ORDER = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private static final AtomicLong REAL_SEQ = new AtomicLong();
 
 	public static void recordDecorated(int cx, int cz) {
@@ -776,9 +776,9 @@ public final class TreeLayer {
 	private void evict0() {
 		long now = System.nanoTime();
 		for (long age = 30_000_000_000L; age >= 0 && bytes.get() > bytesMax * 3 / 4; age = age == 0 ? -1 : age / 4) {
-			var it = entries.entrySet().iterator();
+			var it = entries.values().iterator();
 			while (it.hasNext()) {
-				Entry en = it.next().getValue();
+				Entry en = it.next();
 				Trees t = en.trees;
 				if (t != null && now - en.lastUsed >= age) {
 					synchronized (en) {
@@ -1267,7 +1267,11 @@ public final class TreeLayer {
 						if (k >= t.plantStart && (py == 0 || Voxel.material(data[idx - plane]) == 0)) {
 							continue; // a plant only where the LOD's ground (or the plant's lower half) holds it
 						}
-						data[idx] = mats.voxel(id, biome[c], 0);
+						// D: a plant (vine, cocoa, fern, flower) is drawn with its own light - the light of the air it
+						// takes the place of (plants only ever go into air here). With 0 every vine of a jungle tree and
+						// every flower of a meadow was drawn black, and so were the leaf / grass faces behind them
+						data[idx] = cls == MaterialRegistry.CLASS_PLANT ? (mats.voxel(id, biome[c], 0) & Voxel.SURFACE_MASK) | (data[idx] & Voxel.LIGHT_MASK)
+							: mats.voxel(id, biome[c], 0);
 						lo = Math.min(lo, py);
 						hi = Math.max(hi, py);
 					} else {

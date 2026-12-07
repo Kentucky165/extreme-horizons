@@ -201,6 +201,10 @@ public final class PregenBand {
 		if (lodLoading) {
 			cap = Math.min(cap, cfg.pregenLoading);
 		}
+		// the heap running short under a stalling collector: the band's chunks wait (GcGovernor)
+		if (dev.extremehorizons.core.GcGovernor.pregenHeld()) {
+			cap = 0;
+		}
 		lastCap = cap;
 		int want = cap - inFlight.size();
 		if (want <= 0) {

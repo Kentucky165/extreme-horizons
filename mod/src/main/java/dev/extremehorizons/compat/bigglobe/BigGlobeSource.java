@@ -365,7 +365,7 @@ final class BigGlobeSource implements NodeSource {
 
 	/** harness: raw chunks made (each one again after it fell out of the cache) */
 	/** harness: every raw chunk key made once, and how many were made again */
-	static final java.util.Set<Long> RAW_EVER = java.util.concurrent.ConcurrentHashMap.newKeySet();
+	static final dev.extremehorizons.core.ChunkKeySet RAW_EVER = new dev.extremehorizons.core.ChunkKeySet();
 	static final java.util.concurrent.atomic.LongAdder RAW_REMADE = new java.util.concurrent.atomic.LongAdder(), RAW_EXPANDED = new java.util.concurrent.atomic.LongAdder();
 	static final java.util.concurrent.atomic.LongAdder RAW_CHUNKS_MADE = new java.util.concurrent.atomic.LongAdder(), RAW_INTS_MADE = new java.util.concurrent.atomic.LongAdder(),
 		RAW_ASKED = new java.util.concurrent.atomic.LongAdder();
@@ -1388,8 +1388,8 @@ final class BigGlobeSource implements NodeSource {
 	 * Globe's one structure thread: only up to level 2 (a pillar, ~10-20 blocks across, is a voxel or two from level 3 on)
 	 */
 	private static final int ROOF_STRUCTURES_MAX_LEVEL = 2;
-	private final java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<Found[]>> regionsAll = new java.util.concurrent.ConcurrentHashMap<>(),
-		regionsLakes = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<java.util.concurrent.CompletableFuture<Found[]>> regionsAll = new dev.extremehorizons.core.ChunkKeyMap<>(),
+		regionsLakes = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private volatile builderb0y.bigglobe.util.Streamable<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> overriding, lakes;
 
 	private @Nullable NodeStructures structures(int lod, int x0, int z0, int x1, int z1) {
@@ -1487,7 +1487,7 @@ final class BigGlobeSource implements NodeSource {
 	 * runs every structure lookup on its one structure thread (the server's chunk generation too): LOD workers that
 	 * waited for it sat idle by the dozen (0.8 s of every node in a test world) and slowed the real chunks down.
 	 */
-	private java.util.concurrent.CompletableFuture<Found[]> regionFuture(java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.CompletableFuture<Found[]>> cache,
+	private java.util.concurrent.CompletableFuture<Found[]> regionFuture(dev.extremehorizons.core.ChunkKeyMap<java.util.concurrent.CompletableFuture<Found[]>> cache,
 		int rx, int rz, boolean all, builderb0y.bigglobe.overriders.Overrider.ColumnValueOverridersWithRadiusCache raw) {
 		long key = BigGlobeRegionGrowth.key(rx, rz);
 		var f = cache.get(key);
@@ -1744,9 +1744,9 @@ final class BigGlobeSource implements NodeSource {
 	}
 
 	/** per chunk: Big Globe's foliage blocks there (x & 15 | (z & 15) << 4 | (y - minY) << 8, material id) */
-	private final java.util.concurrent.ConcurrentHashMap<Long, int[]> foliageCache = new java.util.concurrent.ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<int[]> foliageCache = new dev.extremehorizons.core.ChunkKeyMap<>();
 	/** chunks whose foliage is being computed (ForestPool) */
-	private final java.util.Set<Long> foliageQueued = java.util.concurrent.ConcurrentHashMap.newKeySet();
+	private final dev.extremehorizons.core.ChunkKeySet foliageQueued = new dev.extremehorizons.core.ChunkKeySet();
 	private volatile boolean foliageFailed;
 
 	/** forest thread: one chunk's foliage into the cache */

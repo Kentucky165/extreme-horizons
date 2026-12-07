@@ -32,14 +32,14 @@ public final class RealStore {
 	 * chunks, and with 3072 kept the coarse nodes over them (256-1024 chunks each) read the same chunks from the file
 	 * over and over, one worker at a time per region file: two workers' worth of waiting while an area loaded
 	 */
-	private static final int MEMORY_CHUNKS = Runtime.getRuntime().maxMemory() >= (6L << 30) ? 8192 : Runtime.getRuntime().maxMemory() >= (3L << 30) ? 5120 : 3072;
+	private static final int MEMORY_CHUNKS = Integer.getInteger("eh.realMemoryChunks", Runtime.getRuntime().maxMemory() >= (6L << 30) ? 8192 : Runtime.getRuntime().maxMemory() >= (3L << 30) ? 5120 : 3072);
 	private static final int HEADER = 1024 * 8;
 	private static final String REAL_FILE = "real-chunks-2.bin";
 
 	private final Path dir;
-	private final ConcurrentHashMap<Long, RealChunk> memory = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<RealChunk> memory = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private final ConcurrentLinkedQueue<Long> order = new ConcurrentLinkedQueue<>();
-	private final ConcurrentHashMap<Long, Region> regions = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Region> regions = new dev.extremehorizons.core.ChunkKeyMap<>();
 	private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "EH Store IO");
 		t.setDaemon(true);
@@ -47,13 +47,13 @@ public final class RealStore {
 	});
 	private final AtomicInteger stored = new AtomicInteger();
 	/** every chunk with real data, in memory or on disk (filled from the region headers at startup) */
-	private final java.util.Set<Long> known = ConcurrentHashMap.newKeySet();
+	private final dev.extremehorizons.core.ChunkKeySet known = new dev.extremehorizons.core.ChunkKeySet();
 	/**
 	 * chunks whose data came from the world itself (not from exact generation): kept in real-chunks-2.bin. The old
 	 * real-chunks.bin is not read: its chunks were stored without caves (version 1), so the pregen band and chunk loads
 	 * take them again (the old data is shown until then).
 	 */
-	private final java.util.Set<Long> real = ConcurrentHashMap.newKeySet();
+	private final dev.extremehorizons.core.ChunkKeySet real = new dev.extremehorizons.core.ChunkKeySet();
 	private volatile boolean closed;
 
 	private final StoreDictionary dict;
@@ -136,19 +136,19 @@ public final class RealStore {
 		if (Files.exists(m)) {
 			return;
 		}
-		int n = 0;
-		for (var e : regions.entrySet()) {
-			long k = e.getKey();
+		int[] forgotten = {0};
+		regions.forEach((k, region) -> {
 			int rx = (int) k, rz = (int) (k >> 32);
 			if (ChunkPos.pack(rx, rz) != k) {
-				continue;
+				return;
 			}
 			try {
-				n += e.getValue().forget(i -> keepReal && real.contains(ChunkPos.pack((rx << 5) + (i & 31), (rz << 5) + (i >> 5))));
+				forgotten[0] += region.forget(i -> keepReal && real.contains(ChunkPos.pack((rx << 5) + (i & 31), (rz << 5) + (i >> 5))));
 			} catch (IOException ex) {
 				ExtremeHorizons.LOG.warn("cannot rewrite a region of {}", dir, ex);
 			}
-		}
+		});
+		int n = forgotten[0];
 		if (keepReal) {
 			known.retainAll(real);
 		} else {
@@ -194,11 +194,10 @@ public final class RealStore {
 	}
 
 	/** how often a chunk was stored this session (0: as it came from disk) */
-	private final ConcurrentHashMap<Long, Integer> versions = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Integer> versions = new dev.extremehorizons.core.ChunkKeyMap<>();
 	/** RealOverlay's voxel columns per chunk for levels 3 and 4 (they outlive the chunk's stay in memory) */
 	@SuppressWarnings("unchecked")
-	private final ConcurrentHashMap<Long, RealOverlay.Coarse>[] coarse = new ConcurrentHashMap[] {new ConcurrentHashMap<>(), new ConcurrentHashMap<>(),
-		new ConcurrentHashMap<>()};
+	private final dev.extremehorizons.core.ChunkKeyMap<RealOverlay.Coarse>[] coarse = new dev.extremehorizons.core.ChunkKeyMap[] {new dev.extremehorizons.core.ChunkKeyMap<>(), new dev.extremehorizons.core.ChunkKeyMap<>(), new dev.extremehorizons.core.ChunkKeyMap<>()};
 	/** entries per level 2 (not used) / 3 / 4 (some 1.5 KB and 0.3 KB each): about 50 + 40 MB at most with a big heap */
 	private static final int[] COARSE_MAX = Runtime.getRuntime().maxMemory() >= (6L << 30) ? new int[] {6144, 32768, 131072} : new int[] {2048, 12288, 49152};
 
@@ -215,7 +214,7 @@ public final class RealStore {
 	}
 
 	/** chunks being stored this moment (the old one may still be what get() returns): nothing of them is kept or taken */
-	private final ConcurrentHashMap<Long, Integer> putting = new ConcurrentHashMap<>();
+	private final dev.extremehorizons.core.ChunkKeyMap<Integer> putting = new dev.extremehorizons.core.ChunkKeyMap<>();
 
 	/**
 	 * the chunk's version, or -1 while it is being stored. A column kept under version n was made by someone who read n
@@ -234,12 +233,12 @@ public final class RealStore {
 	}
 
 	void coarse(int level, long key, RealOverlay.Coarse c) {
-		ConcurrentHashMap<Long, RealOverlay.Coarse> m = coarse[level - 2];
+		dev.extremehorizons.core.ChunkKeyMap<RealOverlay.Coarse> m = coarse[level - 2];
 		if (m.size() >= COARSE_MAX[level - 2]) {
 			// room for more: an eighth goes (whichever the map hands out first - they are made again when asked for)
 			int drop = COARSE_MAX[level - 2] / 8;
-			for (var it = m.keySet().iterator(); drop > 0 && it.hasNext(); drop--) {
-				it.next();
+			for (var it = m.keys(); drop > 0 && it.hasNext(); drop--) {
+				it.nextLong();
 				it.remove();
 			}
 		}
@@ -361,9 +360,9 @@ public final class RealStore {
 	public void close() {
 		closed = true;
 		try (var out = new java.io.DataOutputStream(new java.io.BufferedOutputStream(Files.newOutputStream(dir.resolve(REAL_FILE))))) {
-			Long[] ks = real.toArray(new Long[0]);
+			long[] ks = real.toArray();
 			out.writeInt(ks.length);
-			for (Long k : ks) {
+			for (long k : ks) {
 				out.writeLong(k);
 			}
 		} catch (IOException e) {

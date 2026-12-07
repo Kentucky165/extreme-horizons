@@ -136,6 +136,10 @@ public final class ShaderPackFixes {
 					all.addAll(load("/assets/extremehorizons/packfix/bliss-newer.fix"));
 					// R143: Solas' straight line where the real chunks end (low sun)
 					all.addAll(load("/assets/extremehorizons/packfix/solas.fix"));
+					// S4: Bloop blends its real terrain into the LOD colour at the render distance (black bands)
+					all.addAll(load("/assets/extremehorizons/packfix/bloop.fix"));
+					// Mellow starts its LOD water 6 blocks before its real water ends: both drawn there, a ring on the sea
+					all.addAll(load("/assets/extremehorizons/packfix/mellow.fix"));
 					fixes = all;
 				}
 				f = fixes;

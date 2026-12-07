@@ -131,8 +131,8 @@ public final class RealOverlay {
 		if (marker > 0) {
 			RealChunk c = store.get(cx, cz);
 			for (int k = 0; c != null && k < 256 && !pending; k++) {
-				int[] col = c.columns[k];
-				for (int r = 0; col != null && r < col.length; r += 2) {
+				int[] col = c.runs();
+				for (int r = c.from(k), e = c.to(k); r < e; r += 2) {
 					if ((col[r] & Voxel.MATERIAL_MASK) == marker) {
 						pending = true;
 						break;
@@ -384,9 +384,10 @@ public final class RealOverlay {
 								break;
 							}
 							int ci = RealChunk.index(wx & 15, wz & 15);
-							int[] col = pc.columns[ci];
-							if (col.length > 1 && col[1] > maxTop) {
-								maxTop = col[1];
+							int[] col = pc.runs();
+							int cb = pc.from(ci);
+							if (pc.to(ci) - cb > 1 && col[cb + 1] > maxTop) {
+								maxTop = col[cb + 1];
 							}
 							if (pc.cut[ci] > maxTop) {
 								maxTop = pc.cut[ci];
@@ -442,15 +443,16 @@ public final class RealOverlay {
 							break;
 						}
 						int ci = RealChunk.index(wx & 15, wz & 15);
-						int[] col = c.columns[ci];
+						int[] col = c.runs();
+						int cb = c.from(ci);
 						int cut = c.cut[ci];
-						int n = col.length / 2;
+						int n = (c.to(ci) - cb) / 2;
 						if (!debugSeaSurfaceCut && n > 0 && cut >= minY) {
 							// chunks stored before R113 have their cave line 16 blocks under the water's surface (ChunkIngestor)
 							if (!c.full) {
 								// nothing kept below the line: a column that ends in water has no sea floor - the predicted
 								// column stays (its floor, its kelp) instead of flat rock at the line
-								int lowest = col[(n - 1) * 2] & Voxel.MATERIAL_MASK;
+								int lowest = col[cb + (n - 1) * 2] & Voxel.MATERIAL_MASK;
 								if (lowest != 0 && lowest < cls.length && cls[lowest] == MaterialRegistry.CLASS_WATER) {
 									ok = false;
 									break;
@@ -458,24 +460,24 @@ public final class RealOverlay {
 							} else {
 								// a whole chunk: the line moves to 16 under the sea floor, as it is stored from now on
 								int r = 0;
-								while (r + 1 < n && col[(r + 1) * 2 + 1] > cut) {
+								while (r + 1 < n && col[cb + (r + 1) * 2 + 1] > cut) {
 									r++;
 								}
-								int at = col[r * 2] & Voxel.MATERIAL_MASK;
-								if (col[r * 2 + 1] > cut && at != 0 && at < cls.length && cls[at] == MaterialRegistry.CLASS_WATER) {
+								int at = col[cb + r * 2] & Voxel.MATERIAL_MASK;
+								if (col[cb + r * 2 + 1] > cut && at != 0 && at < cls.length && cls[at] == MaterialRegistry.CLASS_WATER) {
 									int f = r + 1;
 									while (f < n) {
-										int fm = col[f * 2] & Voxel.MATERIAL_MASK;
+										int fm = col[cb + f * 2] & Voxel.MATERIAL_MASK;
 										if (fm != 0 && fm < cls.length && cls[fm] != MaterialRegistry.CLASS_WATER && cls[fm] != MaterialRegistry.CLASS_PLANT) {
 											break;
 										}
 										f++;
 									}
-									cut = f < n ? Math.max(minY - 1, Math.min(cut, col[f * 2 + 1] - 16)) : minY - 1;
+									cut = f < n ? Math.max(minY - 1, Math.min(cut, col[cb + f * 2 + 1] - 16)) : minY - 1;
 								}
 							}
 						}
-						if (used < h && (n > 0 && Math.floorDiv(col[1], s) - voxelBottom >= used || cut >= minY && Math.floorDiv(cut, s) - voxelBottom >= used)) {
+						if (used < h && (n > 0 && Math.floorDiv(col[cb + 1], s) - voxelBottom >= used || cut >= minY && Math.floorDiv(cut, s) - voxelBottom >= used)) {
 							// the chunk was stored anew between the two looks, higher than it was: this column again, in full
 							ok = false;
 							inFull = true;
@@ -484,9 +486,9 @@ public final class RealOverlay {
 						boolean snowAbove = false;
 						int aboveAir = Voxel.SKY_AIR;
 						for (int r = 0; r < n; r++) {
-							int value = col[r * 2];
-							int top = col[r * 2 + 1];
-							int bottom = r + 1 < n ? col[(r + 1) * 2 + 1] + 1 : c.full ? minY : cut + 1;
+							int value = col[cb + r * 2];
+							int top = col[cb + r * 2 + 1];
+							int bottom = r + 1 < n ? col[cb + (r + 1) * 2 + 1] + 1 : c.full ? minY : cut + 1;
 							if (r == 0) {
 								// everything above the first run is open sky
 								addAir(sc, top + 1, skyTop, Voxel.SKY_AIR, s, voxelBottom, h);
@@ -502,7 +504,7 @@ public final class RealOverlay {
 							// showed its bare top block. On mountains that is most of the slope: grey stone treads in a grid pattern
 							// where the real slope is white everywhere, and the layer counted as a whole block of ground besides
 							if (snowFold && mat == snowId && r + 1 < n) {
-								int bm = col[(r + 1) * 2] & Voxel.MATERIAL_MASK;
+								int bm = col[cb + (r + 1) * 2] & Voxel.MATERIAL_MASK;
 								if (bm != 0 && bm != snowId && bm < cls.length && cls[bm] == MaterialRegistry.CLASS_OPAQUE) {
 									addAir(sc, bottom, top, aboveAir, s, voxelBottom, h); // lit like the air over it
 									snowAbove = true;
